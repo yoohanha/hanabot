@@ -261,6 +261,13 @@ def supervisor_node(state: TeamState) -> dict:
     # [5-3] 디버그: 선택지와 이미 호출된 도구 표시
     # print(f"[DEBUG] 선택지: {available_workers}, 이미 호출: {already_called}")
 
+    # [5-3] 정해진 단어가 하나도 없는 질문 (예: "무료 시간 몇시간이야?")
+    #       아직 아무 담당도 안 불렀으면 → 규정 담당이 학원 문서에서 찾아봄 (모델 고민 없이 바로)
+    if not available_workers and not worker_responses:
+        print(f"\n[지휘자] → RULES")
+        print(f"  이유: 정해진 단어가 없어 학원 규정 문서에서 먼저 찾아봄")
+        return {"next_worker": "RULES", "call_count": call_count + 1}
+
     # [5-3] 선택지가 없으면 바로 종료
     if not available_workers:
         print(f"\n[지휘자] → FINISH")
