@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- [시안] 하나봇 홈페이지 이미지: 기존 vs 새 시안 비교 (홈페이지 파일은 그대로) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>하나봇 이미지 시안 비교</title>
+<style>
+  body { margin: 0; padding: 32px; background: #FBF7EF; color: #3E3A35;
+         font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; border-top: 1px solid #E8DFD0; padding-top: 24px; }
+  p.note { color: #7A7368; margin: 4px 0 16px; font-size: 14px; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: stretch; }
+  .card { background: #FFFDF8; border: 1px solid #E8DFD0; border-radius: 12px; padding: 16px 18px;
+          box-shadow: 0 2px 8px rgba(107,79,54,.08); min-width: 200px; }
+  .card.old { background: #F4EFE6; }
+  .card h3 { font-size: 14px; margin: 0 0 12px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; margin-left: 6px;
+         background: #EEF5E6; color: #6B9A5B; font-weight: 700; }
+  .old .tag { background: #E8DFD0; color: #7A7368; }
+  .rec .tag { background: #D6906E; color: #fff; }
+  .sizes { display: flex; gap: 20px; align-items: flex-end; }
+  .sizes span { display: block; font-size: 11px; color: #7A7368; text-align: center; margin-top: 4px; }
+  .px { image-rendering: pixelated; }
+  .chathead { background: #EEF5E6; border-radius: 10px; padding: 8px 12px; display: flex; gap: 8px;
+              align-items: center; font-weight: 700; color: #D6906E; font-size: 15px; }
+  .header { background: #fff; border: 1px solid #E8DFD0; border-radius: 10px; padding: 12px 16px; height: 40px; }
+  .header img { height: 40px; width: auto; max-width: 150px; }
+  .footer { background: #3E3A35; color: #fff; border-radius: 10px; padding: 14px 16px; display: flex;
+            gap: 12px; align-items: center; font-size: 14px; }
+  .footer img { width: 48px; height: 48px; opacity: .9; }
+  .fav { display: flex; gap: 10px; align-items: center; background: #DEE1E6; border-radius: 8px 8px 0 0;
+         padding: 6px 12px; font-size: 12px; width: fit-content; }
+  .fav img { width: 16px; height: 16px; }
+  .big img { width: 150px; height: 150px; }
+</style>
+</head>
+<body>
+<h1>하나봇 이미지 시안 비교</h1>
+<p class="note">왼쪽 회색 카드가 지금 홈페이지 그림, 오른쪽이 새 시안이에요. 모든 그림은 <b>홈페이지에 실제로 보이는 크기</b>로 넣었어요. 홈페이지 파일은 아직 하나도 바꾸지 않았어요.</p>
+
+<h2>① 새싹봇 · 떠 있는 버튼 (sprout_move, 86×111)</h2>
+<p class="note">지금 그림이 깨지는 이유: 57×74 그림을 1.5배(86×111)로 늘리면서 <code>pixelated</code>를 쓰면 어떤 칸은 1픽셀, 어떤 칸은 2픽셀이 돼서 들쭉날쭉해져요. 원본 색도 미세하게 섞여 있어(같은 베이지가 10가지 넘음) 가장자리가 지저분해요.</p>
+<div class="row">
+  <div class="card old"><h3>기존 GIF<span class="tag">지금</span></h3>
+    <div class="sizes"><div><img class="px" src="../sprout_move.gif" width="86" height="111"><span>15프레임</span></div></div></div>
+  <div class="card rec"><h3>A. 부드러운 새 그림 (APNG)<span class="tag">추천</span></h3>
+    <div class="sizes"><div><img src="sprout_move_v2.png" width="86" height="111"><span>24프레임 · 반투명 가장자리</span></div></div></div>
+  <div class="card"><h3>A. 같은 그림 (WebP)<span class="tag">시안</span></h3>
+    <div class="sizes"><div><img src="sprout_move_v2.webp" width="86" height="111"><span>WebP</span></div></div></div>
+  <div class="card"><h3>A. 같은 그림 (GIF)<span class="tag">시안</span></h3>
+    <div class="sizes"><div><img src="sprout_move_v2.gif" width="86" height="111"><span>GIF는 가장자리가 조금 거침</span></div></div></div>
+  <div class="card"><h3>B. 깨끗한 픽셀 아트<span class="tag">시안</span></h3>
+    <div class="sizes"><div><img class="px" src="sprout_move_pixel.gif" width="86" height="112"><span>43×56 격자를 정확히 2배</span></div></div></div>
+</div>
+
+<h2>② 새싹봇 · 채팅 아이콘 (sprout, 높이 32 / 44)</h2>
+<p class="note">지금은 57×71 그림을 32px로 <b>줄이면서</b> <code>pixelated</code>를 써서 픽셀이 빠져 보여요.</p>
+<div class="row">
+  <div class="card old"><h3>기존 GIF<span class="tag">지금</span></h3>
+    <div class="chathead"><img class="px" src="../sprout.gif" style="height:32px;width:auto"> 하나봇</div>
+    <div class="sizes" style="margin-top:12px"><div><img class="px" src="../sprout.gif" style="height:44px;width:auto"><span>44px</span></div></div></div>
+  <div class="card rec"><h3>A. 부드러운 새 그림<span class="tag">추천</span></h3>
+    <div class="chathead"><img src="sprout_v2.png" style="height:32px;width:auto"> 하나봇</div>
+    <div class="sizes" style="margin-top:12px"><div><img src="sprout_v2.png" style="height:44px;width:auto"><span>44px</span></div></div></div>
+  <div class="card"><h3>B. 픽셀 아트 (32px 전용 격자)<span class="tag">시안</span></h3>
+    <div class="chathead"><img class="px" src="sprout_pixel.gif" style="height:32px;width:auto"> 하나봇</div>
+    <div class="sizes" style="margin-top:12px"><div><img class="px" src="sprout_pixel.gif" style="height:64px;width:auto"><span>64px (정수배)</span></div></div></div>
+</div>
+
+<h2>③ 로고 (logo.png, 헤더 150×40)</h2>
+<p class="note">지금 로고는 분홍 로봇이라, 베이지·테라코타·올리브 초록인 홈페이지와 색이 따로 놀아요. 새 시안은 홈페이지 색만 썼고, 원본과 같은 1680×450 비율이라 CSS 수정 없이 바꿀 수 있어요.</p>
+<div class="row">
+  <div class="card old"><h3>기존<span class="tag">지금</span></h3><div class="header"><img src="../logo.png"></div></div>
+  <div class="card"><h3>A. 새싹 말풍선<span class="tag">시안</span></h3><div class="header"><img src="logo_a_bubble.png"></div></div>
+  <div class="card"><h3>B. 새싹 화분<span class="tag">시안</span></h3><div class="header"><img src="logo_b_pot.png"></div></div>
+  <div class="card rec"><h3>C. 새싹봇 얼굴<span class="tag">추천</span></h3><div class="header"><img src="logo_c_face.png"></div></div>
+</div>
+
+<h2>④ 마크 (mark.png, 푸터 48px · 탭 아이콘 16px)</h2>
+<div class="row">
+  <div class="card old"><h3>기존<span class="tag">지금</span></h3>
+    <div class="footer"><img src="../mark.png"> 하나 AI 학원</div>
+    <div class="fav" style="margin-top:12px"><img src="../mark.png"> 하나 AI 학원</div>
+    <div class="big" style="margin-top:12px"><img src="../mark.png"></div></div>
+  <div class="card"><h3>A. 새싹 말풍선<span class="tag">시안</span></h3>
+    <div class="footer"><img src="mark_a_bubble.png"> 하나 AI 학원</div>
+    <div class="fav" style="margin-top:12px"><img src="mark_a_bubble.png"> 하나 AI 학원</div>
+    <div class="big" style="margin-top:12px"><img src="mark_a_bubble.png"></div></div>
+  <div class="card"><h3>B. 새싹 화분<span class="tag">시안</span></h3>
+    <div class="footer"><img src="mark_b_pot.png"> 하나 AI 학원</div>
+    <div class="fav" style="margin-top:12px"><img src="mark_b_pot.png"> 하나 AI 학원</div>
+    <div class="big" style="margin-top:12px"><img src="mark_b_pot.png"></div></div>
+  <div class="card rec"><h3>C. 새싹봇 얼굴<span class="tag">추천</span></h3>
+    <div class="footer"><img src="mark_c_face.png"> 하나 AI 학원</div>
+    <div class="fav" style="margin-top:12px"><img src="mark_c_face.png"> 하나 AI 학원</div>
+    <div class="big" style="margin-top:12px"><img src="mark_c_face.png"></div></div>
+</div>
+</body>
+</html>

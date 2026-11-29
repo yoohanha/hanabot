@@ -11,7 +11,7 @@ function initializeChatUI() {
       <div class="chat-container">
         <div class="chat-header">
           <div class="chat-title-box">
-            <img src="assets/mark.png" alt="하나봇" class="chat-icon">
+            <img src="assets/sprout.png" alt="하나봇" class="chat-icon">
             <span class="chat-title">하나봇</span>
           </div>
           <button class="chat-close" id="chatClose">✕</button>
@@ -85,9 +85,10 @@ function showInitialChatMessage() {
 
   const botDiv = document.createElement('div');
   botDiv.className = 'chat-message bot';
+  // [2-1] 새싹봇 그림을 부드러운 APNG(sprout.png)로 교체
   botDiv.innerHTML = `
     <div class="message-content">
-      <img src="assets/brand/app_icon.png" alt="하나 AI 채팅봇" style="width: 40px; height: 40px; border-radius: 8px; margin-right: 10px; vertical-align: middle;">
+      <img src="assets/sprout.png" alt="하나봇" style="width: auto; height: 44px; margin-right: 10px; vertical-align: middle;">
       <span style="display: inline-block; vertical-align: middle;">안녕하세요! 하나 AI 학원 규정을 물어보세요.</span>
     </div>
   `;

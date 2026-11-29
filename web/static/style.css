@@ -668,10 +668,10 @@ section.schedule-section {
 /* [2-1] 채팅 모달 */
 .chat-modal {
   position: fixed;
-  bottom: 70px;
+  bottom: 140px;  /* 새싹 봇(111px) 바로 위에 뜨도록 */
   right: 20px;
   width: 380px;
-  height: 500px;
+  height: min(500px, calc(100vh - 160px));
   background-color: var(--color-white);
   border: var(--card-border);
   border-radius: var(--card-radius);
@@ -707,7 +707,8 @@ section.schedule-section {
 }
 
 .chat-icon {
-  width: 32px;
+  /* [2-1] 새싹 캐릭터 (부드러운 APNG · 2배 크기 그림을 줄여 씀) */
+  width: auto;
   height: 32px;
 }
 
@@ -899,27 +900,39 @@ section.schedule-section {
 }
 
 .float-btn.main-btn {
-  width: 56px;
-  height: 56px;
-  font-size: 24px;
-  background-color: var(--color-rose);
-  color: var(--color-white);
+  /* 새싹 캐릭터 그대로 (원 · 배경 없음 · 원래 크기) */
+  width: auto;
+  height: auto;
+  padding: 0;
   border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .float-btn.main-btn img {
-  width: 28px;
-  height: 28px;
+  width: 86px;  /* 1.5배 · 더 크게: 114px × 148px (2배) */
+  height: 111px;  /* [2-1] 새싹봇 APNG: pixelated 빼서 가장자리 부드럽게 */
+  transition: transform 0.2s ease;
 }
 
 .float-btn.main-btn:hover {
-  background-color: var(--color-wood);
-  box-shadow: 0 4px 12px rgba(44, 62, 80, 0.15);
+  background: transparent;
+  box-shadow: none;
+}
+
+.float-btn.main-btn:hover img {
+  transform: translateY(-4px);
 }
 
 .float-btn.main-btn:focus-visible {
-  outline: 2px solid #FFFFFF;
+  outline: 2px solid var(--color-rose);
   outline-offset: 2px;
+}
+
+/* 휴대폰 전체 화면 채팅일 때만 떠 있는 버튼 숨기기 (전송 버튼을 가리지 않게) */
+body:has(.chat-modal.mobile-fullscreen.active) .floating-buttons {
+  display: none;
 }
 
 section.about {
@@ -1424,23 +1437,22 @@ section.cta {
   }
 
   .float-btn.main-btn {
-    width: 55px;
-    height: 55px;
-    font-size: 24px;
+    width: auto;
+    height: auto;
   }
 
   .float-btn.main-btn img {
-    width: 28px;
-    height: 28px;
+    width: 86px;
+    height: 111px;
   }
 
   /* 모바일 채팅 */
   .chat-modal {
-    bottom: 60px;
+    bottom: 130px;  /* 새싹 봇 위로 */
     right: 10px;
     left: 10px;
     width: auto;
-    height: 60vh;
+    height: min(60vh, calc(100vh - 150px));
   }
 
   .chat-modal.mobile-fullscreen {
