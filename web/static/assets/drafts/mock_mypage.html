@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!-- [시안] 회원 로그인 + 내 성장 지도 (과목은 data/RAG_PLAN.md 커리큘럼 9개 · 회원 · 수강 횟수는 보기용 예시) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>내 성장 지도 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A; --gold: #E5B04B;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin: 0 0 10px; }
+  h2.part { font-size: 15px; margin: 30px 0 10px; color: var(--text-l); font-weight: 600; }
+  h2.part b { color: var(--terra-d); }
+  .row-top { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+
+  /* ① 팝업 */
+  .pop { width: 420px; background: #fff; border-radius: 24px; box-shadow: 0 16px 40px rgba(107,79,54,.16); padding: 18px; }
+  .pop .top { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .pop .top img { width: 44px; }
+  .pop .top b { font-size: 19px; display: block; } .pop .top small { color: var(--text-l); font-size: 12.5px; }
+  .who { border-radius: 18px; padding: 14px 16px; background: var(--green-bg); border: 1px solid #D5E6C6; }
+  .who.admin { background: #FFFBF3; border-color: var(--border); margin-top: 10px; }
+  .who b { font-size: 16px; } .who p { margin: 4px 0 10px; font-size: 13px; color: var(--text-l); line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 6px 13px; border: 1.5px solid #C9DDB8; background: #fff; color: var(--green-d); text-decoration: none; cursor: pointer; }
+  .chip.g { background: var(--green); border-color: var(--green); color: #fff; }
+  .chip.t { background: var(--terra); border-color: var(--terra); color: #fff; }
+  .chip.hl { box-shadow: 0 0 0 4px rgba(107,154,91,.25); background: #fff; border-color: var(--green); }
+  .join { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #C9DDB8; font-size: 12.5px; color: var(--text-l); flex-wrap: wrap; }
+  .join .sp { flex: 1; }
+
+  /* ② 로그인 */
+  .login { width: 360px; background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 20px; }
+  .login h3 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+  .login h3 img { width: 32px; }
+  .login p { margin: 4px 0 14px; font-size: 13px; color: var(--text-l); }
+  .f { margin-bottom: 10px; }
+  .f label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .f input { width: 100%; font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); }
+  .f input:focus { outline: none; border-color: var(--terra); }
+  .go { width: 100%; font: inherit; font-size: 15.5px; font-weight: 700; color: #fff; background: var(--green); border: 0; border-radius: 14px; padding: 11px; cursor: pointer; margin-top: 4px; }
+  .err { color: var(--red); font-size: 12.5px; min-height: 18px; margin-top: 6px; }
+  .tiny { font-size: 12px; color: var(--text-l); text-align: center; margin-top: 4px; }
+  .tiny a { color: var(--terra-d); }
+
+  /* ③ 내 성장 지도 */
+  .demo { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-l); margin-bottom: 10px; }
+  .demo button { font: inherit; font-size: 12px; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 3px 12px; cursor: pointer; }
+  .demo button.on { background: var(--text); color: #fff; border-color: var(--text); }
+  .hello { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px 22px;
+           background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 26px 26px; }
+  .hello .av { width: 62px; height: 62px; border-radius: 20px; background: #fff; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .hello .av svg { width: 46px; height: 46px; }
+  .hello h1 { margin: 0; font-size: 24px; }
+  .hello p { margin: 3px 0 0; color: var(--green-d); font-size: 14px; }
+  .hello .bar { margin-left: auto; width: 240px; }
+  .hello .bar small { font-size: 12.5px; color: var(--text-l); display: flex; justify-content: space-between; }
+  .hello .bar small b { color: var(--text); }
+  .track { height: 12px; border-radius: 99px; background: #EFE7DA; overflow: hidden; margin-top: 5px; }
+  .track i { display: block; height: 100%; background: linear-gradient(90deg, #C9A27A, var(--green-l), var(--green)); border-radius: 99px; transition: width .4s; }
+  .hello .out { font: inherit; font-size: 12.5px; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; cursor: pointer; margin-left: 10px; align-self: flex-start; }
+
+  /* 단계 머리: 씨앗 → 새싹 → 나무 */
+  .stages { display: grid; grid-template-columns: 3fr 2fr 4fr; gap: 8px; margin: 18px 0 6px; }
+  .stage { border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .stage small { font-weight: 400; color: var(--text-l); font-size: 12px; margin-left: auto; }
+  .stage.s1 { background: #F6EBDD; color: #8A6440; }
+  .stage.s2 { background: var(--green-bg); color: var(--green-d); }
+  .stage.s3 { background: #E3EEDB; color: #3F6B33; }
+
+  /* 과목 길 */
+  .road { position: relative; display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; padding-top: 6px; }
+  .road::before { content: ''; position: absolute; left: 4%; right: 4%; top: 56px; border-top: 3px dashed #DCCDB6; }
+  .subj { position: relative; text-align: center; }
+  .pic { position: relative; z-index: 1; width: 92px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; border-radius: 26px; background: #fff; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .pic svg { width: 62%; height: 62%; }
+  .subj.todo .pic { background: #FAF6EF; border-style: dashed; }
+  .subj.todo .pic svg { filter: grayscale(1); opacity: .35; }
+  .subj.done .pic { border-color: var(--green-l); box-shadow: 0 6px 14px rgba(107,154,91,.18); }
+  .subj.next .pic { border-color: var(--terra); border-style: solid; box-shadow: 0 0 0 5px rgba(214,144,110,.18); }
+  .subj.next .pic svg { filter: none; opacity: .75; }
+  .subj .nm { font-size: 13px; font-weight: 700; margin-top: 8px; line-height: 1.3; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+  .subj.todo .nm { color: var(--text-l); font-weight: 600; }
+  .subj .day { font-size: 11px; color: var(--text-l); }
+  /* 스티커: 들은 횟수 */
+  .sticker { display: inline-flex; align-items: center; justify-content: center; gap: 3px; margin-top: 7px; min-width: 54px; height: 30px; padding: 0 10px; border-radius: 10px;
+             font-size: 13px; font-weight: 800; transform: rotate(-4deg); }
+  .subj:nth-child(even) .sticker { transform: rotate(3deg); }
+  .sticker.on { background: #FFF3C9; color: #8A6A18; border: 1.5px solid #EBCB72; box-shadow: 2px 3px 0 rgba(138,106,24,.18); }
+  .sticker.on.x2 { background: #FFE2CF; color: #A1542C; border-color: #EDB08C; }
+  .sticker.off { background: transparent; color: #B8AE9F; border: 1.5px dashed #D8CCBA; font-weight: 600; transform: none; }
+  .nextTag { position: absolute; z-index: 2; top: -8px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; color: #fff; background: var(--terra); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+
+  /* 뱃지 */
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+  .badge { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 14px 16px; }
+  .medal { flex: none; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative;
+           background: radial-gradient(circle at 35% 30%, #FFF6D8, #F2CF7A 60%, #D9A63E); box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px #E5B04B, 0 6px 14px rgba(217,166,62,.3); }
+  .medal svg { width: 40px; height: 40px; }
+  .medal::after { content: ''; position: absolute; bottom: -10px; left: 50%; width: 26px; height: 16px; transform: translateX(-50%); background: linear-gradient(90deg, var(--terra) 50%, var(--green) 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); z-index: -1; }
+  .badge.lock .medal { background: #F3EEE6; box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px #DCD2C3; }
+  .badge.lock .medal svg { filter: grayscale(1); opacity: .35; }
+  .badge.lock .medal::after { background: #DCD2C3; }
+  .badge b { display: block; font-size: 16px; }
+  .badge small { display: block; font-size: 12.5px; color: var(--text-l); margin-top: 2px; line-height: 1.5; }
+  .badge .got { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--green-d); background: var(--green-bg); border-radius: 99px; padding: 1px 8px; margin-top: 4px; }
+  .badge.lock .got { color: var(--text-l); background: var(--sand); }
+
+  /* 다음 추천 */
+  .next-box { margin-top: 18px; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #FFF8F3, var(--green-bg)); border: 1px solid #D5E6C6; border-radius: 22px; padding: 16px 20px; }
+  .next-box .big { font-size: 34px; }
+  .next-box b { font-size: 16px; display: block; }
+  .next-box small { color: var(--text-l); font-size: 13px; }
+  .next-box a { margin-left: auto; white-space: nowrap; font-weight: 700; font-size: 14px; color: #fff; background: var(--terra); border-radius: 99px; padding: 9px 18px; text-decoration: none; }
+  @media (max-width: 900px) {
+    .road { grid-template-columns: repeat(9, 104px); overflow-x: auto; padding-bottom: 8px; }
+    .stages { display: none; } .badges { grid-template-columns: 1fr; } .hello { flex-wrap: wrap; } .hello .bar { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="seed" viewBox="0 0 48 48"><ellipse cx="24" cy="41" rx="15" ry="4.5" fill="#D6906E" opacity=".6"/><ellipse cx="24" cy="31" rx="9" ry="11" fill="#C9A27A"/><ellipse cx="21" cy="27" rx="2.5" ry="4" fill="#E2C49F"/><path d="M24 20 C24 15 27 11 31 10" stroke="#6B9A5B" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="41" rx="15" ry="4.5" fill="#D6906E" opacity=".6"/><path d="M24 40 V19" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 23 C15 23 10 17 10 11 C18 11 24 16 24 23 Z" fill="#A8C98A"/><path d="M24 26 C33 26 38 20 38 14 C30 14 24 19 24 26 Z" fill="#8DB878"/></symbol>
+  <symbol id="tree" viewBox="0 0 48 48"><ellipse cx="24" cy="44" rx="14" ry="3.5" fill="#D6906E" opacity=".5"/><path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/><circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+</defs></svg>
+<main>
+  <div class="label">시안 · 회원 로그인 + 내 성장 지도 (회원 · 들은 횟수는 보기용 예시)</div>
+
+  <div class="row-top">
+    <div>
+      <h2 class="part" style="margin-top: 0;"><b>①</b> 팝업: 수강생 칸에 '로그인'</h2>
+      <div class="pop">
+        <div class="top"><img src="../mark.png" alt=""><div><b>누구신가요?</b><small>하나 AI 학원은 수업용 데모 사이트예요</small></div></div>
+        <div class="who">
+          <b>🎓 수강생이에요</b>
+          <p>신청할 때 회원 아이디 <b>HANA-001</b> 처럼 아이디만 넣어요.</p>
+          <div class="chips"><a class="chip g" href="#">🎓 수강 신청</a><a class="chip" href="#">💬 상담 신청</a><a class="chip" href="#">🖥️ GPU 예약</a></div>
+          <div class="join"><span>회원이라면 내 성장 지도를 봐요</span><span class="sp"></span><a class="chip hl" href="#login">🌿 로그인</a><a class="chip t" href="#">🌱 회원가입</a></div>
+        </div>
+        <div class="who admin">
+          <b>🔑 관리자예요</b>
+          <p>공지 쓰기 · 신청 목록 보기는 관리자 비밀번호로 들어가요.</p>
+          <a class="chip t" href="#">🔓 관리자 로그인</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="login">
+      <h2 class="part" style="margin-top: 0;"><b>②</b> 로그인: 아이디 + 이메일만</h2>
+      <form class="login" id="loginForm">
+        <h3><img src="../mark.png" alt="">회원 로그인</h3>
+        <p>가입할 때 받은 아이디와 이메일을 넣어요.</p>
+        <div class="f"><label for="lid">아이디</label><input id="lid" placeholder="예: HANA-005" autocomplete="off"></div>
+        <div class="f"><label for="lmail">이메일</label><input id="lmail" type="email" placeholder="가입할 때 쓴 이메일"></div>
+        <button class="go" type="submit">🌿 내 성장 지도 보기</button>
+        <div class="err" id="lerr"></div>
+        <div class="tiny">아이디를 잊었나요? <a href="#">회원가입</a>에 같은 이름 · 이메일을 넣으면 알려 줘요</div>
+        <div class="tiny" style="margin-top: 8px;">시안 예시: HANA-005 / hana@example.com</div>
+      </form>
+    </div>
+  </div>
+
+  <h2 class="part"><b>③</b> 내 성장 지도</h2>
+  <div class="demo">시안에서만 · 다른 회원으로 보기:
+    <button data-m="0">처음 온 회원</button><button class="on" data-m="1">기초반 듣는 중</button><button data-m="2">새싹 수료</button><button data-m="3">나무 수료</button>
+  </div>
+
+  <div class="hello">
+    <div class="av"><svg id="avIcon"><use href="#sprout"/></svg></div>
+    <div><h1 id="hName">김하나 님의 성장 지도</h1><p id="hStage">지금은 🌱 새싹으로 자라는 중이에요</p></div>
+    <div class="bar"><small><span>들은 과목</span><b id="hCount">3 / 9</b></small><div class="track"><i id="hBar"></i></div></div>
+    <button class="out">로그아웃</button>
+  </div>
+
+  <div class="stages">
+    <div class="stage s1">🌰 씨앗 <small>기초반 앞부분</small></div>
+    <div class="stage s2">🌱 새싹 <small>기초반 마무리</small></div>
+    <div class="stage s3">🌳 나무 <small>실무반</small></div>
+  </div>
+  <div class="road" id="road"></div>
+
+  <div class="next-box" id="nextBox"></div>
+
+  <div class="badges" id="badges"></div>
+</main>
+
+<script>
+  // 내 성장 지도 시안: 과목 9개 (RAG_PLAN 커리큘럼 순서) · 단계는 씨앗(1~3) → 새싹(4~5) → 나무(6~9)
+  const SUBJECTS = [
+    ['AI 기본 소양', 'seed', '월 오전'], ['생성형 AI 활용', 'seed', '월 오후'], ['프롬프트 엔지니어링', 'seed', '화 오전'],
+    ['바이브 코딩', 'sprout', '화 오후'], ['업무 자동화·ERP', 'sprout', '수 오전'],
+    ['Private LLM', 'tree', '수 오후 · 목 오전'], ['AI 에이전트', 'tree', '목 오후'], ['에이전틱 AI', 'tree', '금 오전'], ['AI 윤리와 보안', 'tree', '금 오후']
+  ];
+  // 보기용 회원 4명: 과목마다 들은 횟수
+  const MEMBERS = [
+    { name: '이새봄', counts: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { name: '김하나', counts: [1, 2, 1, 0, 0, 0, 0, 0, 0] },
+    { name: '박나무', counts: [1, 1, 1, 1, 1, 0, 0, 0, 0] },
+    { name: '최숲', counts: [2, 1, 1, 1, 1, 1, 1, 2, 1] }
+  ];
+  const $ = id => document.getElementById(id);
+
+  function draw(m) {
+    const c = m.counts;
+    const doneN = c.filter(x => x > 0).length;
+    const nextI = c.findIndex(x => x === 0);
+    const sproutDone = c.slice(0, 5).every(x => x > 0);
+    const treeDone = c.slice(5).every(x => x > 0);
+    const stage = treeDone ? ['tree', '🌳 나무로 다 자랐어요! 모든 과목을 들었어요'] : sproutDone ? ['tree', '🌳 이제 나무로 자랄 차례예요'] : doneN ? ['sprout', '🌱 새싹으로 자라는 중이에요'] : ['seed', '🌰 씨앗을 심을 준비가 됐어요'];
+
+    $('hName').textContent = `${m.name} 님의 성장 지도`;
+    $('hStage').textContent = stage[1];
+    $('avIcon').innerHTML = `<use href="#${doneN ? (sproutDone ? 'tree' : 'sprout') : 'seed'}"/>`;
+    $('hCount').textContent = `${doneN} / 9`;
+    $('hBar').style.width = `${doneN / 9 * 100}%`;
+
+    $('road').innerHTML = SUBJECTS.map(([nm, icon, day], i) => {
+      const n = c[i], cls = n ? 'done' : i === nextI ? 'todo next' : 'todo';
+      const sticker = n ? `<span class="sticker on${n > 1 ? ' x2' : ''}">✔ ${n}회</span>` : `<span class="sticker off">아직</span>`;
+      return `<div class="subj ${cls}">${i === nextI ? '<span class="nextTag">다음 추천</span>' : ''}
+        <div class="pic"><svg><use href="#${icon}"/></svg></div>
+        <div class="nm">${nm}</div><div class="day">${day}</div>${sticker}</div>`;
+    }).join('');
+
+    if (nextI >= 0) {
+      const [nm, , day] = SUBJECTS[nextI];
+      const course = nextI < 5 ? '기초반' : '실무반';
+      $('nextBox').innerHTML = `<span class="big">${nextI < 5 ? '🌱' : '🌳'}</span><div><b>다음엔 「${nm}」을 들어 보세요</b>
+        <small>${course} · ${day} · ${nextI < 5 ? `${5 - c.slice(0, 5).filter(x => x).length}과목만 더 들으면 새싹 수료예요` : `${4 - c.slice(5).filter(x => x).length}과목만 더 들으면 나무 수료예요`}</small></div>
+        <a href="#">🎓 ${course} 수강 신청</a>`;
+    } else {
+      $('nextBox').innerHTML = `<span class="big">🏅</span><div><b>모든 과목을 들었어요. 축하해요!</b><small>같은 과정을 다시 들으면 수강료 50% 할인이에요</small></div><a href="#">💬 상담 신청</a>`;
+    }
+
+    const badge = (ok, icon, title, desc) => `<div class="badge${ok ? '' : ' lock'}"><div class="medal"><svg><use href="#${icon}"/></svg></div>
+      <div><b>${title}</b><small>${desc}</small><span class="got">${ok ? '✔ 받았어요' : '🔒 아직'}</span></div></div>`;
+    $('badges').innerHTML =
+      badge(doneN > 0, 'seed', '씨앗 심기', '첫 과목을 들으면 받아요') +
+      badge(sproutDone, 'sprout', '새싹 수료', `기초반 5과목을 모두 들으면 받아요 (${c.slice(0, 5).filter(x => x).length}/5)`) +
+      badge(treeDone, 'tree', '나무 수료', `실무반 4과목을 모두 들으면 받아요 (${c.slice(5).filter(x => x).length}/4)`);
+  }
+
+  document.querySelectorAll('.demo button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.demo button').forEach(x => x.classList.toggle('on', x === b));
+    draw(MEMBERS[+b.dataset.m]);
+  });
+  $('loginForm').onsubmit = e => {
+    e.preventDefault();
+    const ok = $('lid').value.trim().toUpperCase() === 'HANA-005' && $('lmail').value.trim().toLowerCase() === 'hana@example.com';
+    $('lerr').textContent = ok ? '' : '⚠️ 아이디와 이메일이 맞지 않아요. 다시 확인해 주세요.';
+    if (ok) { draw(MEMBERS[1]); document.querySelector('.hello').scrollIntoView({ behavior: 'smooth' }); }
+  };
+  draw(MEMBERS[1]);
+</script>
+</body>
+</html>

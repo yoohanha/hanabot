@@ -49,6 +49,9 @@
   <button data-old="단체교육" data-src="mock_group.html">단체 교육 문의</button>
   <button data-old="과정비교띠" data-oldsrc="../../index.html#course-compare" data-src="mock_compare_band.html">메인 과정 비교 띠</button>
   <button data-old="메인탭" data-oldsrc="../../index.html#schedule-section" data-src="mock_main_tabs.html">메인 공지·일정·FAQ 탭</button>
+  <button data-old="회원가입" data-oldsrc="../../index.html" data-src="mock_signup.html">회원가입 (새 시안)</button>
+  <button data-old="성장지도" data-oldsrc="../../index.html" data-src="mock_mypage.html">로그인 · 내 성장 지도</button>
+  <button data-old="수강신청" data-key="수강신청v2" data-src="mock_enroll_subjects.html">수강 신청 v2 (과목 고르기)</button>
 </div>
 <div class="row">
   <div class="col"><h2>지금</h2><iframe id="old"></iframe></div>
@@ -67,10 +70,10 @@
     '#fee': '수강료', '#discount': '할인', '#refund': '환불규정', '#lab': '실습실이용', '#security': '보안',
     '#airules': 'AI사용규칙', '#lost': '분실물', '#admin': '관리자', '#loginbtn': '로그인버튼', '#notice': '공지사항',
     '#faq': 'FAQ', '#enroll': '수강신청', '#consult': '상담신청', '#reserve': 'GPU예약', '#group': '단체교육',
-    '#band': '과정비교띠', '#tabs': '메인탭'
+    '#band': '과정비교띠', '#tabs': '메인탭', '#signup': '회원가입', '#mypage': '성장지도', '#enroll2': '수강신청v2'
   };
   show(document.querySelector(location.hash === '#hours' ? '[data-src]'
-    : HASH[location.hash] ? `[data-old="${HASH[location.hash]}"]` : '.tabs button'));
+    : HASH[location.hash] ? `[data-key="${HASH[location.hash]}"], [data-old="${HASH[location.hash]}"]` : '.tabs button'));
 </script>
 </body>
 </html>

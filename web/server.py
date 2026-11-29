@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 # [3-1] 하나봇 RAG 임포트
 from hanabot.rag import answer_question, get_vector_store
 # [3-3] 웹 서비스 임포트
-from web.services import create_consult, reserve_gpu, calc_fee, enroll
+from web.services import create_consult, reserve_gpu, calc_fee, enroll, calc_subject_fee   # [2-1] 과목당 수강료
 
 # .env 로드
 load_dotenv()
@@ -403,8 +403,11 @@ async def api_enroll(request_body: dict):
     course = request_body.get('course', '')
     months = request_body.get('months', 0)
     discount_type = request_body.get('discount_type', '없음')
+    subjects = request_body.get('subjects')   # [2-1] 고른 과목 (있으면 과목당 10만 원)
+    if subjects is not None and not isinstance(subjects, list):
+        subjects = []
 
-    result = enroll(student_id, course, months, discount_type)
+    result = enroll(student_id, course, months, discount_type, subjects=subjects)
     return JSONResponse(result)
 
 
@@ -548,6 +551,301 @@ async def api_notice_delete(notice_id: int, request: Request):
     if len(left) == len(notices):
         return JSONResponse({'ok': False, 'message': '그 공지를 찾지 못했어요.'}, status_code=404)
     save_notices(left)
+    return JSONResponse({'ok': True})
+
+
+# [2-1] 회원가입 (아이디 HANA-### 는 서버가 자동으로 · 이름 + 이메일이 같으면 같은 사람 · 저장은 web/data/members.json)
+MEMBERS_FILE = PROJECT_ROOT / 'web' / 'data' / 'members.json'
+MEMBER_ID_FILES = ('consults.json', 'enrolls.json', 'reserves.json')   # 예전 신청에 쓰인 학번과 겹치지 않게
+EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+member_lock = asyncio.Lock()   # 두 사람이 동시에 가입해도 번호가 겹치지 않게
+
+
+def load_members():
+    """회원 목록 읽기 (없으면 빈 목록)"""
+    if not MEMBERS_FILE.exists():
+        return []
+    try:
+        with open(MEMBERS_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return []
+
+
+def next_member_id(members):
+    """다음 아이디: 회원 · 예전 신청 기록에 쓰인 가장 큰 HANA 번호 + 1"""
+    numbers = [int(m['member_id'][5:]) for m in members if str(m.get('member_id', '')).startswith('HANA-')]
+    for name in MEMBER_ID_FILES:
+        path = PROJECT_ROOT / 'web' / 'data' / name
+        if path.exists():
+            numbers += [int(n) for n in re.findall(r'HANA-(\d+)', path.read_text(encoding='utf-8'))]
+    return f"HANA-{max(numbers + [0]) + 1:03d}"
+
+
+@app.get('/api/members/next')
+async def api_member_next():
+    """새로 가입하면 받을 아이디 미리 보기 (번호만 알려 줌)"""
+    return JSONResponse({'next_id': next_member_id(load_members())})
+
+
+@app.post('/api/members')
+async def api_member_join(request: Request):
+    """회원가입: 같은 이름 + 같은 이메일이면 원래 아이디, 아니면 새 아이디"""
+    body = await read_json(request)
+    name = str(body.get('name', '')).strip()
+    email = str(body.get('email', '')).strip()
+    org = str(body.get('org', '')).strip()
+    if not name or len(name) > 20:
+        return JSONResponse({'ok': False, 'message': '이름을 20자 안으로 적어 주세요.'}, status_code=400)
+    if not EMAIL_RE.match(email) or len(email) > 60:
+        return JSONResponse({'ok': False, 'message': '이메일 모양을 확인해 주세요. (예: hana@example.com)'}, status_code=400)
+
+    async with member_lock:
+        members = load_members()
+        # 같은 사람: 이름이 같고 이메일도 같음 (이메일은 대소문자 무시)
+        same = next((m for m in members if m.get('name') == name and str(m.get('email', '')).lower() == email.lower()), None)
+        if same:
+            return JSONResponse({'ok': True, 'existed': True, 'member_id': same['member_id']})
+        if not org or len(org) > 40:
+            return JSONResponse({'ok': False, 'message': "학교 · 직장을 40자 안으로 적어 주세요. 없으면 '없음'이라고 적어요."}, status_code=400)
+        from datetime import datetime
+        member = {
+            'member_id': next_member_id(members),
+            'name': name, 'email': email, 'org': org,
+            'joined_at': datetime.now().isoformat(timespec='seconds'),
+        }
+        members.append(member)
+        MEMBERS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(MEMBERS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(members, f, ensure_ascii=False, indent=2)
+    return JSONResponse({'ok': True, 'existed': False, 'member_id': member['member_id']})
+
+
+@app.get('/api/members')
+async def api_member_list(request: Request):
+    """회원 목록 (관리자만 · 이름 · 이메일이 들어 있어서)"""
+    if not is_admin(request):
+        return need_admin()
+    return JSONResponse({'members': load_members()})
+
+
+# [2-1] 회원 로그인 (아이디 + 이메일) · 내 성장 지도 (들은 횟수는 수강 신청 기록으로 셈)
+MEMBER_COOKIE = 'hana_member'
+member_tokens = {}   # 로그인 표시(토큰) → 회원 아이디 (메모리에만 · 서버를 다시 켜면 다시 로그인)
+# 과목 9개 (RAG_PLAN 커리큘럼 순서) · 기초반 신청 1번 = 앞 5과목 1회씩, 실무반 신청 1번 = 뒤 4과목 1회씩
+GROW_SUBJECTS = ['AI 기본 소양', '생성형 AI 활용', '프롬프트 엔지니어링', '바이브 코딩', '업무 자동화·ERP',
+                 'Private LLM', 'AI 에이전트', '에이전틱 AI', 'AI 윤리와 보안']
+COURSE_SUBJECTS = {'기초반': range(0, 5), '실무반': range(5, 9)}
+
+
+def logged_member(request: Request):
+    """로그인한 회원 (없으면 None)"""
+    mid = member_tokens.get(request.cookies.get(MEMBER_COOKIE))
+    return next((m for m in load_members() if m.get('member_id') == mid), None) if mid else None
+
+
+@app.post('/api/member/login')
+async def api_member_login(request: Request):
+    """회원 로그인: 아이디와 이메일이 둘 다 맞으면 로그인 쿠키"""
+    body = await read_json(request)
+    mid = str(body.get('member_id', '')).strip().upper()
+    email = str(body.get('email', '')).strip().lower()
+    member = next((m for m in load_members() if m.get('member_id') == mid and str(m.get('email', '')).lower() == email), None)
+    if not member:
+        await asyncio.sleep(0.5)   # 마구 넣어 보기를 느리게
+        return JSONResponse({'ok': False, 'message': '아이디와 이메일이 맞지 않아요. 다시 확인해 주세요.'}, status_code=401)
+    token = secrets.token_urlsafe(32)
+    member_tokens[token] = mid
+    response = JSONResponse({'ok': True})
+    response.set_cookie(MEMBER_COOKIE, token, httponly=True, samesite='lax', max_age=60 * 60 * 8)   # 8시간
+    return response
+
+
+@app.post('/api/member/logout')
+async def api_member_logout(request: Request):
+    member_tokens.pop(request.cookies.get(MEMBER_COOKIE), None)
+    response = JSONResponse({'ok': True})
+    response.delete_cookie(MEMBER_COOKIE)
+    return response
+
+
+@app.get('/api/member/me')
+async def api_member_me(request: Request):
+    """내 성장 지도 자료: 이름 · 과목별 들은 횟수 (로그인한 본인 것만)"""
+    member = logged_member(request)
+    if not member:
+        return JSONResponse({'login': False})
+    counts = [0] * len(GROW_SUBJECTS)
+    for e in load_table('enroll'):
+        if e.get('student_id') == member['member_id']:
+            if e.get('subjects'):   # 과목을 골라 신청한 것: 고른 과목만 1회씩
+                for name in e['subjects']:
+                    if name in GROW_SUBJECTS:
+                        counts[GROW_SUBJECTS.index(name)] += 1
+            else:                   # 예전 신청(개월 수): 과정 전체 과목 1회씩
+                for i in COURSE_SUBJECTS.get(e.get('course'), []):
+                    counts[i] += 1
+    return JSONResponse({'login': True, 'member_id': member['member_id'], 'name': member['name'],
+                         'subjects': GROW_SUBJECTS, 'counts': counts})
+
+
+# [2-1] 관리자: 상담 · 예약 · 수강 · 회원 고치기와 지우기 (추가는 하지 않음)
+#   종류마다 저장 파일과 번호 칸 이름
+ADMIN_TABLES = {
+    'consult': ('consults.json', 'consult_id'),
+    'reserve': ('reserves.json', 'reserve_id'),
+    'enroll': ('enrolls.json', 'enroll_id'),
+    'member': ('members.json', 'member_id'),
+}
+STUDENT_ID_RE = re.compile(r'^HANA-\d{3}$')
+TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
+admin_edit_lock = member_lock   # 회원가입과 같은 자물쇠 (동시에 고치고 가입해도 안전하게)
+
+
+def table_path(kind):
+    return PROJECT_ROOT / 'web' / 'data' / ADMIN_TABLES[kind][0]
+
+
+def load_table(kind):
+    """목록 파일 읽기 (없거나 깨졌으면 빈 목록)"""
+    path = table_path(kind)
+    if not path.exists():
+        return []
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return []
+
+
+def save_table(kind, rows):
+    path = table_path(kind)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(rows, f, ensure_ascii=False, indent=2)
+
+
+def check_edit(kind, row, body, rows):
+    """고친 값 확인 → (바뀐 값 dict, 오류 문구). 오류가 있으면 아무것도 바꾸지 않음"""
+    from datetime import date as _date
+    s = lambda k: str(body.get(k, row.get(k, ''))).strip()
+    new = {}
+    if kind != 'member':
+        sid = s('student_id').upper()
+        if not STUDENT_ID_RE.match(sid):
+            return None, '학번은 HANA-001 처럼 써 주세요.'
+        new['student_id'] = sid
+
+    if kind == 'consult':
+        course, t, inquiry = s('course'), s('desired_time'), s('inquiry')
+        if course not in ('기초반', '실무반', '모름'):
+            return None, '관심 과정은 기초반 · 실무반 · 모름 중 하나예요.'
+        if not TIME_RE.match(t) or not ('10:00' <= t <= '18:00'):
+            return None, '희망 시간은 10:00 ~ 18:00 사이로 써 주세요.'
+        if not inquiry or len(inquiry) > 1000:
+            return None, '문의 내용을 1000자 안으로 써 주세요.'
+        new.update(course=course, desired_time=t, inquiry=inquiry)
+
+    elif kind == 'reserve':
+        d, t = s('date'), s('start_time')
+        try:
+            duration, pc = int(body.get('duration', row.get('duration'))), int(body.get('pc_number', row.get('pc_number')))
+            day = _date.fromisoformat(d)
+        except (TypeError, ValueError):
+            return None, '날짜 · 이용 시간 · PC 번호를 확인해 주세요.'
+        if day.weekday() >= 5:
+            return None, '평일(월~금)만 예약할 수 있어요.'
+        if duration not in (2, 4) or pc not in (1, 2, 3, 4):
+            return None, '이용 시간은 2 또는 4시간, PC는 1~4번이에요.'
+        if not TIME_RE.match(t) or not t.endswith(':00'):
+            return None, '시작 시각은 09:00 처럼 정시로 써 주세요.'
+        start = int(t[:2])
+        if start < 9 or start + duration > 21:
+            return None, '예약은 09:00 ~ 21:00 사이에만 돼요.'
+        # 같은 PC · 같은 날 다른 예약과 겹치는지 (자기 자신은 빼고)
+        for r in rows:
+            if r is row or r.get('pc_number') != pc or r.get('date') != d:
+                continue
+            if start < r['start_hour'] + r['duration'] and r['start_hour'] < start + duration:
+                return None, f"GPU-{pc} 는 그 시간에 {r.get('reserve_id', '다른 예약')} 와 겹쳐요."
+        new.update(date=d, start_time=t, start_hour=start, duration=duration, pc_number=pc)
+
+    elif kind == 'enroll' and ('subjects' in body or row.get('subjects')):
+        # [2-1] 과목을 골라 신청한 것: 과목 목록을 고치고 금액은 과목당 10만 원으로 다시 계산
+        course, disc = s('course'), s('discount_type')
+        subjects = body.get('subjects', row.get('subjects'))
+        if disc not in ('없음', '재수강', '친구'):
+            return None, '할인(없음 · 재수강 · 친구)을 확인해 주세요.'
+        fee = calc_subject_fee(course, subjects if isinstance(subjects, list) else [], disc)
+        if 'error' in fee:
+            return None, fee['error']
+        new.update(course=course, subjects=fee['subjects'], discount_type=disc, original_fee=fee['original_fee'],
+                   discount_amount=fee['discount_amount'], final_fee=fee['final_fee'])
+
+    elif kind == 'enroll':
+        course, disc = s('course'), s('discount_type')
+        try:
+            months = int(body.get('months', row.get('months')))
+        except (TypeError, ValueError):
+            return None, '개월 수를 확인해 주세요.'
+        if course not in ('기초반', '실무반') or not (1 <= months <= 12) or disc not in ('없음', '재수강', '친구'):
+            return None, '과정 · 개월(1~12) · 할인(없음 · 재수강 · 친구)을 확인해 주세요.'
+        fee = calc_fee(course, months, disc)   # 금액은 서버가 다시 계산
+        new.update(course=course, months=months, discount_type=disc, original_fee=fee['original_fee'],
+                   discount_amount=fee['discount_amount'], final_fee=fee['final_fee'])
+
+    elif kind == 'member':
+        name, email, org = s('name'), s('email'), s('org')
+        if not name or len(name) > 20:
+            return None, '이름을 20자 안으로 적어 주세요.'
+        if not EMAIL_RE.match(email) or len(email) > 60:
+            return None, '이메일 모양을 확인해 주세요.'
+        if not org or len(org) > 40:
+            return None, "학교 · 직장을 40자 안으로 적어 주세요. 없으면 '없음'."
+        # 고친 뒤 다른 회원과 이름 + 이메일이 같아지면 같은 사람이 둘이 되므로 막음
+        for m in rows:
+            if m is not row and m.get('name') == name and str(m.get('email', '')).lower() == email.lower():
+                return None, f"{m.get('member_id')} 와 이름 · 이메일이 같아져요. 다른 값으로 고쳐 주세요."
+        new.update(name=name, email=email, org=org)
+    return new, ''
+
+
+@app.put('/api/admin/{kind}/{item_id}')
+async def api_admin_edit(kind: str, item_id: str, request: Request):
+    """관리자: 한 줄 고치기 (번호 · 신청일은 그대로)"""
+    if not is_admin(request):
+        return need_admin()
+    if kind not in ADMIN_TABLES:
+        return JSONResponse({'ok': False, 'message': '없는 목록이에요.'}, status_code=404)
+    body = await read_json(request)
+    key = ADMIN_TABLES[kind][1]
+    async with admin_edit_lock:
+        rows = load_table(kind)
+        row = next((r for r in rows if str(r.get(key)) == item_id), None)
+        if row is None:
+            return JSONResponse({'ok': False, 'message': '그 항목을 찾지 못했어요.'}, status_code=404)
+        new, err = check_edit(kind, row, body, rows)
+        if err:
+            return JSONResponse({'ok': False, 'message': err}, status_code=400)
+        row.update(new)
+        save_table(kind, rows)
+    return JSONResponse({'ok': True, 'item': row})
+
+
+@app.delete('/api/admin/{kind}/{item_id}')
+async def api_admin_delete(kind: str, item_id: str, request: Request):
+    """관리자: 한 줄 지우기"""
+    if not is_admin(request):
+        return need_admin()
+    if kind not in ADMIN_TABLES:
+        return JSONResponse({'ok': False, 'message': '없는 목록이에요.'}, status_code=404)
+    key = ADMIN_TABLES[kind][1]
+    async with admin_edit_lock:
+        rows = load_table(kind)
+        left = [r for r in rows if str(r.get(key)) != item_id]
+        if len(left) == len(rows):
+            return JSONResponse({'ok': False, 'message': '그 항목을 찾지 못했어요.'}, status_code=404)
+        save_table(kind, left)
     return JSONResponse({'ok': True})
 
 

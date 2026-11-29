@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!-- [시안] 회원가입 (아이디 HANA-### 자동 · 이름 + 이메일이 같으면 같은 사람 · 주민번호 · 전화번호는 받지 않음) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>회원가입 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin: 0 0 10px; }
+  h2.part { font-size: 15px; margin: 28px 0 10px; color: var(--text-l); font-weight: 600; }
+  h2.part b { color: var(--terra-d); }
+
+  /* ① 로그인 팝업: 수강생 칸에 회원가입 버튼 */
+  .pop { width: 420px; background: #fff; border-radius: 24px; box-shadow: 0 16px 40px rgba(107,79,54,.16); padding: 18px; }
+  .pop .top { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .pop .top img { width: 44px; }
+  .pop .top b { font-size: 19px; display: block; } .pop .top small { color: var(--text-l); font-size: 12.5px; }
+  .who { border-radius: 18px; padding: 14px 16px; background: var(--green-bg); border: 1px solid #D5E6C6; }
+  .who.admin { background: #FFFBF3; border-color: var(--border); margin-top: 10px; }
+  .who b { font-size: 16px; } .who p { margin: 4px 0 10px; font-size: 13px; color: var(--text-l); line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 6px 13px; border: 1.5px solid #C9DDB8; background: #fff; color: var(--green-d); cursor: pointer; text-decoration: none; }
+  .chip.g { background: var(--green); border-color: var(--green); color: #fff; }
+  .chip.new { background: var(--terra); border-color: var(--terra); color: #fff; box-shadow: 0 0 0 4px rgba(214,144,110,.2); }
+  .chip.a { background: var(--terra); border-color: var(--terra); color: #fff; }
+  .signup-line { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #C9DDB8; font-size: 12.5px; color: var(--text-l); }
+  .signup-line .chip { margin-left: auto; }
+
+  /* ② 가입 화면 */
+  .hero { position: relative; border-radius: 22px; padding: 24px 180px 22px 28px; overflow: hidden; border: 1px solid var(--border); background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 10px 0 6px; }
+  .hero h1 { margin: 0; font-size: 36px; }
+  .hero p { margin: 6px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 120px; }
+
+  .wrap { display: grid; grid-template-columns: 1fr 280px; gap: 18px; margin-top: 18px; align-items: start; }
+  .form { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 18px 20px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .field label .lock { font-size: 11px; font-weight: 700; background: var(--sand); color: var(--text-l); border-radius: 99px; padding: 2px 8px; }
+  .field input { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text); }
+  .field input:focus { outline: none; border-color: var(--terra); }
+  .field input.bad { border-color: var(--red); background: #FBEDEA; }
+  .field input[readonly] { background: var(--sand); color: var(--text); font-weight: 800; letter-spacing: .04em; cursor: not-allowed; }
+  .hint { font-size: 12.5px; color: var(--text-l); margin-top: 6px; }
+  .hint.bad { color: var(--red); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .note { font-size: 12.5px; border-radius: 12px; padding: 9px 12px; line-height: 1.6; }
+  .note.same { background: var(--sky-bg); color: var(--sky-d); }
+  .note.newp { background: var(--green-bg); color: var(--green-d); }
+  .note:empty { display: none; }
+
+  .card { position: sticky; top: 16px; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 16px 18px; box-shadow: 0 10px 26px rgba(107,79,54,.10); text-align: center; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; color: var(--text-l); font-weight: 600; }
+  .idcard { margin: 8px 0 12px; border-radius: 18px; padding: 16px 12px; background: linear-gradient(135deg, #FFF8F3, var(--green-bg)); border: 1px solid #D5E6C6; }
+  .idcard img { width: 40px; }
+  .idcard .id { font-size: 28px; font-weight: 800; letter-spacing: .05em; color: var(--green-d); margin-top: 4px; }
+  .idcard .nm { font-size: 14px; margin-top: 2px; min-height: 20px; }
+  .idcard .org { font-size: 12px; color: var(--text-l); min-height: 18px; }
+  .go { width: 100%; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--terra); border: 0; border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .go:disabled { background: #D9CBBB; box-shadow: none; cursor: default; }
+  .left { font-size: 12px; color: var(--text-l); margin-top: 6px; }
+  .rule { text-align: left; margin-top: 12px; font-size: 12px; color: var(--text-l); line-height: 1.7; background: var(--sand); border-radius: 12px; padding: 10px 12px; }
+
+  /* ③ 가입 완료 */
+  .done { display: none; text-align: center; background: #fff; border: 1px solid #D5E6C6; border-radius: 24px; padding: 26px 22px; margin-top: 18px; }
+  .done .big { display: inline-block; font-size: 34px; font-weight: 800; letter-spacing: .05em; color: var(--green-d); background: var(--green-bg); border-radius: 18px; padding: 8px 22px; margin: 10px 0; }
+  .done p { margin: 4px 0; color: var(--text-l); font-size: 14px; }
+  .done .next { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .lnk { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1.5px solid var(--terra); background: #fff; color: var(--terra-d); cursor: pointer; font-family: inherit; }
+  .lnk.p { background: var(--terra); color: #fff; }
+
+  /* 시안에서만: 지금 회원 목록 */
+  .demo { margin-top: 26px; background: #fff; border: 1px dashed var(--border); border-radius: 18px; padding: 12px 16px; font-size: 13px; }
+  .demo b { font-size: 13px; }
+  .demo table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .demo td, .demo th { text-align: left; padding: 5px 8px; border-bottom: 1px solid #F0EAE0; font-size: 12.5px; }
+  .demo th { color: var(--text-l); font-weight: 600; }
+  .demo tr.hit td { background: var(--sky-bg); }
+  @media (max-width: 800px) { .wrap, .row2 { grid-template-columns: 1fr; } .card { position: static; } .pop { width: 100%; } .hero { padding-right: 28px; } .hero .art { opacity: .3; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 회원가입 (저장하지 않는 보기용 · 아래 '지금 회원 목록'은 예시)</div>
+
+  <h2 class="part"><b>①</b> 로그인 버튼 팝업에 회원가입 버튼</h2>
+  <div class="pop">
+    <div class="top"><img src="../mark.png" alt=""><div><b>누구신가요?</b><small>하나 AI 학원은 수업용 데모 사이트예요</small></div></div>
+    <div class="who">
+      <b>🎓 수강생이에요</b>
+      <p>신청할 때 회원 아이디 <b>HANA-001</b> 처럼 아이디만 넣어요.</p>
+      <div class="chips">
+        <a class="chip g" href="#">🎓 수강 신청</a><a class="chip" href="#">💬 상담 신청</a><a class="chip" href="#">🖥️ GPU 예약</a>
+      </div>
+      <div class="signup-line">처음 오셨나요? 아이디를 먼저 받아요<a class="chip new" href="#signup">🌱 회원가입</a></div>
+    </div>
+    <div class="who admin">
+      <b>🔑 관리자예요</b>
+      <p>공지 쓰기 · 신청 목록 보기는 관리자 비밀번호로 들어가요.</p>
+      <a class="chip a" href="#">🔓 관리자 로그인</a>
+    </div>
+  </div>
+
+  <h2 class="part" id="signup"><b>②</b> 회원가입 화면 (page.html?id=회원가입)</h2>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>회원가입</h1>
+    <p>아이디는 자동으로 정해져요 · 이름 · 이메일 · 학교나 직장만 적어요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <div class="wrap" id="wrap">
+    <div class="form">
+      <div class="field">
+        <label for="mid">아이디 <span class="lock">🔒 자동 · 고칠 수 없어요</span></label>
+        <input id="mid" readonly tabindex="-1">
+        <div class="hint" id="midHint">가입하는 순서대로 번호가 붙어요.</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="name">이름</label>
+          <input id="name" maxlength="20" placeholder="예: 김하나" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="mail">이메일</label>
+          <input id="mail" type="email" maxlength="60" placeholder="예: hana@example.com" autocomplete="off">
+          <div class="hint" id="mailHint"></div>
+        </div>
+      </div>
+      <div class="note" id="who"></div>
+      <div class="field" style="margin-top: 16px;">
+        <label for="org">학교 · 직장</label>
+        <input id="org" maxlength="40" placeholder="예: 하나대학교 · 하나전자">
+        <div class="hint">다니는 학교나 직장 이름을 적어요. <b>없으면 '없음'</b>이라고 적어 주세요.</div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h3>내가 받을 아이디</h3>
+      <div class="idcard">
+        <img src="../mark.png" alt="">
+        <div class="id" id="cId">HANA-005</div>
+        <div class="nm" id="cName"></div>
+        <div class="org" id="cOrg"></div>
+      </div>
+      <button class="go" id="go" disabled>🌱 가입하기</button>
+      <div class="left" id="left">이름을 적어 주세요</div>
+      <div class="rule">
+        · <b>이름 + 이메일</b>이 같으면 같은 사람이에요 → 원래 아이디를 다시 알려 줘요<br>
+        · 이름이 같아도 <b>이메일이 다르면</b> 새 아이디를 받아요<br>
+        · 주민번호 · 전화번호는 받지 않아요
+      </div>
+    </aside>
+  </div>
+
+  <div class="done" id="done">
+    <div style="font-size: 40px;">🌱</div>
+    <h2 id="dTitle" style="margin: 4px 0;">가입이 끝났어요!</h2>
+    <div class="big" id="dId">HANA-005</div>
+    <p id="dMsg">이 아이디로 수강 신청 · 상담 신청 · GPU 예약을 해요.</p>
+    <p>잊어버려도 괜찮아요. 같은 이름과 이메일로 다시 가입하면 이 아이디를 알려 드려요.</p>
+    <div class="next">
+      <a class="lnk p" href="#">🎓 수강 신청하러 가기</a>
+      <a class="lnk" href="#">💬 상담 신청</a>
+      <button class="lnk" id="again">처음으로</button>
+    </div>
+  </div>
+
+  <div class="demo">
+    <b>시안에서만 · 지금 회원 목록 (예시)</b> — 이름 + 이메일을 똑같이 적어 보면 원래 아이디가 나와요. 진짜로는 화면에 보이지 않아요.
+    <table id="demo"></table>
+  </div>
+</main>
+
+<script>
+  // 회원가입 시안: 진짜로는 서버가 정함 (같은 이름 + 같은 이메일 → 원래 아이디 · 아니면 지금까지 쓴 가장 큰 번호 + 1)
+  const $ = id => document.getElementById(id);
+  const members = [
+    { id: 'HANA-001', name: '김하나', mail: 'hana@example.com', org: '하나대학교' },
+    { id: 'HANA-002', name: '이새싹', mail: 'sprout@example.com', org: '없음' },
+    { id: 'HANA-003', name: '김하나', mail: 'kimhana@work.example', org: '하나전자' },
+    { id: 'HANA-004', name: '박나무', mail: 'tree@example.com', org: '하나고등학교' }
+  ];
+  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const norm = s => s.trim().toLowerCase();
+  const nextId = () => 'HANA-' + String(Math.max(0, ...members.map(m => +m.id.slice(5))) + 1).padStart(3, '0');
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+
+  function drawDemo(hit) {
+    $('demo').innerHTML = '<tr><th>아이디</th><th>이름</th><th>이메일</th><th>학교 · 직장</th></tr>'
+      + members.map(m => `<tr class="${m === hit ? 'hit' : ''}"><td><b>${m.id}</b></td><td>${esc(m.name)}</td><td>${esc(m.mail)}</td><td>${esc(m.org)}</td></tr>`).join('');
+  }
+
+  function update() {
+    const name = $('name').value.trim(), mail = $('mail').value.trim();
+    const mailOk = MAIL.test(mail);
+    // 같은 사람 찾기: 이름 + 이메일 둘 다 같아야 함 (이메일은 대소문자 무시)
+    const same = name && mailOk ? members.find(m => m.name === name && norm(m.mail) === norm(mail)) : null;
+    const sameName = name ? members.filter(m => m.name === name && m !== same) : [];
+    const id = same ? same.id : nextId();
+    $('mid').value = id;
+    $('cId').textContent = id;
+    $('cName').textContent = name;
+    $('midHint').textContent = same ? '이미 가입한 분이라 원래 아이디를 보여 드려요.' : '가입하는 순서대로 번호가 붙어요.';
+    $('mail').classList.toggle('bad', !!mail && !mailOk);
+    $('mailHint').className = 'hint' + (mail && !mailOk ? ' bad' : '');
+    $('mailHint').textContent = mail && !mailOk ? '이메일 모양을 확인해 주세요 (예: hana@example.com)' : '';
+    $('who').className = 'note ' + (same ? 'same' : 'newp');
+    $('who').textContent = same
+      ? `👋 이미 가입되어 있어요. ${same.name} 님의 아이디는 ${same.id} 예요. 새로 만들지 않아요.`
+      : sameName.length && mailOk
+        ? `🌱 같은 이름의 회원이 있지만 이메일이 달라서, 다른 사람으로 보고 새 아이디 ${id} 를 드려요.`
+        : '';
+    // 이미 가입한 분이면 학교 · 직장을 채우고 잠금 → 다른 사람이 되면 다시 비움
+    $('org').disabled = !!same;
+    if (same) { $('org').value = same.org; $('org').dataset.auto = '1'; }
+    else if ($('org').dataset.auto) { $('org').value = ''; delete $('org').dataset.auto; }
+    const org = $('org').value.trim();
+    $('cOrg').textContent = org;
+    const need = !name ? '이름을 적어 주세요' : !mail ? '이메일을 적어 주세요' : !mailOk ? '이메일을 확인해 주세요'
+      : !same && !org ? "학교 · 직장을 적어 주세요 (없으면 '없음')" : '';
+    $('go').disabled = !!need;
+    $('go').textContent = same ? '🔎 내 아이디 확인' : '🌱 가입하기';
+    $('left').textContent = need || (same ? '눌러서 내 아이디를 확인해요' : `준비 완료! ${id} 를 받아요`);
+    drawDemo(same);
+  }
+
+  ['name', 'mail', 'org'].forEach(id => $(id).addEventListener('input', update));
+  $('go').onclick = () => {
+    const name = $('name').value.trim(), mail = $('mail').value.trim();
+    let m = members.find(x => x.name === name && norm(x.mail) === norm(mail));
+    const isNew = !m;
+    if (isNew) { m = { id: nextId(), name, mail, org: $('org').value.trim() }; members.push(m); }
+    $('dTitle').textContent = isNew ? '가입이 끝났어요!' : '이미 가입한 분이에요';
+    $('dId').textContent = m.id;
+    $('dMsg').textContent = isNew ? '이 아이디로 수강 신청 · 상담 신청 · GPU 예약을 해요.' : '새로 만들지 않고, 원래 아이디를 알려 드려요.';
+    $('wrap').style.display = 'none'; $('done').style.display = 'block';
+    drawDemo(m);
+  };
+  $('again').onclick = () => {
+    ['name', 'mail', 'org'].forEach(id => { $(id).value = ''; });
+    $('org').disabled = false;
+    $('done').style.display = 'none'; $('wrap').style.display = '';
+    update();
+  };
+  update();
+</script>
+</body>
+</html>

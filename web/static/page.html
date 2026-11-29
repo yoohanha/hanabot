@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>하나 AI 학원</title>
   <link rel="icon" type="image/png" href="assets/mark.png?v=20261129-1">
-  <link rel="stylesheet" href="style.css?v=20261129-4">
+  <link rel="stylesheet" href="style.css?v=20261129-6">
   <style>
     .page-container {
       max-width: 800px;
@@ -640,6 +640,27 @@
     .hb-gp-done p { margin: 0; color: var(--color-text-light); font-size: 14px; }
     @media (max-width: 760px) { .hb-gp-rules { grid-template-columns: 1fr; } }
 
+    /* [2-1] 수강 신청 v2: 과목 고르기 (과목당 10만 원) */
+    .hb-en-wait { font-size: 13.5px; color: var(--color-text-light); background: #F3ECE1; border-radius: 12px; padding: 14px; text-align: center; }
+    .hb-en-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--color-text-light); }
+    .hb-en-tools button { margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 700; border: 1.5px solid #A8C98A; color: #4F7A42; background: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+    .hb-en-subs { display: grid; gap: 8px; }
+    .hb-en-sub { display: grid; grid-template-columns: 24px 40px 1fr auto; gap: 10px; align-items: center; text-align: left; font: inherit; color: inherit; background: var(--color-card);
+                 border: 2px solid var(--color-border); border-radius: 16px; padding: 8px 12px; cursor: pointer; }
+    .hb-en-sub .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #D8CCBA; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; box-sizing: border-box; }
+    .hb-en-sub .ic { width: 38px; height: 38px; border-radius: 12px; background: var(--color-green-bg); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .hb-en-sub b { display: block; font-size: 14.5px; }
+    .hb-en-sub small { color: var(--color-text-light); font-size: 12px; }
+    .hb-en-sub .price { text-align: right; font-size: 13px; color: var(--color-text-light); white-space: nowrap; }
+    .hb-en-sub .price em { display: block; font-style: normal; font-size: 11px; color: var(--color-sky-dark); background: var(--color-sky-bg); border-radius: 99px; padding: 1px 8px; margin-top: 3px; }
+    .hb-en-sub.on { border-color: var(--color-green); background: #F6FAF2; }
+    .hb-en-sub.on .box { background: var(--color-green); border-color: var(--color-green); }
+    .hb-en-sub.on .price { color: #4F7A42; font-weight: 700; }
+    .hb-en-bill .list { margin: 4px 0; padding: 8px 10px; background: #F3ECE1; border-radius: 12px; font-size: 12.5px; min-height: 34px; }
+    .hb-en-bill .list div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+    .hb-en-bill .list .none { color: var(--color-text-light); }
+    @media (max-width: 760px) { .hb-en-sub { grid-template-columns: 24px 1fr auto; } .hb-en-sub .ic { display: none; } }
+
     /* [2-1] 수강 신청 (세 단계 + 영수증) */
     .hb-en-wrap { display: grid; grid-template-columns: 1fr 250px; gap: 16px; margin-top: 18px; align-items: start; text-align: left; line-height: 1.5; }
     .hb-en-wrap[hidden] { display: none; }
@@ -663,9 +684,6 @@
     .hb-en-course.on::after { content: '✓'; position: absolute; right: 10px; bottom: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-wood);
                               color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 12px; }
     .hb-en-label { font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
-    .hb-en-months { display: flex; gap: 6px; flex-wrap: wrap; }
-    .hb-en-months button { font: inherit; font-size: 13.5px; border: 1.5px solid var(--color-border); background: #fff; border-radius: 12px; padding: 6px 0; width: 56px; cursor: pointer; }
-    .hb-en-months button.on { border-color: var(--color-wood); background: #FBECE3; color: var(--color-wood-dark); font-weight: 700; }
     .hb-en-disc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .hb-en-disc button { font: inherit; text-align: left; border: 1.5px solid var(--color-border); background: #fff; border-radius: 14px; padding: 8px; cursor: pointer; }
     .hb-en-disc button b { display: block; font-size: 13.5px; }
@@ -708,6 +726,137 @@
       .hb-en-wrap { grid-template-columns: 1fr; }
       .hb-en-bill { position: static; }
       .hb-en-disc { grid-template-columns: 1fr; }
+    }
+
+    /* [2-1] 회원 로그인 · 내 성장 지도 (씨앗 → 새싹 → 나무 · 스티커 · 뱃지) */
+    .hb-gw-login { max-width: 440px; margin: 0 auto; background: #fff; border: 1px solid var(--color-border); border-radius: 24px; padding: 0 22px 20px; text-align: left; line-height: 1.5; overflow: hidden;
+                   box-shadow: 0 10px 26px rgba(107, 79, 54, 0.08); }
+    .hb-gw-lhead { margin: 0 -22px 14px; padding: 22px 22px 16px; text-align: center; border-bottom: 1px solid var(--color-border);
+                   background-color: var(--color-card); background-image: linear-gradient(#EADFCC 1px, transparent 1px), linear-gradient(90deg, #EADFCC 1px, transparent 1px); background-size: 26px 26px; }
+    .hb-gw-lhead { position: relative; }
+    .hb-gw-lhead .back { position: absolute; left: 18px; top: 14px; font-size: 13px; color: var(--color-wood); text-decoration: none; }
+    .hb-gw-lhead .over { display: block; height: 20px; margin: 0 auto 4px; }
+    .page-content .hb-gw-lhead h3 { justify-content: center; font-size: 24px; }
+    .hb-gw-lhead .grow { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 8px; }
+    .hb-gw-lhead .grow span { display: flex; flex-direction: column; align-items: center; }
+    .hb-gw-lhead .grow svg { width: 50px; height: 50px; background: #fff; border: 1.5px solid var(--color-border); border-radius: 16px; padding: 6px; box-sizing: border-box; }
+    .hb-gw-lhead .grow small { font-size: 11.5px; color: var(--color-text-light); margin-top: 3px; }
+    .hb-gw-lhead .grow i { font-style: normal; color: #C9B79F; font-weight: 700; margin-bottom: 16px; }
+    .page-content .hb-gw-lhead p { margin: 0; font-size: 13px; color: #4F7A42; }
+    .page-content .hb-gw-lsub { margin: 0 0 12px; font-size: 13px; color: var(--color-text-light); }
+    .hb-gw-login h3 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; color: var(--color-text); }
+    .hb-gw-login h3 img { width: 30px; }
+    .hb-gw-login p { margin: 4px 0 14px; font-size: 13px; color: var(--color-text-light); }
+    .hb-gw-f { margin-bottom: 10px; }
+    .hb-gw-f label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--color-text); }
+    .hb-gw-f input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid var(--color-border); border-radius: 12px; background: var(--color-card); }
+    .hb-gw-f input:focus { outline: none; border-color: var(--color-wood); }
+    .hb-gw-go { width: 100%; font: inherit; font-size: 15.5px; font-weight: 700; color: #fff; background: var(--color-green); border: 0; border-radius: 14px; padding: 11px; cursor: pointer; }
+    .hb-gw-go:disabled { background: #C9D9BE; }
+    .hb-gw-err { color: #C0574A; font-size: 12.5px; min-height: 18px; margin-top: 6px; }
+    .hb-gw-tiny { font-size: 12px; color: var(--color-text-light); text-align: center; margin-top: 4px; }
+    .hb-gw-tiny a { color: var(--color-wood-dark); }
+    .hb-gw-hello { display: flex; align-items: center; gap: 16px; margin-top: 18px; border: 1px solid var(--color-border); border-radius: 22px; padding: 18px 22px; text-align: left; flex-wrap: wrap;
+                   background-color: var(--color-card); background-image: linear-gradient(#EADFCC 1px, transparent 1px), linear-gradient(90deg, #EADFCC 1px, transparent 1px); background-size: 26px 26px; }
+    .hb-gw-hello .av { width: 62px; height: 62px; border-radius: 20px; background: #fff; border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; flex: none; }
+    .hb-gw-hello .av svg { width: 44px; height: 44px; }
+    .hb-gw-hello h3 { margin: 0; font-size: 20px; color: var(--color-text); }
+    .hb-gw-hello p { margin: 2px 0 0; color: #4F7A42; font-size: 14px; }
+    .hb-gw-bar { margin-left: auto; width: 220px; }
+    .hb-gw-bar small { font-size: 12.5px; color: var(--color-text-light); display: flex; justify-content: space-between; }
+    .hb-gw-bar small b { color: var(--color-text); }
+    .hb-gw-track { height: 12px; border-radius: 99px; background: #EFE7DA; overflow: hidden; margin-top: 5px; }
+    .hb-gw-track i { display: block; height: 100%; background: linear-gradient(90deg, #C9A27A, #A8C98A, var(--color-green)); border-radius: 99px; }
+    .hb-gw-out { align-self: flex-start; font: inherit; font-size: 12.5px; background: #fff; border: 1px solid var(--color-border); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+    /* 성장 지도는 흰 종이 없이 넓게 (시안처럼) → 과목 9개가 한 줄에 다 보임 */
+    body.hb-wide .page-container { max-width: 1160px; }
+    body.hb-wide .page-content { background: transparent; border: 0; padding: 0; }
+    .hb-gw-scroll { max-width: 100%; overflow-x: auto; margin-top: 18px; padding-bottom: 6px; }   /* 아주 좁은 화면에서만 옆으로 밀어서 봄 */
+    .hb-gw-inner { min-width: 720px; }
+    .hb-gw-subj .day { font-size: 11px; color: var(--color-text-light); }
+    .hb-gw-stages { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; margin: 0 0 6px; text-align: left; }
+    .hb-gw-stage.s1 { grid-column: 1 / 4; } .hb-gw-stage.s2 { grid-column: 4 / 6; } .hb-gw-stage.s3 { grid-column: 6 / 10; }
+    .hb-gw-stage { border-radius: 14px; padding: 6px 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .hb-gw-stage small { font-weight: 400; color: var(--color-text-light); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
+    .hb-gw-stage { white-space: nowrap; }
+    .hb-gw-stage.s1 { background: #F6EBDD; color: #8A6440; }
+    .hb-gw-stage.s2 { background: var(--color-green-bg); color: #4F7A42; }
+    .hb-gw-stage.s3 { background: #E3EEDB; color: #3F6B33; }
+    .hb-gw-road { position: relative; display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; padding-top: 8px; }
+    .hb-gw-road::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50px; border-top: 3px dashed #DCCDB6; }
+    .hb-gw-subj { position: relative; text-align: center; }
+    .hb-gw-pic { position: relative; z-index: 1; width: 84px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; border-radius: 24px; background: #fff; border: 2px solid var(--color-border);
+                 display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+    .hb-gw-pic svg { width: 62%; height: 62%; }
+    .hb-gw-subj.todo .hb-gw-pic { background: #FAF6EF; border-style: dashed; }
+    .hb-gw-subj.todo .hb-gw-pic svg { filter: grayscale(1); opacity: 0.35; }
+    .hb-gw-subj.done .hb-gw-pic { border-color: #A8C98A; box-shadow: 0 6px 14px rgba(107, 154, 91, 0.18); }
+    .hb-gw-subj.next .hb-gw-pic { border-color: var(--color-wood); border-style: solid; box-shadow: 0 0 0 5px rgba(214, 144, 110, 0.18); }
+    .hb-gw-subj.next .hb-gw-pic svg { filter: none; opacity: 0.75; }
+    .hb-gw-subj .nm { font-size: 12.5px; font-weight: 700; margin-top: 8px; line-height: 1.3; min-height: 33px; display: flex; align-items: center; justify-content: center; color: var(--color-text); }
+    .hb-gw-subj.todo .nm { color: var(--color-text-light); font-weight: 600; }
+    .hb-gw-sticker { display: inline-flex; align-items: center; justify-content: center; margin-top: 6px; min-width: 52px; height: 28px; padding: 0 9px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+                     transform: rotate(-4deg); box-sizing: border-box; }
+    .hb-gw-subj:nth-child(even) .hb-gw-sticker { transform: rotate(3deg); }
+    .hb-gw-sticker.on { background: #FFF3C9; color: #8A6A18; border: 1.5px solid #EBCB72; box-shadow: 2px 3px 0 rgba(138, 106, 24, 0.18); }
+    .hb-gw-sticker.on.x2 { background: #FFE2CF; color: #A1542C; border-color: #EDB08C; }
+    .hb-gw-sticker.off { background: transparent; color: #B8AE9F; border: 1.5px dashed #D8CCBA; font-weight: 600; transform: none !important; }
+    .hb-gw-tag { position: absolute; z-index: 2; top: -9px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; color: #fff; background: var(--color-wood); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+    .hb-gw-next { margin-top: 18px; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #FFF8F3, var(--color-green-bg)); border: 1px solid #D5E6C6; border-radius: 22px; padding: 14px 18px; text-align: left; flex-wrap: wrap; }
+    .hb-gw-next .big { font-size: 30px; }
+    .hb-gw-next b { font-size: 15.5px; display: block; color: var(--color-text); }
+    .hb-gw-next small { color: var(--color-text-light); font-size: 13px; }
+    .hb-gw-next a { margin-left: auto; white-space: nowrap; font-weight: 700; font-size: 14px; color: #fff !important; background: var(--color-wood); border-radius: 99px; padding: 8px 16px; text-decoration: none; }
+    .hb-gw-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; text-align: left; }
+    .hb-gw-badge { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--color-border); border-radius: 22px; padding: 14px 16px; }
+    .hb-gw-medal { flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                   background: radial-gradient(circle at 35% 30%, #FFF6D8, #F2CF7A 60%, #D9A63E); box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px #E5B04B, 0 6px 14px rgba(217, 166, 62, 0.3); }
+    .hb-gw-medal svg { width: 38px; height: 38px; }
+    .hb-gw-badge.lock .hb-gw-medal { background: #F3EEE6; box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px #DCD2C3; }
+    .hb-gw-badge.lock .hb-gw-medal svg { filter: grayscale(1); opacity: 0.35; }
+    .hb-gw-badge b { display: block; font-size: 15.5px; color: var(--color-text); }
+    .hb-gw-badge small { display: block; font-size: 12px; color: var(--color-text-light); margin-top: 2px; line-height: 1.5; }
+    .hb-gw-badge .got { display: inline-block; font-size: 11.5px; font-weight: 800; color: #4F7A42; background: var(--color-green-bg); border-radius: 99px; padding: 1px 8px; margin-top: 4px; }
+    .hb-gw-badge.lock .got { color: var(--color-text-light); background: #F3ECE1; }
+    .hb-gw-how { margin-top: 14px; font-size: 12px; color: var(--color-text-light); text-align: center; }
+    @media (max-width: 900px) {
+      .hb-gw-badges { grid-template-columns: 1fr; }
+      .hb-gw-bar { margin-left: 0; width: 100%; }
+    }
+
+    /* [2-1] 회원가입 (아이디 자동 · 이름 + 이메일 + 학교/직장) */
+    .hb-su-wrap { display: grid; grid-template-columns: 1fr 260px; gap: 16px; margin-top: 18px; align-items: start; text-align: left; line-height: 1.5; }
+    .hb-su-wrap[hidden] { display: none; }
+    .hb-su-form { background: #fff; border: 1px solid var(--color-border); border-radius: 22px; padding: 18px 20px; }
+    .hb-su-field { margin-bottom: 14px; }
+    .hb-su-field label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--color-text); }
+    .hb-su-field label .lock { font-size: 11px; font-weight: 700; background: #F3ECE1; color: var(--color-text-light); border-radius: 99px; padding: 2px 8px; }
+    .hb-su-field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 14px;
+                         background: var(--color-card); color: var(--color-text); }
+    .hb-su-field input:focus { outline: none; border-color: var(--color-wood); }
+    .hb-su-field input.bad { border-color: #C0574A; background: #FBEDEA; }
+    .hb-su-field input[readonly] { background: #F3ECE1; font-weight: 800; letter-spacing: 0.04em; cursor: not-allowed; }
+    .hb-su-hint { font-size: 12.5px; color: var(--color-text-light); margin-top: 6px; }
+    .hb-su-hint.bad { color: #C0574A; }
+    .hb-su-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hb-su-card { position: sticky; top: 90px; background: #fff; border: 1px solid var(--color-border); border-radius: 22px; padding: 16px; text-align: center;
+                  box-shadow: 0 10px 26px rgba(107, 79, 54, 0.10); }
+    .hb-su-card h3 { margin: 0; font-size: 13.5px; color: var(--color-text-light); font-weight: 600; }
+    .hb-su-id { margin: 8px 0 12px; border-radius: 18px; padding: 14px 10px; background: linear-gradient(135deg, #FFF8F3, var(--color-green-bg)); border: 1px solid #D5E6C6; }
+    .hb-su-id img { width: 38px; }
+    .hb-su-id .id { font-size: 26px; font-weight: 800; letter-spacing: 0.05em; color: #4F7A42; margin-top: 2px; }
+    .hb-su-id .nm { font-size: 14px; min-height: 21px; color: var(--color-text); }
+    .hb-su-id .org { font-size: 12px; color: var(--color-text-light); min-height: 18px; }
+    .hb-su-rule { text-align: left; margin-top: 12px; font-size: 12px; color: var(--color-text-light); line-height: 1.7; background: #F3ECE1; border-radius: 12px; padding: 10px 12px; }
+    .hb-su-done { text-align: center; background: #fff; border: 1px solid #D5E6C6; border-radius: 24px; padding: 24px 20px; margin-top: 18px; line-height: 1.6; }
+    .hb-su-done[hidden] { display: none; }
+    .hb-su-done h3 { margin: 4px 0; font-size: 21px; color: var(--color-text); }
+    .hb-su-done .big { display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 0.05em; color: #4F7A42; background: var(--color-green-bg); border-radius: 18px;
+                       padding: 6px 22px; margin: 8px 0; }
+    .hb-su-done p { margin: 2px 0; color: var(--color-text-light); font-size: 14px; }
+    @media (max-width: 760px) {
+      .hb-su-wrap, .hb-su-row2 { grid-template-columns: 1fr; }
+      .hb-su-card { position: static; }
     }
 
     /* [2-1] 단체 교육 문의 (기업 · 학교 안내 + 문의 메일 만들기 · 저장 없음) */
@@ -1674,7 +1823,9 @@
       '상담신청': { title: '학원 소개', section: '운영 시간' },
       '공지사항': { title: '공지사항', section: '공지사항' },   // [2-1] 전용 게시판(renderNotice)으로 그림
       'FAQ': { title: '자주 묻는 질문', section: '자주 묻는 질문' },   // [2-1] 전용 화면(renderFaq)으로 그림
-      '단체교육': { title: '단체 교육 문의', section: '단체 교육 문의' },   // [2-1] 전용 화면(renderGroup)으로 그림
+      '단체교육': { title: '단체 교육 문의', section: '단체 교육 문의' },
+      '회원가입': { title: '회원가입', section: '회원가입' },
+      '성장지도': { title: '내 성장 지도', section: '내 성장 지도' },   // [2-1] 전용 화면(renderGrowth)으로 그림   // [2-1] 전용 화면(renderSignup)으로 그림   // [2-1] 전용 화면(renderGroup)으로 그림
     };
 
     // [3-3] 상담 신청  ([2-1] 네 단계 + 상담 메모 + 완료 화면 · 보내는 값은 그대로: 학번 · 과정 · 희망 시간 · 문의 → /api/consult)
@@ -2050,47 +2201,55 @@
       update();
     }
 
-    // [3-5] 수강 신청  ([2-1] 세 단계 + 영수증 + 완료 화면 · 보내는 값은 그대로: 학번 · 과정 · 개월 수 · 할인 → /api/enroll)
+    // [3-5] 수강 신청  ([2-1] v2: 과정 → 과목 고르기(과목당 10만 원) → 할인 → 회원 아이디 · /api/enroll 에 subjects 로 보냄)
     function renderEnrollForm() {
       document.getElementById('pageTitle').textContent = '수강 신청';
-      const course = (c, cls, icon, tag, weeks, man) => `
-        <button type="button" class="hb-en-course ${cls}" data-c="${c}" data-fee="${man * 10000}"><svg><use href="#${icon}"/></svg>
-          <span class="tag">${tag}</span><b>${c}</b><small>${weeks}</small><div class="won">월 <strong>${man}</strong>만 원</div></button>`;
+      const PRICE = 100000;   // 과목당 10만 원 (서버 SUBJECT_FEE 와 같음)
+      const SUBJECTS = {
+        '기초반': [['🧠', 'AI 기본 소양', '파이썬 · 머신러닝 · 딥러닝 · 기초 수학', '월 오전'], ['✨', '생성형 AI 활용', 'ChatGPT · Claude · Gemini 업무에 쓰기', '월 오후'],
+                  ['💬', '프롬프트 엔지니어링', '좋은 질문 구조 · 역할 · 예시 · 형식', '화 오전'], ['💻', '바이브 코딩', '말로 지시해 코드 · 앱 만들기', '화 오후'],
+                  ['⚙️', '업무 자동화·ERP', '반복 업무 자동화 · ERP 데이터 분석 · 보고서', '수 오전']],
+        '실무반': [['🔒', 'Private LLM', 'Ollama · RAG · 파인튜닝 · LLMOps', '수 오후 · 목 오전'], ['🤖', 'AI 에이전트', '챗봇에 도구(손발) 붙이기 · MCP', '목 오후'],
+                  ['🧩', '에이전틱 AI', '스스로 계획하고 협업 · LangGraph', '금 오전'], ['🛡️', 'AI 윤리와 보안', '데이터 유출 · 책임 있는 사용', '금 오후']]
+      };
+      const course = (c, cls, icon, tag, desc) => `
+        <button type="button" class="hb-en-course ${cls}" data-c="${c}"><svg><use href="#${icon}"/></svg>
+          <span class="tag">${tag}</span><b>${c}</b><small>${desc}</small><div class="won">과목당 <strong>10</strong>만 원</div></button>`;
 
       document.getElementById('pageBody').innerHTML = brandHero({
         title: '수강 신청',
-        desc: '세 단계로 끝나요 · 이름 대신 가상 학번으로 신청해요',
+        desc: '과정을 고르고, 듣고 싶은 과목을 골라요 · 과목당 10만 원',
         artWidth: 130
       }) + `
         <div class="hb-en-wrap" id="enWrap">
           <div>
             <div class="hb-en-step" id="enS1"><h3><span class="n">1</span>과정 고르기</h3>
               <div class="hb-en-courses">
-                ${course('기초반', '', 'hb-sprout', '처음 시작', '4주 · AI 기초와 생성형 AI 활용', 30)}
-                ${course('실무반', 'pro', 'hb-tree', '직접 만들기', '8주 · Private LLM · 에이전트', 50)}
+                ${course('기초반', '', 'hb-sprout', '처음 시작', '5과목 · AI 기초와 생성형 AI 활용')}
+                ${course('실무반', 'pro', 'hb-tree', '직접 만들기', '4과목 · Private LLM · 에이전트')}
               </div>
             </div>
-            <div class="hb-en-step" id="enS2"><h3><span class="n">2</span>기간과 할인<small>할인은 하나만</small></h3>
-              <div class="hb-en-label" style="margin-top: 0;">몇 개월 들을까요?</div>
-              <div class="hb-en-months" id="enMonths">${[1, 2, 3, 4, 5, 6].map(m => `<button type="button" data-m="${m}">${m}개월</button>`).join('')}</div>
-              <div class="hb-en-label">받을 할인</div>
+            <div class="hb-en-step" id="enS2"><h3><span class="n">2</span>과목 고르기<small>여러 개 골라도 돼요</small></h3>
+              <div id="enSubs"><div class="hb-en-wait">과정을 먼저 고르면 그 과정의 과목이 나와요</div></div>
+            </div>
+            <div class="hb-en-step" id="enS3"><h3><span class="n">3</span>할인<small>할인은 하나만</small></h3>
               <div class="hb-en-disc" id="enDisc">
                 <button type="button" class="on" data-d="없음"><b>할인 없음</b><small>그대로</small></button>
                 <button type="button" data-d="재수강"><b>다시 듣기 50%</b><small>같은 과정을 한 번 더</small></button>
                 <button type="button" data-d="친구"><b>친구와 함께 10%</b><small>두 사람 모두</small></button>
               </div>
-              <div class="hb-en-note">💡 두 할인은 겹쳐 받을 수 없어요. 둘 다 해당되면 다시 듣기 50%가 이득이에요.</div>
+              <div class="hb-en-note">💡 두 할인은 겹쳐 받을 수 없어요. 고른 과목 합계에서 빼요.</div>
             </div>
-            <div class="hb-en-step" id="enS3"><h3><span class="n">3</span>가상 학번</h3>
-              <div class="hb-en-sid"><input id="enSid" placeholder="예: HANA-001" maxlength="12" autocomplete="off" aria-label="가상 학번"></div>
-              <div class="hb-en-hint" id="enHint">이름 · 전화번호는 받지 않아요. 학번만 넣어요.</div>
+            <div class="hb-en-step" id="enS4"><h3><span class="n">4</span>회원 아이디</h3>
+              <div class="hb-en-sid"><input id="enSid" placeholder="예: HANA-005" maxlength="12" autocomplete="off" aria-label="회원 아이디"></div>
+              <div class="hb-en-hint" id="enHint">회원가입 때 받은 아이디를 넣어요. 아직 없으면 <a href="page.html?id=회원가입">회원가입</a></div>
             </div>
           </div>
           <aside class="hb-en-bill">
             <h3><img src="assets/mark.png?v=20261129-1" alt="">신청 내용</h3>
             <div class="row"><span>과정</span><b id="enBCourse">-</b></div>
-            <div class="row"><span>기간</span><b id="enBMonths">-</b></div>
-            <div class="row"><span>학번</span><b id="enBSid">-</b></div>
+            <div class="list" id="enBList"><div class="none">고른 과목이 여기에 보여요</div></div>
+            <div class="row"><span>아이디</span><b id="enBSid">-</b></div>
             <hr>
             <div class="row"><span>원래 금액</span><b id="enBBase">0원</b></div>
             <div class="row minus" id="enBDiscRow" hidden><span id="enBDiscName">할인</span><b id="enBDisc">0원</b></div>
@@ -2108,29 +2267,38 @@
           <div class="no" id="enDNo"></div>
           <table id="enDTable"></table>
           <div class="hb-btns">
-            <a href="page.html?id=시간표" class="hb-btn primary">📅 시간표 보기</a>
-            <a href="page.html?id=환불규정" class="hb-btn ghost">↩️ 환불 기준</a>
+            <a href="page.html?id=성장지도" class="hb-btn primary">🌳 내 성장 지도 보기</a>
+            <a href="page.html?id=시간표" class="hb-btn ghost">📅 시간표</a>
             <button class="hb-btn ghost" id="enAgain" style="cursor: pointer; font-family: inherit;">한 번 더 신청</button>
           </div>
         </div>
       `;
 
-      // 고른 값 · 금액 계산 (규칙은 서버 calc_fee 와 같음: 기초반 월 30만 · 실무반 월 50만 · 재수강 50% · 친구 10%)
       const $ = id => document.getElementById(id);
       const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
       const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
       const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
-      const SID = /^HANA-\d{3}$/;   // 가상 학번 모양 (화면에서만 확인)
-      const st = { course: '', fee: 0, months: 0, disc: '없음' };
+      const SID = /^HANA-\d{3}$/;   // 아이디 모양 (화면에서만 확인)
+      const st = { course: '', picks: new Set(), disc: '없음' };
+      const ordered = () => st.course ? SUBJECTS[st.course].map(x => x[1]).filter(nm => st.picks.has(nm)) : [];   // 커리큘럼 순서
+
+      const drawSubs = () => {
+        const list = SUBJECTS[st.course];
+        $('enSubs').innerHTML = `<div class="hb-en-tools">${st.course} 과목 ${list.length}개 · 과목당 10만 원
+            <button type="button" id="enAll">${st.picks.size === list.length ? '모두 빼기' : '모두 고르기'}</button></div>
+          <div class="hb-en-subs">${list.map(([ic, nm, desc, day]) => `<button type="button" class="hb-en-sub${st.picks.has(nm) ? ' on' : ''}" data-s="${nm}">
+            <span class="box">${st.picks.has(nm) ? '✓' : ''}</span><span class="ic">${ic}</span>
+            <span><b>${nm}</b><small>${desc}</small></span><span class="price">10만 원<em>${day}</em></span></button>`).join('')}</div>`;
+      };
 
       const update = () => {
         const sid = $('enSid').value.trim().toUpperCase();
-        const base = st.fee * st.months;
+        const picked = ordered(), base = picked.length * PRICE;
         const rate = st.disc === '재수강' ? 0.5 : st.disc === '친구' ? 0.1 : 0;
         const off = Math.floor(base * rate);
         const sidOk = SID.test(sid);
-        $('enBCourse').textContent = st.course || '-';
-        $('enBMonths').textContent = st.months ? `${st.months}개월` : '-';
+        $('enBCourse').textContent = st.course ? `${st.course} · ${picked.length}과목` : '-';
+        $('enBList').innerHTML = picked.length ? picked.map(nm => `<div><span>${nm}</span><span>10만 원</span></div>`).join('') : '<div class="none">고른 과목이 여기에 보여요</div>';
         $('enBSid').textContent = sid || '-';
         $('enBBase').textContent = won(base);
         $('enBDiscRow').hidden = !off;
@@ -2139,26 +2307,34 @@
         $('enBTotal').textContent = won(base - off);
         $('enSid').classList.toggle('bad', !!sid && !sidOk);
         $('enHint').classList.toggle('bad', !!sid && !sidOk);
-        $('enHint').textContent = sid && !sidOk ? '학번은 HANA-001 처럼 써 주세요.' : '이름 · 전화번호는 받지 않아요. 학번만 넣어요.';
+        if (sid && !sidOk) $('enHint').textContent = '아이디는 HANA-005 처럼 써 주세요.';
+        else $('enHint').innerHTML = '회원가입 때 받은 아이디를 넣어요. 아직 없으면 <a href="page.html?id=회원가입">회원가입</a>';
         $('enS1').classList.toggle('done', !!st.course);
-        $('enS2').classList.toggle('done', !!st.months);
-        $('enS3').classList.toggle('done', sidOk);
-        const need = !st.course ? '과정을 골라 주세요' : !st.months ? '기간을 골라 주세요' : !sidOk ? '학번을 넣어 주세요' : '';
+        $('enS2').classList.toggle('done', picked.length > 0);
+        $('enS3').classList.toggle('done', true);
+        $('enS4').classList.toggle('done', sidOk);
+        const need = !st.course ? '과정을 골라 주세요' : !picked.length ? '과목을 하나 이상 골라 주세요' : !sidOk ? '아이디를 넣어 주세요' : '';
         $('enGo').disabled = !!need;
         $('enLeft').classList.remove('err');
-        $('enLeft').textContent = need || '준비 완료! 눌러서 신청해요';
+        $('enLeft').textContent = need || `준비 완료! ${picked.length}과목을 신청해요`;
       };
 
       document.querySelectorAll('.hb-en-course').forEach(b => b.onclick = () => {
         document.querySelectorAll('.hb-en-course').forEach(x => x.classList.toggle('on', x === b));
-        st.course = b.dataset.c; st.fee = Number(b.dataset.fee);
-        update();
+        if (st.course !== b.dataset.c) st.picks = new Set();   // 과정을 바꾸면 고른 과목을 비움
+        st.course = b.dataset.c;
+        drawSubs(); update();
       });
-      $('enMonths').addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        document.querySelectorAll('#enMonths button').forEach(x => x.classList.toggle('on', x === b));
-        st.months = Number(b.dataset.m);
-        update();
+      $('enSubs').addEventListener('click', e => {
+        if (e.target.id === 'enAll') {
+          const list = SUBJECTS[st.course].map(x => x[1]);
+          st.picks = st.picks.size === list.length ? new Set() : new Set(list);
+        } else {
+          const b = e.target.closest('.hb-en-sub'); if (!b) return;
+          const nm = b.dataset.s;
+          if (st.picks.has(nm)) st.picks.delete(nm); else st.picks.add(nm);
+        }
+        drawSubs(); update();
       });
       $('enDisc').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
@@ -2168,7 +2344,7 @@
       });
       $('enSid').addEventListener('input', update);
 
-      // 신청: 서버(/api/enroll)가 저장하고 신청 번호 · 금액을 돌려줌
+      // 신청: 서버(/api/enroll)가 과목을 확인하고 금액을 다시 계산해서 저장
       $('enGo').onclick = async () => {
         const sid = $('enSid').value.trim().toUpperCase();
         $('enGo').disabled = true;
@@ -2176,13 +2352,14 @@
         try {
           const res = await fetch('/api/enroll', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: sid, course: st.course, months: st.months, discount_type: st.disc })
+            body: JSON.stringify({ student_id: sid, course: st.course, subjects: ordered(), discount_type: st.disc })
           });
           const data = await res.json();
           if (!data.success) throw new Error(data.message || '신청하지 못했어요.');
           $('enDNo').textContent = `신청 번호 ${data.enroll_id}`;
-          $('enDTable').innerHTML = `<tr><td>학번</td><td><b>${esc(sid)}</b></td></tr>
-            <tr><td>과정</td><td>${esc(st.course)} · ${st.months}개월${st.disc !== '없음' ? ` · ${st.disc === '재수강' ? '다시 듣기 50%' : '친구와 함께 10%'}` : ''}</td></tr>
+          $('enDTable').innerHTML = `<tr><td>아이디</td><td><b>${esc(sid)}</b></td></tr>
+            <tr><td>과정</td><td>${esc(st.course)}${st.disc !== '없음' ? ` · ${st.disc === '재수강' ? '다시 듣기 50%' : '친구와 함께 10%'}` : ''}</td></tr>
+            <tr><td>과목</td><td>${ordered().map(esc).join('<br>')}</td></tr>
             <tr><td>낼 금액</td><td><b>${won(data.final_fee)}</b></td></tr>`;
           $('enWrap').hidden = true;
           $('enDone').hidden = false;
@@ -2194,7 +2371,8 @@
         }
       };
       $('enAgain').onclick = () => {
-        $('enSid').value = '';
+        st.picks = new Set();
+        if (st.course) drawSubs();
         $('enDone').hidden = true;
         $('enWrap').hidden = false;
         update();
@@ -2414,6 +2592,238 @@
       }
     }
 
+    // [2-1] 회원 로그인 · 내 성장 지도 (아이디 + 이메일로 로그인 · 들은 횟수는 서버가 수강 신청 기록으로 셈)
+    async function renderGrowth() {
+      document.getElementById('pageTitle').textContent = '내 성장 지도';
+      document.body.classList.add('hb-wide');   // 흰 종이 없이 넓게
+      const pageHeader = document.querySelector('.page-header');
+      if (pageHeader) pageHeader.style.display = 'none';   // 위쪽 기본 제목은 숨김 (상자 안에 제목이 있음)
+      const body = document.getElementById('pageBody');
+      // 시안과 같은 갈색 씨앗 그림 (새싹 · 나무는 원래 그림)
+      const SEED_SVG = '<svg width="0" height="0" style="position:absolute"><defs><symbol id="gw-seed" viewBox="0 0 48 48"><ellipse cx="24" cy="41" rx="15" ry="4.5" fill="#D6906E" opacity=".6"/><ellipse cx="24" cy="31" rx="9" ry="11" fill="#C9A27A"/><ellipse cx="21" cy="27" rx="2.5" ry="4" fill="#E2C49F"/><path d="M24 20 C24 15 27 11 31 10" stroke="#6B9A5B" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol></defs></svg>';
+      const $ = id => document.getElementById(id);
+      const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+      // 단계: 앞 3과목 씨앗 · 다음 2과목 새싹 (여기까지 기초반) · 뒤 4과목 나무 (실무반)
+      const ICON = ['gw-seed', 'gw-seed', 'gw-seed', 'hb-sprout', 'hb-sprout', 'hb-tree', 'hb-tree', 'hb-tree', 'hb-tree'];
+      const DAY = ['월 오전', '월 오후', '화 오전', '화 오후', '수 오전', '수 오후 · 목 오전', '목 오후', '금 오전', '금 오후'];
+
+      let me = { login: false };
+      try { me = await (await fetch('/api/member/me', { credentials: 'same-origin' })).json(); } catch (e) { /* 아래에서 로그인 화면 */ }
+
+      if (!me.login) {
+        // 로그인 화면
+        // [2-1] 로그인 화면: 머리 부분과 입력 칸을 가운데 상자 하나로 (위는 모눈종이 · 씨앗 → 새싹 → 나무)
+        body.innerHTML = SEED_SVG + `
+          <form class="hb-gw-login" id="gwForm">
+            <div class="hb-gw-lhead">
+              <a class="back" href="index.html">← 목록</a>
+              <img class="over" src="assets/brand_title.png" alt="HANA AI College">
+              <h3>회원 로그인</h3>
+              <div class="grow"><span><svg><use href="#gw-seed"/></svg><small>씨앗</small></span><i>→</i>
+                <span><svg><use href="#hb-sprout"/></svg><small>새싹</small></span><i>→</i>
+                <span><svg><use href="#hb-tree"/></svg><small>나무</small></span></div>
+              <p>로그인하면 내가 들은 과목과 다음에 들을 과목을 볼 수 있어요</p>
+            </div>
+            <p class="hb-gw-lsub">가입할 때 받은 아이디와 이메일을 넣어요.</p>
+            <div class="hb-gw-f"><label for="gwId">아이디</label><input id="gwId" placeholder="예: HANA-005" autocomplete="off" required></div>
+            <div class="hb-gw-f"><label for="gwMail">이메일</label><input id="gwMail" type="email" placeholder="가입할 때 쓴 이메일" required></div>
+            <button class="hb-gw-go" type="submit" id="gwGo">🌿 내 성장 지도 보기</button>
+            <div class="hb-gw-err" id="gwErr"></div>
+            <div class="hb-gw-tiny">아직 회원이 아닌가요? <a href="page.html?id=회원가입">회원가입</a></div>
+            <div class="hb-gw-tiny">아이디를 잊었으면 회원가입에 같은 이름 · 이메일을 넣으면 알려 줘요</div>
+          </form>`;
+        $('gwForm').onsubmit = async e => {
+          e.preventDefault();
+          $('gwGo').disabled = true; $('gwErr').textContent = '';
+          try {
+            const res = await fetch('/api/member/login', {
+              method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ member_id: $('gwId').value.trim(), email: $('gwMail').value.trim() })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.message || '로그인하지 못했어요.');
+            renderGrowth();
+          } catch (err) {
+            $('gwErr').textContent = `⚠️ ${err.message === 'Failed to fetch' ? '서버에 연결하지 못했어요.' : err.message}`;
+            $('gwGo').disabled = false;
+          }
+        };
+        return;
+      }
+
+      // 내 성장 지도
+      const c = me.counts, S = me.subjects;
+      const doneN = c.filter(x => x > 0).length;
+      const nextI = c.findIndex(x => x === 0);
+      const basicN = c.slice(0, 5).filter(x => x).length, proN = c.slice(5).filter(x => x).length;
+      const sproutDone = basicN === 5, treeDone = proN === 4;
+      const stageText = treeDone ? '🌳 나무로 다 자랐어요! 모든 과목을 들었어요'
+        : sproutDone ? '🌳 이제 나무로 자랄 차례예요' : doneN ? '🌱 새싹으로 자라는 중이에요' : '🌰 씨앗을 심을 준비가 됐어요';
+      const avatar = sproutDone ? 'hb-tree' : doneN ? 'hb-sprout' : 'gw-seed';
+
+      const road = S.map((nm, i) => {
+        const n = c[i], cls = n ? 'done' : i === nextI ? 'todo next' : 'todo';
+        const sticker = n ? `<span class="hb-gw-sticker on${n > 1 ? ' x2' : ''}">✔ ${n}회</span>` : '<span class="hb-gw-sticker off">아직</span>';
+        return `<div class="hb-gw-subj ${cls}">${i === nextI ? '<span class="hb-gw-tag">다음 추천</span>' : ''}
+          <div class="hb-gw-pic"><svg><use href="#${ICON[i]}"/></svg></div>
+          <div class="nm">${esc(nm)}</div><div class="day">${DAY[i]}</div>${sticker}</div>`;
+      }).join('');
+
+      let next;
+      if (nextI >= 0) {
+        const course = nextI < 5 ? '기초반' : '실무반';
+        const left = nextI < 5 ? `${5 - basicN}과목만 더 들으면 새싹 수료예요` : `${4 - proN}과목만 더 들으면 나무 수료예요`;
+        next = `<span class="big">${nextI < 5 ? '🌱' : '🌳'}</span><div><b>다음엔 「${esc(S[nextI])}」을 들어 보세요</b>
+          <small>${course} · ${DAY[nextI]} · ${left}</small></div><a href="page.html?id=수강신청">🎓 ${course} 수강 신청</a>`;
+      } else {
+        next = '<span class="big">🏅</span><div><b>모든 과목을 들었어요. 축하해요!</b><small>같은 과정을 다시 들으면 수강료 50% 할인이에요</small></div><a href="page.html?id=상담신청">💬 상담 신청</a>';
+      }
+      const badge = (ok, icon, title, desc) => `<div class="hb-gw-badge${ok ? '' : ' lock'}"><div class="hb-gw-medal"><svg><use href="#${icon}"/></svg></div>
+        <div><b>${title}</b><small>${desc}</small><span class="got">${ok ? '✔ 받았어요' : '🔒 아직'}</span></div></div>`;
+
+      body.innerHTML = SEED_SVG + brandHero({ title: '내 성장 지도', desc: '씨앗에서 나무까지 · 내가 들은 과목과 다음 과목을 한눈에 봐요', artWidth: 120 }) + `
+        <div class="hb-gw-hello">
+          <div class="av"><svg><use href="#${avatar}"/></svg></div>
+          <div><h3>${esc(me.name)} 님의 성장 지도</h3><p>${stageText}</p></div>
+          <div class="hb-gw-bar"><small><span>들은 과목</span><b>${doneN} / ${S.length}</b></small><div class="hb-gw-track"><i style="width: ${doneN / S.length * 100}%"></i></div></div>
+          <button class="hb-gw-out" id="gwOut">로그아웃</button>
+        </div>
+        <div class="hb-gw-scroll"><div class="hb-gw-inner">
+        <div class="hb-gw-stages">
+          <div class="hb-gw-stage s1">🌰 씨앗 <small>기초반 앞부분</small></div>
+          <div class="hb-gw-stage s2">🌱 새싹 <small>기초반 마무리</small></div>
+          <div class="hb-gw-stage s3">🌳 나무 <small>실무반</small></div>
+        </div>
+        <div class="hb-gw-road">${road}</div>
+        </div></div>
+        <div class="hb-gw-next">${next}</div>
+        <div class="hb-gw-badges">
+          ${badge(doneN > 0, 'gw-seed', '씨앗 심기', '첫 과목을 들으면 받아요')}
+          ${badge(sproutDone, 'hb-sprout', '새싹 수료', `기초반 5과목을 모두 들으면 받아요 (${basicN}/5)`)}
+          ${badge(treeDone, 'hb-tree', '나무 수료', `실무반 4과목을 모두 들으면 받아요 (${proN}/4)`)}
+        </div>
+        <div class="hb-gw-how">들은 횟수는 ${esc(me.member_id)} 로 낸 수강 신청으로 세요 · 기초반 1번 = 기초 5과목 1회씩 · 실무반 1번 = 실무 4과목 1회씩</div>`;
+      $('gwOut').onclick = async () => {
+        await fetch('/api/member/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+        renderGrowth();
+      };
+    }
+
+    // [2-1] 회원가입 (아이디는 서버가 HANA-### 로 정함 · 이름 + 이메일이 같으면 원래 아이디를 알려 줌 · POST /api/members)
+    async function renderSignup() {
+      document.getElementById('pageTitle').textContent = '회원가입';
+      document.getElementById('pageBody').innerHTML = brandHero({
+        title: '회원가입',
+        desc: '아이디는 자동으로 정해져요 · 이름 · 이메일 · 학교나 직장만 적어요',
+        artWidth: 120
+      }) + `
+        <div class="hb-su-wrap" id="suWrap">
+          <div class="hb-su-form">
+            <div class="hb-su-field">
+              <label for="suId">아이디 <span class="lock">🔒 자동 · 고칠 수 없어요</span></label>
+              <input id="suId" readonly tabindex="-1" value="불러오는 중...">
+              <div class="hb-su-hint">가입하는 순서대로 번호가 붙어요.</div>
+            </div>
+            <div class="hb-su-row2">
+              <div class="hb-su-field"><label for="suName">이름</label><input id="suName" maxlength="20" placeholder="예: 김하나" autocomplete="off"></div>
+              <div class="hb-su-field"><label for="suMail">이메일</label><input id="suMail" type="email" maxlength="60" placeholder="예: hana@example.com" autocomplete="off">
+                <div class="hb-su-hint" id="suMailHint"></div></div>
+            </div>
+            <div class="hb-su-field">
+              <label for="suOrg">학교 · 직장</label>
+              <input id="suOrg" maxlength="40" placeholder="예: 하나대학교 · 하나전자">
+              <div class="hb-su-hint">다니는 학교나 직장 이름을 적어요. <b>없으면 '없음'</b>이라고 적어 주세요.</div>
+            </div>
+          </div>
+          <aside class="hb-su-card">
+            <h3>내가 받을 아이디</h3>
+            <div class="hb-su-id">
+              <img src="assets/mark.png?v=20261129-1" alt="">
+              <div class="id" id="suCardId">-</div>
+              <div class="nm" id="suCardName"></div>
+              <div class="org" id="suCardOrg"></div>
+            </div>
+            <button class="hb-en-go" id="suGo" disabled>🌱 가입하기</button>
+            <div class="hb-en-left" id="suLeft"></div>
+            <div class="hb-su-rule">
+              · <b>이름 + 이메일</b>이 같으면 같은 사람이에요 → 원래 아이디를 다시 알려 줘요<br>
+              · 이름이 같아도 <b>이메일이 다르면</b> 새 아이디를 받아요<br>
+              · 주민번호 · 전화번호는 받지 않아요
+            </div>
+          </aside>
+        </div>
+
+        <div class="hb-su-done" id="suDone" hidden>
+          <div style="font-size: 40px;">🌱</div>
+          <h3 id="suDTitle"></h3>
+          <div class="big" id="suDId"></div>
+          <p id="suDMsg"></p>
+          <p>잊어버려도 괜찮아요. 같은 이름과 이메일로 다시 가입하면 이 아이디를 알려 드려요.</p>
+          <div class="hb-btns">
+            <a href="page.html?id=수강신청" class="hb-btn primary">🎓 수강 신청하러 가기</a>
+            <a href="page.html?id=상담신청" class="hb-btn ghost">💬 상담 신청</a>
+          </div>
+        </div>
+      `;
+
+      const $ = id => document.getElementById(id);
+      const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      // 새로 가입하면 받을 아이디 미리 보기 (진짜 번호는 가입할 때 서버가 다시 정함)
+      const loadNext = async () => {
+        try {
+          const next = (await (await fetch('/api/members/next')).json()).next_id;
+          $('suId').value = next; $('suCardId').textContent = next;
+        } catch (err) {
+          $('suId').value = '가입하면 정해져요'; $('suCardId').textContent = 'HANA-???';
+        }
+      };
+
+      const update = () => {
+        const name = $('suName').value.trim(), mail = $('suMail').value.trim(), org = $('suOrg').value.trim();
+        const mailOk = MAIL.test(mail);
+        $('suCardName').textContent = name;
+        $('suCardOrg').textContent = org;
+        $('suMail').classList.toggle('bad', !!mail && !mailOk);
+        $('suMailHint').className = 'hb-su-hint' + (mail && !mailOk ? ' bad' : '');
+        $('suMailHint').textContent = mail && !mailOk ? '이메일 모양을 확인해 주세요 (예: hana@example.com)' : '';
+        const need = !name ? '이름을 적어 주세요' : !mail ? '이메일을 적어 주세요' : !mailOk ? '이메일을 확인해 주세요'
+          : !org ? "학교 · 직장을 적어 주세요 (없으면 '없음')" : '';
+        $('suGo').disabled = !!need;
+        $('suLeft').classList.remove('err');
+        $('suLeft').textContent = need || '준비 완료! 눌러서 가입해요';
+      };
+      ['suName', 'suMail', 'suOrg'].forEach(id => $(id).addEventListener('input', update));
+
+      $('suGo').onclick = async () => {
+        $('suGo').disabled = true;
+        $('suLeft').textContent = '가입하는 중...';
+        try {
+          const res = await fetch('/api/members', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: $('suName').value.trim(), email: $('suMail').value.trim(), org: $('suOrg').value.trim() })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.message || '가입하지 못했어요.');
+          $('suDTitle').textContent = data.existed ? '이미 가입한 분이에요 👋' : '가입이 끝났어요! 🎉';
+          $('suDId').textContent = data.member_id;
+          $('suDMsg').textContent = data.existed
+            ? '이름과 이메일이 같아서 새로 만들지 않고, 원래 아이디를 알려 드려요.'
+            : '이 아이디로 수강 신청 · 상담 신청 · GPU 예약을 해요.';
+          $('suWrap').hidden = true;
+          $('suDone').hidden = false;
+          $('suDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {
+          $('suGo').disabled = false;
+          $('suLeft').classList.add('err');
+          $('suLeft').textContent = `⚠️ ${err.message === 'Failed to fetch' ? '서버에 연결하지 못했어요.' : err.message}`;
+        }
+      };
+      update();
+      await loadNext();
+    }
+
     // [2-1] 단체 교육 문의 (내용은 web/data/pages.md '# 단체 교육 문의' 그대로 · 저장 없이 mailto 로 내 메일 앱만 엶)
     function renderGroup() {
       document.getElementById('pageTitle').textContent = '단체 교육 문의';
@@ -2569,7 +2979,7 @@
         ['출석·수료', '결석은 언제까지 알려야 해?', '결석할 때는 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.', '결석', '결석 연락'],
         ['출석·수료', '아파서 빠지면 어떻게 돼?', '진단서를 내면 결석을 <b>출석으로 인정</b>해요. 병결 인정은 한 과정에 <b>2회까지</b>예요.', '병결', '병결'],
         ['출석·수료', '수료하려면 출석률이 얼마나 돼야 해?', '출석률이 <b>80% 이상</b>이면 과정이 끝날 때 수료증을 받아요.', '수료규정', '수료'],
-        ['수강료·환불', '수강료는 얼마야?', '기초반은 <b>월 30만 원</b>, 실무반은 <b>월 50만 원</b>이에요.', '수강료', '수강료'],
+        ['수강료·환불', '수강료는 얼마야?', '듣고 싶은 과목만 골라서 <b>과목당 10만 원</b>이에요. 기초반 5과목을 모두 들으면 50만 원, 실무반 4과목은 40만 원이에요.', '수강료', '수강료'],
         ['수강료·환불', '할인 같이 받을 수 있어?', '아니요. 같은 과정 다시 듣기 <b>50%</b>, 친구와 함께 등록 <b>10%</b> 중 <b>하나만</b> 받아요.', '할인', '할인'],
         ['수강료·환불', '중간에 그만두면 환불돼?', '개강 전 <b>전액</b> · 수업 기간 1/3 전 <b>2/3</b> · 1/2 전 <b>1/2</b> · 1/2이 지나면 환불하지 않아요. 데스크에 환불 신청서를 내면 <b>7일 안에</b> 처리해요.', '환불규정', '환불 규정'],
         ['수업', '과정은 얼마나 걸려?', '기초반은 <b>4주</b>, 실무반은 <b>8주</b> 과정이에요.', '학원소개', '학원 소개'],
@@ -3171,8 +3581,8 @@
         <div class="hb-rf-calc">
           <div class="hb-rf-opts">
             <div><b>과정</b><div class="hb-rf-seg" id="rfCourse">
-              <button class="on" data-days="28" data-fee="300000">기초반 (4주)</button><button data-days="56" data-fee="500000">실무반 (8주)</button></div></div>
-            <div><b>낸 수강료 (원)</b><input type="number" id="rfPaid" min="0" step="10000" value="300000"><small>예: 기초반 한 달 수강료 300,000원</small></div>
+              <button class="on" data-days="28" data-fee="500000">기초반 (4주)</button><button data-days="56" data-fee="400000">실무반 (8주)</button></div></div>
+            <div><b>낸 수강료 (원)</b><input type="number" id="rfPaid" min="0" step="10000" value="500000"><small>예: 기초반 5과목 500,000원 (과목당 10만 원)</small></div>
             <div><b>수업이 얼마나 지났나요?</b><input type="range" id="rfDay" min="-1" max="28" value="-1"><div class="now" id="rfDayText"></div></div>
           </div>
           <div class="hb-rf-out" id="rfOut">
@@ -3258,10 +3668,10 @@
         </div>
 
         <h2 class="hb-h3">🤔 나는 어떤 할인을 받을까요?</h2>
-        <p class="hb-att-sub">질문에 답하면 받을 수 있는 할인과 한 달 금액을 알려 줘요.</p>
+        <p class="hb-att-sub">질문에 답하면 받을 수 있는 할인과 낼 금액을 알려 줘요. (과정 전체 과목을 들을 때)</p>
         <div class="hb-dc-quiz">
           <div class="hb-dc-qs">
-            <div><b>어떤 과정을 들어요?</b>${seg('dcCourse', [['기초반 (월 30만 원)', 'data-fee="300000"', true], ['실무반 (월 50만 원)', 'data-fee="500000"']])}</div>
+            <div><b>어떤 과정을 들어요?</b>${seg('dcCourse', [['기초반 (5과목 50만 원)', 'data-fee="500000"', true], ['실무반 (4과목 40만 원)', 'data-fee="400000"']])}</div>
             <div><b>이 과정을 전에 들은 적 있어요?</b>${seg('dcRe', [['네', 'data-v="1"'], ['아니요', 'data-v="0"', true]])}</div>
             <div><b>친구와 함께 등록해요?</b>${seg('dcFr', [['네', 'data-v="1"'], ['아니요', 'data-v="0"', true]])}</div>
           </div>
@@ -3276,9 +3686,9 @@
 
         <h2 class="hb-h3">👫 친구 할인은 두 사람 모두</h2>
         <div class="hb-dc-friends">
-          <div class="hb-dc-pal"><div class="face">🙂</div><b>나</b><small>기초반 월 30만 원 → <em>27만 원</em></small></div>
+          <div class="hb-dc-pal"><div class="face">🙂</div><b>나</b><small>기초반 5과목 50만 원 → <em>45만 원</em></small></div>
           <div class="hb-dc-plus">+</div>
-          <div class="hb-dc-pal"><div class="face">😊</div><b>친구</b><small>기초반 월 30만 원 → <em>27만 원</em></small></div>
+          <div class="hb-dc-pal"><div class="face">😊</div><b>친구</b><small>기초반 5과목 50만 원 → <em>45만 원</em></small></div>
         </div>
 
         <h2 class="hb-h3">❗ 할인은 하나만</h2>
@@ -3307,7 +3717,7 @@
         set('dcBadge', re ? '다시 듣기 50%' : fr ? '친구와 함께 10%' : '할인 없음');
         set('dcTitle', rate ? '이 할인을 받을 수 있어요' : '해당하는 할인이 없어요');
         set('dcOld', rate ? won(fee) : '');
-        set('dcNew', '월 ' + won(fee * (1 - rate)));
+        set('dcNew', won(fee * (1 - rate)));
         set('dcText', re && fr ? '둘 다 해당되지만 할인은 하나만 받아요. 더 많이 깎이는 다시 듣기 50%를 받아요.'
           : re ? '같은 과정을 다시 들어서 수강료가 반값이에요.'
           : fr ? '친구도 똑같이 10% 할인을 받아요.'
@@ -3320,7 +3730,7 @@
       update();
     }
 
-    // [2-1] 수강료 페이지 (금액은 data/RAG_PLAN.md 그대로: 기초반 월 30만 원 · 실무반 월 50만 원 · 할인은 하나만 · 환불 기준)
+    // [2-1] 수강료 페이지 (과목당 10만 원 · 듣고 싶은 과목만 골라요 · 할인은 하나만 · 환불 기준)
     function renderFee() {
       document.getElementById('pageTitle').textContent = '수강료';
       const price = (cls, icon, tag, name, weeks, man, items) => `
@@ -3328,20 +3738,21 @@
           <svg><use href="#${icon}"/></svg>
           <span class="tag">${tag}</span>
           <h3>${name}</h3><div class="weeks">${weeks}</div>
-          <div class="won"><small>월</small><b>${man}</b><span>만 원</span></div>
+          <div class="won"><small>과목당</small><b>10</b><span>만 원</span></div>
+          <div class="weeks" style="margin-top: 2px;">${man}과목 모두 들으면 ${man * 10}만 원</div>
           <ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>
         </div>`;
 
       document.getElementById('pageBody').innerHTML = brandHero({
         title: '수강료',
-        desc: '기초반은 월 30만 원, 실무반은 월 50만 원이에요',
+        desc: '듣고 싶은 과목만 골라요 · 과목당 10만 원이에요',
         artWidth: 130
       }) + `
         <h2 class="hb-h3">💰 과정별 수강료</h2>
         <div class="hb-fee-prices">
-          ${price('', 'hb-sprout', '처음 시작', '기초반', '4주 과정', 30,
+          ${price('', 'hb-sprout', '처음 시작', '기초반', '4주 과정 · 5과목', 5,
                   ['AI 기본 소양 · 생성형 AI 활용', '프롬프트 엔지니어링 · 바이브 코딩', '업무 자동화 · ERP'])}
-          ${price('pro', 'hb-tree', '직접 만들기', '실무반', '8주 과정', 50,
+          ${price('pro', 'hb-tree', '직접 만들기', '실무반', '8주 과정 · 4과목', 4,
                   ['Private LLM · RAG · 파인튜닝', 'AI 에이전트 · MCP', '에이전틱 AI · AI 윤리와 보안'])}
         </div>
 
@@ -3356,20 +3767,21 @@
         <div class="hb-notice" style="margin-top: 10px;">💡 할인은 겹쳐서 받을 수 없어요. 둘 중 하나만 골라 받아요.</div>
 
         <h2 class="hb-h3">🧮 내 수강료 계산해 보기</h2>
-        <p class="hb-att-sub">과정과 할인을 고르면 한 달에 낼 금액을 보여 줘요.</p>
+        <p class="hb-att-sub">과정 · 과목 수 · 할인을 고르면 낼 금액을 보여 줘요.</p>
         <div class="hb-fee-calc">
           <div class="hb-fee-opts">
             <div><b>과정</b><div class="hb-fee-seg" id="feeCourse">
-              <button class="on" data-fee="300000">기초반</button><button data-fee="500000">실무반</button></div></div>
+              <button class="on" data-max="5">기초반</button><button data-max="4">실무반</button></div></div>
+            <div><b>몇 과목 들어요?</b><div class="hb-fee-seg" id="feeCount"></div></div>
             <div><b>할인</b><div class="hb-fee-seg" id="feeDisc">
               <button class="on" data-rate="0">할인 없음</button><button data-rate="0.5">다시 듣기 50%</button><button data-rate="0.1">친구와 함께 10%</button></div></div>
             <small>할인은 하나만 고를 수 있어요. (겹쳐 받을 수 없음)</small>
           </div>
           <div class="hb-fee-bill">
-            <div class="row"><span>월 수강료</span><b id="feeBase"></b></div>
+            <div class="row"><span id="feeBaseName">수강료</span><b id="feeBase"></b></div>
             <div class="row minus"><span id="feeDiscName">할인</span><b id="feeOff"></b></div>
             <hr>
-            <div class="total"><span>한 달에 낼 금액</span><b id="feeTotal"></b></div>
+            <div class="total"><span>낼 금액</span><b id="feeTotal"></b></div>
             <div class="save" id="feeSave"></div>
             <div class="demo">계산 예시예요. 정확한 금액은 상담이나 데스크에서 확인해 주세요.</div>
           </div>
@@ -3392,23 +3804,34 @@
         </div>
       `;
 
-      // 계산기: 과정 · 할인(하나만)을 고르면 한 달 금액 계산
+      // 계산기: 과정 · 과목 수 · 할인(하나만) → 과목당 10만 원으로 계산
       const won = n => n.toLocaleString('ko-KR') + '원';
       const pick = id => document.querySelector(`#${id} .on`);
+      const drawCount = () => {   // 과정에 따라 1~5 또는 1~4과목 (처음엔 전부)
+        const max = Number(pick('feeCourse').dataset.max);
+        document.getElementById('feeCount').innerHTML = Array.from({ length: max }, (_, i) =>
+          `<button${i === max - 1 ? ' class="on"' : ''} data-n="${i + 1}">${i + 1}과목</button>`).join('');
+      };
       const update = () => {
-        const fee = Number(pick('feeCourse').dataset.fee);
+        const n = Number(pick('feeCount').dataset.n);
+        const fee = n * 100000;
+        document.getElementById('feeBaseName').textContent = `수강료 (${n}과목 × 10만 원)`;
         const rate = Number(pick('feeDisc').dataset.rate);
         const off = Math.round(fee * rate);
         document.getElementById('feeBase').textContent = won(fee);
         document.getElementById('feeDiscName').textContent = rate ? `할인 (${pick('feeDisc').textContent})` : '할인';
         document.getElementById('feeOff').textContent = off ? '− ' + won(off) : '0원';
         document.getElementById('feeTotal').textContent = won(fee - off);
-        document.getElementById('feeSave').textContent = off ? `한 달에 ${won(off)} 아껴요 🌱` : '';
+        document.getElementById('feeSave').textContent = off ? `${won(off)} 아껴요 🌱` : '';
       };
-      document.querySelectorAll('.hb-fee-seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+      // 버튼 고르기 (과목 수 버튼은 과정을 바꿀 때 다시 만들어서 상자에 한 번만 연결)
+      document.querySelectorAll('.hb-fee-seg').forEach(seg => seg.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
         seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        if (seg.id === 'feeCourse') drawCount();
         update();
       }));
+      drawCount();
       update();
     }
 
@@ -4062,7 +4485,7 @@
           title: courseType,
           small: isBasic ? '4주' : '8주',
           desc: isBasic ? '외부 AI와 로컬 LLM의 기초를 배워요' : '직접 AI를 만들고 운영하는 실무를 배워요',
-          pills: ['오전 09:30 · 오후 14:00', isBasic ? '월 30만 원' : '월 50만 원'],
+          pills: ['오전 09:30 · 오후 14:00', isBasic ? '과목당 10만 원 · 5과목' : '과목당 10만 원 · 4과목'],   // [2-1] 과목당 10만 원
           art: isBasic ? 'assets/pot_soft.png' : 'assets/mark_soft.png',
           artWidth: isBasic ? 140 : 112
         });
@@ -4270,6 +4693,16 @@
       }
 
       // [2-1] 자주 묻는 질문 특수 처리
+      // [2-1] 회원 로그인 · 내 성장 지도 전용 화면
+      if (pageId === '성장지도') {
+        renderGrowth();
+        return;
+      }
+      // [2-1] 회원가입 전용 화면
+      if (pageId === '회원가입') {
+        renderSignup();
+        return;
+      }
       // [2-1] 단체 교육 문의 전용 화면
       if (pageId === '단체교육') {
         renderGroup();
@@ -4515,7 +4948,7 @@
     </button>
   </div>
 
-  <script src="script.js?v=20261129-8"></script>
+  <script src="script.js?v=20261129-11"></script>
   <script>
     // [2-1] 본문에서 나중에 그려지는 "하나봇에게 묻기" 버튼도 화면 이동 없이 채팅창 열기
     document.addEventListener('click', function (e) {

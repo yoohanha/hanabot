@@ -1249,6 +1249,12 @@ section.cta {
 .who-btn { font-size: 13px; font-weight: 700; border-radius: 99px; padding: 6px 12px; text-decoration: none; display: inline-block; }
 .who-btn.green { background: var(--color-green); color: #fff; }
 .who-btn.light { background: #fff; color: #4F7A42; border: 1.5px solid #BFD8AE; }
+/* [2-1] 수강생 칸 아래 회원가입 줄 */
+.who-join { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #C9DDB8; font-size: 12.5px; color: var(--color-text-light); }
+.who-join { flex-wrap: wrap; }
+.who-join b { display: inline; font-size: 13px; color: var(--color-text); }
+.who-join-btns { margin-left: auto; display: flex; gap: 6px; }
+.who-join .who-btn { white-space: nowrap; }
 .who-btn.terra { background: var(--color-wood); color: #fff; }
 .who-btn:hover { filter: brightness(0.96); }
 .who-note { margin-top: 10px; font-size: 11.5px; color: var(--color-text-light); text-align: center; }

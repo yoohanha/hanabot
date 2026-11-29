@@ -179,19 +179,32 @@ function initializeLoginButton() {
           </div>
           <div class="who-opt student"><div class="ic">🎓</div>
             <div><b>수강생이에요</b>
-              <p>로그인 없이 바로 쓸 수 있어요.<br>신청할 때 가상 학번 <code>HANA-001</code> 처럼 학번만 넣어요.</p>
+              <p>로그인 없이 바로 쓸 수 있어요.<br>신청할 때 회원 아이디 <code>HANA-001</code> 처럼 아이디만 넣어요.</p>
               <div class="row">
                 <a class="who-btn green" href="page.html?id=수강신청">🎓 수강 신청</a>
                 <a class="who-btn light" href="page.html?id=상담신청">💬 상담 신청</a>
                 <a class="who-btn light" href="page.html?id=GPU예약">🖥️ GPU 예약</a>
-              </div></div></div>
+              </div>
+              <!-- [2-1] 회원가입: 아이디를 먼저 받기 -->
+              <!-- [2-1] 회원 로그인 → 내 성장 지도 -->
+              <div class="who-join" id="whoJoin">회원이라면 내 성장 지도를 봐요<span class="who-join-btns"><a class="who-btn light" href="page.html?id=성장지도">🌿 로그인</a><a class="who-btn terra" href="page.html?id=회원가입">🌱 회원가입</a></span></div></div></div>
           <div class="who-opt admin"><div class="ic">🔑</div>
             <div><b>관리자예요</b>
               <p>공지 쓰기 · 신청 목록 보기는<br>관리자 비밀번호로 들어가요.</p>
               <div class="row"><a class="who-btn terra" href="admin.html">🔓 관리자 로그인</a></div></div></div>
-          <div class="who-note">이름 · 전화번호는 받지 않아요 · 학번과 이메일만 써요</div>
+          <div class="who-note">주민번호 · 전화번호는 받지 않아요</div>
         </div>`;
       document.body.appendChild(dim);
+      // [2-1] 회원으로 로그인되어 있으면 '○○ 님 · 내 성장 지도'로 바꿈
+      fetch('/api/member/me', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(me => {
+          if (!me.login) return;
+          const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+          const name = String(me.name).replace(/[&<>"']/g, ch => ESC[ch]);
+          dim.querySelector('#whoJoin').innerHTML = `🌿 <b>${name}</b> 님 (${me.member_id})<span class="who-join-btns"><a class="who-btn terra" href="page.html?id=성장지도">🌳 내 성장 지도</a></span>`;
+        })
+        .catch(() => {});
       dim.addEventListener('click', e => { if (e.target === dim) close(); });
       dim.querySelector('.who-x').addEventListener('click', close);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -440,7 +453,7 @@ function initializeTabs() {
 const MAIN_FAQ = [
   ['지각 몇 번이면 결석이야?', '수업 시작 후 10분이 넘어서 들어오면 지각이에요. <b>지각 3회는 결석 1회</b>로 처리해요.'],
   ['수료하려면 출석률이 얼마나 돼야 해?', '출석률이 <b>80% 이상</b>이면 과정이 끝날 때 수료증을 받아요.'],
-  ['수강료는 얼마야?', '기초반은 <b>월 30만 원</b>, 실무반은 <b>월 50만 원</b>이에요.'],
+  ['수강료는 얼마야?', '듣고 싶은 과목만 골라서 <b>과목당 10만 원</b>이에요. 기초반 5과목을 모두 들으면 50만 원, 실무반 4과목은 40만 원이에요.'],
   ['GPU PC는 하루에 몇 시간 쓸 수 있어?', '2시간 단위로 예약하고, 한 사람이 하루 <b>최대 4시간</b>까지 써요.'],
   ['결석은 언제까지 알려야 해?', '결석할 때는 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.']
 ];

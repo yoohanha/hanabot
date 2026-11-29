@@ -24,7 +24,8 @@
     .admin-me button { font: inherit; font-size: 13px; border: 1.5px solid var(--color-border); background: #fff; border-radius: 99px;
                        padding: 5px 12px; cursor: pointer; color: var(--color-text); }
     .admin-me button:hover { border-color: var(--color-wood); color: var(--color-wood-dark); }
-    .admin-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: var(--spacing-lg); }
+    .admin-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: var(--spacing-lg); }
+    @media (max-width: 600px) { .admin-tiles { grid-template-columns: repeat(2, 1fr); } }   /* [2-1] 휴대폰에서는 2칸씩 */
     .admin-tile { background: #fff; border: 1px solid var(--color-border); border-radius: 16px; padding: 12px 14px; }
     .admin-tile small { font-size: 12px; color: var(--color-text-light); }
     .admin-tile b { display: block; font-size: 26px; color: var(--color-text); }
@@ -116,6 +117,34 @@
       background-color: var(--color-gray-lighter);
     }
 
+    /* [2-1] 고치기 · 지우기 */
+    .admin-table th.act, .admin-table td.act { width: 1%; white-space: nowrap; text-align: right; }
+    .act button { font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 4px 10px; cursor: pointer; margin-left: 4px; }
+    .act .ed { background: #fff; color: var(--color-wood-dark); border: 1.5px solid var(--color-wood); }
+    .act .del { background: #fff; color: #C0574A; border: 1.5px solid #E8B9B0; }
+    .act .del:hover { background: #FBEDEA; }
+    .ed-dim { position: fixed; inset: 0; z-index: 3000; background: rgba(62, 58, 53, 0.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .ed-dim[hidden] { display: none; }
+    .ed-box { width: 440px; max-width: 100%; max-height: 90vh; overflow: auto; background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 18px 44px rgba(62, 58, 53, 0.25); }
+    .ed-box h3 { margin: 0; font-size: 18px; }
+    .ed-sub { font-size: 12.5px; color: var(--color-text-light); margin: 2px 0 12px; }
+    .ed-f { margin-bottom: 10px; }
+    .ed-f label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .ed-f input, .ed-f select, .ed-f textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 12px; border: 1.5px solid var(--color-border); border-radius: 12px; background: #FFFDF8; }
+    .ed-f textarea { min-height: 90px; resize: vertical; }
+    .ed-f input[readonly] { background: #F3ECE1; color: var(--color-text-light); }
+    .ed-f small { display: block; font-size: 11.5px; color: var(--color-text-light); margin-top: 3px; }
+    .ed-group { background: #FFFDF8; border: 1px solid var(--color-border); border-radius: 12px; padding: 6px 10px; margin-bottom: 6px; }
+    .ed-group small { display: block; font-size: 11.5px; font-weight: 700; color: var(--color-text-light); margin: 0 0 2px; }
+    .ed-check { display: flex !important; align-items: center; gap: 6px; font-size: 13.5px !important; font-weight: 400 !important; margin: 3px 0 !important; cursor: pointer; }
+    .ed-check input { width: auto !important; margin: 0; }
+    .ed-err { color: #C0574A; font-size: 13px; min-height: 18px; margin: 4px 0; }
+    .ed-btns { display: flex; justify-content: flex-end; gap: 8px; }
+    .ed-btns button { font: inherit; font-weight: 700; border-radius: 99px; padding: 8px 18px; cursor: pointer; }
+    .ed-cancel { background: #fff; border: 1.5px solid var(--color-border); color: var(--color-text); }
+    .ed-save { background: var(--color-wood); border: 0; color: #fff; }
+    .ed-save:disabled { background: #D9CBBB; }
+
     .admin-empty {
       text-align: center;
       padding: var(--spacing-2xl);
@@ -177,12 +206,14 @@
       <div class="admin-tile"><small>상담 신청</small><b id="cntConsult">-</b></div>
       <div class="admin-tile"><small>GPU PC 예약</small><b id="cntReserve">-</b></div>
       <div class="admin-tile"><small>수강 신청</small><b id="cntEnroll">-</b></div>
+      <div class="admin-tile"><small>회원</small><b id="cntMember">-</b></div>   <!-- [2-1] 회원 수 -->
     </div>
 
     <div class="admin-tabs">
       <button class="admin-tab-btn active" data-tab="consult">상담 신청</button>
       <button class="admin-tab-btn" data-tab="reserve">GPU PC 예약</button>
       <button class="admin-tab-btn" data-tab="enroll">수강 신청</button>
+      <button class="admin-tab-btn" data-tab="member">회원</button>   <!-- [2-1] 회원 목록 -->
     </div>
 
     <!-- 상담 신청 -->
@@ -196,10 +227,11 @@
             <th>희망 시간</th>
             <th>신청일</th>
             <th>문의 내용</th>
+            <th class="act">관리</th>   <!-- [2-1] -->
           </tr>
         </thead>
         <tbody id="consultList">
-          <tr><td colspan="6" class="admin-loading">로드 중...</td></tr>
+          <tr><td colspan="7" class="admin-loading">로드 중...</td></tr>
         </tbody>
       </table>
     </div>
@@ -215,10 +247,11 @@
             <th>시간</th>
             <th>이용시간</th>
             <th>PC</th>
+            <th class="act">관리</th>   <!-- [2-1] -->
           </tr>
         </thead>
         <tbody id="reserveList">
-          <tr><td colspan="6" class="admin-loading">로드 중...</td></tr>
+          <tr><td colspan="7" class="admin-loading">로드 중...</td></tr>
         </tbody>
       </table>
     </div>
@@ -231,17 +264,51 @@
             <th>신청번호</th>
             <th>학번</th>
             <th>과정</th>
-            <th>개월</th>
+            <th>과목 · 개월</th>
             <th>할인</th>
             <th>금액</th>
             <th>신청일</th>
+            <th class="act">관리</th>   <!-- [2-1] -->
           </tr>
         </thead>
         <tbody id="enrollList">
-          <tr><td colspan="7" class="admin-loading">로드 중...</td></tr>
+          <tr><td colspan="8" class="admin-loading">로드 중...</td></tr>
         </tbody>
       </table>
     </div>
+
+    <!-- [2-1] 회원 (회원가입한 사람 · 이름 · 이메일이 있어서 관리자만) -->
+    <div id="member" class="admin-tab-content">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>아이디</th>
+            <th>이름</th>
+            <th>이메일</th>
+            <th>학교 · 직장</th>
+            <th>가입일</th>
+            <th class="act">관리</th>   <!-- [2-1] -->
+          </tr>
+        </thead>
+        <tbody id="memberList">
+          <tr><td colspan="6" class="admin-loading">로드 중...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [2-1] 고치기 창 -->
+  <div class="ed-dim" id="edDim" hidden>
+    <form class="ed-box" id="edForm" role="dialog" aria-labelledby="edTitle">
+      <h3 id="edTitle">고치기</h3>
+      <div class="ed-sub" id="edSub"></div>
+      <div id="edFields"></div>
+      <div class="ed-err" id="edErr"></div>
+      <div class="ed-btns">
+        <button type="button" class="ed-cancel" id="edCancel">취소</button>
+        <button type="submit" class="ed-save" id="edSave">💾 저장</button>
+      </div>
+    </form>
   </div>
 
   <script>
@@ -265,6 +332,8 @@
           loadReserves();
         } else if (tabName === 'enroll') {
           loadEnrolls();
+        } else if (tabName === 'member') {
+          loadMembers();
         }
       });
     });
@@ -280,92 +349,170 @@
       return response.json();
     }
 
-    // 상담 신청 로드
-    async function loadConsults() {
-      try {
-        const data = await adminFetch('/api/consult');
-        const consults = data.consults || [];
-        document.getElementById('cntConsult').textContent = consults.length;
+    // [2-1] 네 목록 (상담 · 예약 · 수강 · 회원): 불러오기 · 그리기 · 고치기 · 지우기를 한 방식으로
+    const DATA = {};   // 불러온 목록을 종류별로 보관
+    const day = v => v ? new Date(v).toLocaleDateString('ko-KR') : '-';
+    const won = v => Number(v || 0).toLocaleString() + '원';
+    // [2-1] 수강 과목 (과정별) · 과목당 10만 원
+    const SUBJECT_CHOICES = {
+      '기초반': ['AI 기본 소양', '생성형 AI 활용', '프롬프트 엔지니어링', '바이브 코딩', '업무 자동화·ERP'],
+      '실무반': ['Private LLM', 'AI 에이전트', '에이전틱 AI', 'AI 윤리와 보안']
+    };
+    const KINDS = {
+      consult: {
+        name: '상담 신청', url: '/api/consult', listKey: 'consults', id: 'consult_id', box: 'consultList', cnt: 'cntConsult', empty: '신청 내역이 없습니다',
+        cells: c => [`<strong>${esc(c.consult_id)}</strong>`, esc(c.student_id), esc(c.course), esc(c.desired_time), day(c.created_at),
+                     esc(String(c.inquiry || '').substring(0, 30)) + (String(c.inquiry || '').length > 30 ? '...' : '')],
+        fields: [
+          ['student_id', '학번', 'text', '예: HANA-001'],
+          ['course', '관심 과정', ['기초반', '실무반', '모름']],
+          ['desired_time', '희망 시간', 'time', '10:00 ~ 18:00'],
+          ['inquiry', '문의 내용', 'textarea']
+        ]
+      },
+      reserve: {
+        name: 'GPU PC 예약', url: '/api/reserves', listKey: 'reserves', id: 'reserve_id', box: 'reserveList', cnt: 'cntReserve', empty: '예약 내역이 없습니다',
+        cells: r => [`<strong>${esc(r.reserve_id)}</strong>`, esc(r.student_id), esc(r.date), esc(r.start_time), `${esc(r.duration)}시간`, `GPU-${esc(r.pc_number)}`],
+        fields: [
+          ['student_id', '학번', 'text', '예: HANA-001'],
+          ['date', '날짜', 'date', '평일만'],
+          ['start_time', '시작 시각', ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00']],
+          ['duration', '이용 시간', [['2', '2시간'], ['4', '4시간']]],
+          ['pc_number', 'PC', [['1', 'GPU-1'], ['2', 'GPU-2'], ['3', 'GPU-3'], ['4', 'GPU-4']]]
+        ]
+      },
+      enroll: {
+        name: '수강 신청', url: '/api/enroll', listKey: 'enrolls', id: 'enroll_id', box: 'enrollList', cnt: 'cntEnroll', empty: '신청 내역이 없습니다',
+        // [2-1] 과목을 골라 신청한 것은 과목 목록, 예전 신청은 개월 수
+        cells: e => [`<strong>${esc(e.enroll_id)}</strong>`, esc(e.student_id), esc(e.course),
+                     e.subjects ? `<span title="${esc(e.subjects.join(', '))}">${e.subjects.length}과목</span><br><small style="color: var(--color-text-light);">${esc(e.subjects.join(' · '))}</small>` : `${esc(e.months)}개월`,
+                     esc(e.discount_type), won(e.final_fee), day(e.created_at)],
+        fields: row => row.subjects ? [
+          ['student_id', '학번', 'text', '예: HANA-001'],
+          ['course', '과정', ['기초반', '실무반']],
+          ['subjects', '과목 (과정에 맞는 과목만)', 'checks', SUBJECT_CHOICES],
+          ['discount_type', '할인', [['없음', '없음'], ['재수강', '다시 듣기 50%'], ['친구', '친구와 함께 10%']]]
+        ] : [
+          ['student_id', '학번', 'text', '예: HANA-001'],
+          ['course', '과정', ['기초반', '실무반']],
+          ['months', '개월', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => [String(m), m + '개월'])],
+          ['discount_type', '할인', [['없음', '없음'], ['재수강', '다시 듣기 50%'], ['친구', '친구와 함께 10%']]]
+        ],
+        note: '금액은 저장할 때 서버가 다시 계산해요. (과목당 10만 원 · 예전 신청은 개월 수)'
+      },
+      member: {
+        name: '회원', url: '/api/members', listKey: 'members', id: 'member_id', box: 'memberList', cnt: 'cntMember', empty: '아직 가입한 회원이 없습니다', newest: true,
+        cells: m => [`<strong>${esc(m.member_id)}</strong>`, esc(m.name), esc(m.email), esc(m.org), day(m.joined_at)],
+        fields: [
+          ['name', '이름', 'text'],
+          ['email', '이메일', 'email'],
+          ['org', '학교 · 직장', 'text', "없으면 '없음'"]
+        ],
+        note: '아이디는 바꿀 수 없어요.'
+      }
+    };
 
-        let html = '';
-        if (consults.length === 0) {
-          html = '<tr><td colspan="6" class="admin-empty">신청 내역이 없습니다</td></tr>';
-        } else {
-          consults.forEach(c => {
-            const date = new Date(c.created_at).toLocaleDateString('ko-KR');
-            html += `<tr>
-              <td><strong>${esc(c.consult_id)}</strong></td>
-              <td>${esc(c.student_id)}</td>
-              <td>${esc(c.course)}</td>
-              <td>${esc(c.desired_time)}</td>
-              <td>${date}</td>
-              <td>${esc(String(c.inquiry || '').substring(0, 30))}...</td>
-            </tr>`;
-          });
-        }
-        document.getElementById('consultList').innerHTML = html;
+    async function loadList(kind) {
+      const k = KINDS[kind];
+      const cols = k.cells({}).length + 1;
+      try {
+        const data = await adminFetch(k.url);
+        let rows = data[k.listKey] || [];
+        if (k.newest) rows = rows.slice().reverse();   // 회원은 최근 가입이 위
+        DATA[kind] = rows;
+        document.getElementById(k.cnt).textContent = rows.length;
+        document.getElementById(k.box).innerHTML = rows.length
+          ? rows.map(r => `<tr>${k.cells(r).map(c => `<td>${c}</td>`).join('')}
+              <td class="act"><button class="ed" data-kind="${kind}" data-id="${esc(r[k.id])}">✏️ 수정</button><button class="del" data-kind="${kind}" data-id="${esc(r[k.id])}">🗑️ 삭제</button></td></tr>`).join('')
+          : `<tr><td colspan="${cols}" class="admin-empty">${k.empty}</td></tr>`;
       } catch (error) {
-        document.getElementById('consultList').innerHTML = '<tr><td colspan="6" class="admin-empty">오류가 발생했습니다</td></tr>';
+        if (error.message !== 'login') document.getElementById(k.box).innerHTML = `<tr><td colspan="${cols}" class="admin-empty">오류가 발생했습니다</td></tr>`;
       }
     }
+    const loadConsults = () => loadList('consult');
+    const loadReserves = () => loadList('reserve');
+    const loadEnrolls = () => loadList('enroll');
+    const loadMembers = () => loadList('member');
 
-    // GPU PC 예약 로드
-    async function loadReserves() {
-      try {
-        const data = await adminFetch('/api/reserves');
-        const reserves = data.reserves || [];
-        document.getElementById('cntReserve').textContent = reserves.length;
-
-        let html = '';
-        if (reserves.length === 0) {
-          html = '<tr><td colspan="6" class="admin-empty">예약 내역이 없습니다</td></tr>';
-        } else {
-          reserves.forEach(r => {
-            html += `<tr>
-              <td><strong>${esc(r.reserve_id)}</strong></td>
-              <td>${esc(r.student_id)}</td>
-              <td>${esc(r.date)}</td>
-              <td>${esc(r.start_time)}</td>
-              <td>${esc(r.duration)}시간</td>
-              <td>GPU-${esc(r.pc_number)}</td>
-            </tr>`;
-          });
+    // 고치기 창 열기: 종류에 맞는 칸을 그 줄의 값으로 채움
+    let editing = null;
+    function openEdit(kind, id) {
+      const k = KINDS[kind];
+      const row = (DATA[kind] || []).find(r => String(r[k.id]) === id);
+      if (!row) return;
+      editing = { kind, id };
+      document.getElementById('edTitle').textContent = `${k.name} 고치기`;
+      document.getElementById('edSub').textContent = `${id}${k.note ? ' · ' + k.note : ''}`;
+      const fields = typeof k.fields === 'function' ? k.fields(row) : k.fields;
+      document.getElementById('edFields').innerHTML = fields.map(([key, label, type, hint]) => {
+        const v = esc(row[key] ?? '');
+        let input;
+        if (type === 'checks') {   // [2-1] 여러 개 고르기 (과정별 묶음)
+          const on = new Set(row[key] || []);
+          input = Object.entries(hint).map(([group, items]) => `<div class="ed-group"><small>${group}</small>${items.map(it =>
+            `<label class="ed-check"><input type="checkbox" name="${key}" value="${esc(it)}"${on.has(it) ? ' checked' : ''}> ${esc(it)}</label>`).join('')}</div>`).join('');
+          return `<div class="ed-f"><label>${label}</label>${input}</div>`;
         }
-        document.getElementById('reserveList').innerHTML = html;
-      } catch (error) {
-        document.getElementById('reserveList').innerHTML = '<tr><td colspan="6" class="admin-empty">오류가 발생했습니다</td></tr>';
-      }
-    }
-
-    // 수강 신청 로드
-    async function loadEnrolls() {
-      try {
-        const data = await adminFetch('/api/enroll');
-        const enrolls = data.enrolls || [];
-        document.getElementById('cntEnroll').textContent = enrolls.length;
-
-        let html = '';
-        if (enrolls.length === 0) {
-          html = '<tr><td colspan="7" class="admin-empty">신청 내역이 없습니다</td></tr>';
+        if (Array.isArray(type)) {
+          input = `<select name="${key}">${type.map(o => {
+            const [val, txt] = Array.isArray(o) ? o : [String(o), String(o)];
+            return `<option value="${esc(val)}"${String(row[key]) === val ? ' selected' : ''}>${esc(txt)}</option>`;
+          }).join('')}</select>`;
+        } else if (type === 'textarea') {
+          input = `<textarea name="${key}">${v}</textarea>`;
         } else {
-          enrolls.forEach(e => {
-            const date = new Date(e.created_at).toLocaleDateString('ko-KR');
-            html += `<tr>
-              <td><strong>${esc(e.enroll_id)}</strong></td>
-              <td>${esc(e.student_id)}</td>
-              <td>${esc(e.course)}</td>
-              <td>${esc(e.months)}개월</td>
-              <td>${esc(e.discount_type)}</td>
-              <td>${Number(e.final_fee || 0).toLocaleString()}원</td>
-              <td>${date}</td>
-            </tr>`;
-          });
+          input = `<input name="${key}" type="${type}" value="${v}">`;
         }
-        document.getElementById('enrollList').innerHTML = html;
-      } catch (error) {
-        document.getElementById('enrollList').innerHTML = '<tr><td colspan="7" class="admin-empty">오류가 발생했습니다</td></tr>';
-      }
+        return `<div class="ed-f"><label>${label}</label>${input}${hint && !Array.isArray(type) ? `<small>${hint}</small>` : ''}</div>`;
+      }).join('');
+      document.getElementById('edErr').textContent = '';
+      document.getElementById('edDim').hidden = false;
+      document.querySelector('#edFields [name]').focus();
     }
+    const closeEdit = () => { document.getElementById('edDim').hidden = true; editing = null; };
+
+    document.getElementById('edCancel').onclick = closeEdit;
+    document.getElementById('edDim').addEventListener('click', e => { if (e.target.id === 'edDim') closeEdit(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) closeEdit(); });
+    document.getElementById('edForm').onsubmit = async e => {
+      e.preventDefault();
+      if (!editing) return;
+      const body = {};
+      const fd = new FormData(e.target);
+      fd.forEach((v, key) => { body[key] = v; });
+      if (e.target.querySelector('input[type="checkbox"]')) body.subjects = fd.getAll('subjects');   // [2-1] 고른 과목 모두
+      const save = document.getElementById('edSave');
+      save.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/${editing.kind}/${encodeURIComponent(editing.id)}`, {
+          method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        if (res.status === 401) { closeEdit(); showLogin('로그인이 풀렸어요. 다시 들어와 주세요.'); return; }
+        const data = await res.json();
+        if (!data.ok) { document.getElementById('edErr').textContent = '⚠️ ' + (data.message || '저장하지 못했어요.'); return; }
+        const kind = editing.kind;
+        closeEdit();
+        loadList(kind);
+      } catch (err) {
+        document.getElementById('edErr').textContent = '⚠️ 서버에 연결하지 못했어요.';
+      } finally {
+        save.disabled = false;
+      }
+    };
+
+    // 표의 수정 · 삭제 버튼 (네 표 모두 여기서 받음)
+    document.getElementById('adminView').addEventListener('click', async e => {
+      const b = e.target.closest('.act button');
+      if (!b) return;
+      const { kind, id } = b.dataset;
+      if (b.classList.contains('ed')) { openEdit(kind, id); return; }
+      if (!confirm(`${KINDS[kind].name} ${id} 을(를) 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+      const res = await fetch(`/api/admin/${kind}/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' });
+      if (res.status === 401) { showLogin('로그인이 풀렸어요. 다시 들어와 주세요.'); return; }
+      const data = await res.json();
+      if (!data.ok) { alert(data.message || '삭제하지 못했어요.'); return; }
+      loadList(kind);
+    });
 
     // [2-1] 로그인 화면 / 관리자 화면 전환
     function showLogin(message = '') {
@@ -377,7 +524,7 @@
     function showAdmin() {
       document.getElementById('loginView').hidden = true;
       document.getElementById('adminView').hidden = false;
-      loadConsults(); loadReserves(); loadEnrolls();   // 개수 카드를 채우려고 세 목록을 모두 불러옴
+      loadConsults(); loadReserves(); loadEnrolls(); loadMembers();   // 개수 카드를 채우려고 네 목록을 모두 불러옴
     }
 
     // [2-1] 비밀번호 보기 / 로그인 / 로그아웃

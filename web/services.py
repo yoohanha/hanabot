@@ -22,6 +22,12 @@ BASIC_MONTHLY_FEE = 300000  # 기초반 월 30만 원
 ADVANCED_MONTHLY_FEE = 500000  # 실무반 월 50만 원
 RETAKE_DISCOUNT = 0.5  # 50% 할인
 FRIEND_DISCOUNT = 0.1  # 10% 할인
+# [2-1] 과목 고르기 수강 신청: 과목당 10만 원 (과정마다 고를 수 있는 과목)
+SUBJECT_FEE = 100000
+COURSE_SUBJECT_LIST = {
+    '기초반': ['AI 기본 소양', '생성형 AI 활용', '프롬프트 엔지니어링', '바이브 코딩', '업무 자동화·ERP'],
+    '실무반': ['Private LLM', 'AI 에이전트', '에이전틱 AI', 'AI 윤리와 보안'],
+}
 ENROLLS_FILE = PROJECT_ROOT / 'web' / 'data' / 'enrolls.json'
 
 # [3-3] 상담 신청 함수
@@ -345,7 +351,22 @@ def calc_fee(course: str, months: int, discount_type: str) -> dict:
 
 
 # [3-5] 수강 신청 함수
-def enroll(student_id: str, course: str, months: int, discount_type: str) -> dict:
+# [2-1] 과목 수로 수강료 계산 (과목당 10만 원 · 할인은 하나만)
+def calc_subject_fee(course: str, subjects: list, discount_type: str) -> dict:
+    """고른 과목으로 수강료 계산 → 과목 이름은 과정 순서대로 정리해서 돌려줌"""
+    allowed = COURSE_SUBJECT_LIST.get(course)
+    if not allowed:
+        return {'error': '과정을 정확히 선택해주세요'}
+    picked = [s for s in allowed if s in set(subjects or [])]   # 커리큘럼 순서 · 중복 없이
+    if not picked or len(picked) != len(set(subjects or [])):
+        return {'error': f'{course} 과목을 하나 이상 바르게 골라 주세요'}
+    base_fee = SUBJECT_FEE * len(picked)
+    rate = RETAKE_DISCOUNT if discount_type == '재수강' else FRIEND_DISCOUNT if discount_type == '친구' else 0
+    discount_amount = int(base_fee * rate)
+    return {'subjects': picked, 'original_fee': base_fee, 'discount_amount': discount_amount, 'final_fee': base_fee - discount_amount}
+
+
+def enroll(student_id: str, course: str, months: int = 0, discount_type: str = '없음', subjects: list = None) -> dict:
     """
     수강을 신청하고 저장.
 
@@ -365,7 +386,7 @@ def enroll(student_id: str, course: str, months: int, discount_type: str) -> dic
         empty_fields.append('학번')
     if not course or course == '':
         empty_fields.append('과정')
-    if not months or months <= 0:
+    if subjects is None and (not months or months <= 0):   # [2-1] 과목을 고르면 개월 수는 안 씀
         empty_fields.append('개월 수')
 
     if empty_fields:
@@ -374,8 +395,8 @@ def enroll(student_id: str, course: str, months: int, discount_type: str) -> dic
             'message': f"다음 항목을 입력해주세요: {', '.join(empty_fields)}"
         }
 
-    # 2. 금액 계산
-    fee_result = calc_fee(course, months, discount_type)
+    # 2. 금액 계산 ([2-1] 과목을 골랐으면 과목당 10만 원, 아니면 예전처럼 개월 수로)
+    fee_result = calc_subject_fee(course, subjects, discount_type) if subjects is not None else calc_fee(course, months, discount_type)
     if 'error' in fee_result:
         return {'success': False, 'message': fee_result['error']}
 
@@ -396,13 +417,17 @@ def enroll(student_id: str, course: str, months: int, discount_type: str) -> dic
         'enroll_id': enroll_id,
         'student_id': student_id.strip(),
         'course': course,
-        'months': months,
         'discount_type': discount_type,
         'original_fee': fee_result['original_fee'],
         'discount_amount': fee_result['discount_amount'],
         'final_fee': fee_result['final_fee'],
         'created_at': datetime.now(ZoneInfo('Asia/Seoul')).isoformat()
     }
+    # [2-1] 과목을 골랐으면 과목 목록, 아니면 예전처럼 개월 수
+    if subjects is not None:
+        enroll_data['subjects'] = fee_result['subjects']
+    else:
+        enroll_data['months'] = months
 
     enrolls.append(enroll_data)
 
