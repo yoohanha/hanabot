@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- [시안] 기초반 · 실무반 · 학원소개(과목) · 시간표 새 디자인 (홈페이지 파일은 그대로) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>하나 AI 페이지 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6;
+    --sky: #9CC8E0; --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1;
+    --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  section { max-width: 900px; margin: 0 auto; padding: 28px 24px 48px; }
+  section + section { border-top: 1px dashed var(--border); }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+
+  /* 모눈종이 머리말 */
+  .hero { position: relative; border-radius: 22px; padding: 28px 32px; overflow: hidden;
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; border: 1px solid var(--border); }
+  .hero .back { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 14px 0 6px; opacity: .9; }
+  .hero h1 { margin: 0; font-size: 40px; letter-spacing: -.02em; }
+  .hero h1 small { font-size: 20px; color: var(--terra); font-weight: 700; margin-left: 6px; }
+  .hero p { margin: 8px 0 0; color: var(--green); font-size: 16px; }
+  .hero .pills { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 13px; padding: 4px 12px; border-radius: 99px; background: #fff; border: 1px solid var(--border); color: var(--text-l); }
+  .hero .pot { position: absolute; right: 26px; bottom: 6px; width: 150px; }
+
+  /* 성장 줄기 커리큘럼 */
+  .stem { position: relative; margin: 30px 0 10px; padding-left: 64px; }
+  .stem::before { content: ''; position: absolute; left: 25px; top: 18px; bottom: 18px; width: 4px;
+                  border-radius: 4px; background: linear-gradient(var(--green-l), var(--green)); }
+  .step { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 16px;
+          padding: 16px 20px; margin-bottom: 14px; display: flex; gap: 16px; align-items: center;
+          box-shadow: 0 2px 8px rgba(107,79,54,.06); }
+  .step .leaf { position: absolute; left: -58px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; }
+  .step .leaf span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                     font-weight: 800; color: #fff; font-size: 16px; padding-top: 2px; }
+  .step .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--green-bg);
+              display: flex; align-items: center; justify-content: center; flex: none; }
+  .step h3 { margin: 0; font-size: 17px; }
+  .step p { margin: 3px 0 0; color: var(--text-l); font-size: 14px; }
+  .step .wk { margin-left: auto; font-size: 12px; color: var(--green); background: var(--green-bg);
+              padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .pro .step .ic { background: var(--terra-bg); }
+  .pro .step .wk { color: var(--terra-d); background: var(--terra-bg); }
+  .pro.stem::before { background: linear-gradient(var(--green), #4F7A42); }
+
+  /* 버튼 */
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 99px;
+         font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* 학원소개: 단계별 과목 */
+  .h2 { text-align: center; font-size: 24px; margin: 6px 0 4px; }
+  .h2 + .sub { text-align: center; color: var(--text-l); font-size: 14px; margin: 0 0 22px; }
+  .stages { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+  .stage { border-radius: 18px; padding: 18px; border: 1px solid var(--border); }
+  .stage.s1 { background: var(--green-bg); } .stage.s2 { background: var(--sand); } .stage.s3 { background: var(--sky-bg); }
+  .stage .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .stage .top svg { width: 46px; height: 46px; }
+  .stage h3 { margin: 0; font-size: 16px; } .stage small { color: var(--text-l); font-size: 12px; }
+  .chip { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px;
+          padding: 9px 12px; font-size: 14px; margin-top: 8px; color: var(--text); text-decoration: none; }
+  .chip:hover { border-color: var(--terra); }
+  .arrow { align-self: center; color: var(--green-l); font-size: 22px; }
+  .quote { margin-top: 28px; border-radius: 18px; padding: 22px 26px; display: flex; gap: 18px; align-items: center;
+           background: var(--card); border: 1px solid var(--border); }
+  .quote img { width: 64px; }
+  .quote b { font-size: 17px; } .quote p { margin: 4px 0 0; color: var(--text-l); font-size: 14px; }
+  .notice { margin-top: 14px; border-radius: 14px; padding: 14px 18px; background: var(--sky-bg); color: var(--sky-d); font-size: 14px; }
+
+  /* 시간표 */
+  .legend { display: flex; gap: 14px; justify-content: flex-end; font-size: 13px; color: var(--text-l); margin: 18px 0 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+  .week { display: grid; grid-template-columns: 70px repeat(5, 1fr); gap: 8px; }
+  .week .hd { text-align: center; font-weight: 700; font-size: 14px; padding: 8px 0; color: var(--text-l); }
+  .week .hd.today { color: var(--terra-d); }
+  .week .hd.today::after { content: '오늘'; display: block; font-size: 11px; font-weight: 700; color: #fff;
+                           background: var(--terra); border-radius: 99px; width: 38px; margin: 3px auto 0; }
+  .week .tm { font-size: 12px; color: var(--text-l); display: flex; flex-direction: column; justify-content: center; text-align: right; padding-right: 6px; }
+  .cls { border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; min-height: 74px; border: 1px solid transparent; }
+  .cls small { display: block; font-weight: 500; font-size: 11px; margin-top: 4px; opacity: .8; }
+  .cls.b { background: var(--green-bg); color: #4F7A42; border-left: 4px solid var(--green); }
+  .cls.p { background: var(--terra-bg); color: var(--terra-d); border-left: 4px solid var(--terra); }
+  .cls.now { box-shadow: 0 0 0 2px var(--terra) inset; }
+  .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+  .month .d { text-align: center; font-size: 12px; color: var(--text-l); padding: 4px 0; font-weight: 700; }
+  .cell { background: #fff; border: 1px solid var(--border); border-radius: 12px; min-height: 86px; padding: 8px; font-size: 11px; }
+  .cell b { font-size: 13px; display: block; margin-bottom: 4px; }
+  .cell .t { display: block; border-radius: 6px; padding: 2px 6px; margin-top: 3px; }
+  .cell .t.b { background: var(--green-bg); color: #4F7A42; } .cell .t.p { background: var(--terra-bg); color: var(--terra-d); }
+  .cell.off { background: var(--sand); color: #B3A792; display: flex; flex-direction: column; }
+  .cell.off span { margin: auto; font-size: 12px; }
+  .cell.empty { background: transparent; border: none; }
+  .cell.today { border: 2px solid var(--terra); }
+</style>
+</head>
+<body>
+
+<!-- 공통 아이콘 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="leaf" viewBox="0 0 46 46"><path d="M23 3 C38 9 43 26 23 43 C3 26 8 9 23 3 Z"/></symbol>
+    <symbol id="seed" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="36" rx="14" ry="6" fill="#C9A882"/><path d="M24 34 V24" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M24 26 C18 26 15 22 15 18 C20 18 24 21 24 26 Z" fill="#A8C98A"/></symbol>
+    <symbol id="sprout" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+    <symbol id="tree" viewBox="0 0 48 48">
+      <path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/>
+      <circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+  </defs>
+</svg>
+
+<!-- ========== 기초반 ========== -->
+<section id="basic">
+  <div class="label">시안 ① 기초반 페이지</div>
+  <div class="hero">
+    <a class="back" href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>기초반 <small>4주</small></h1>
+    <p>외부 AI와 로컬 LLM의 기초를 배워요</p>
+    <div class="pills"><span class="pill">오전 09:30 · 오후 14:00</span><span class="pill">월 30만 원</span></div>
+    <img class="pot" src="pot_soft_3d.png" alt="">
+  </div>
+  <div class="stem">
+    <div class="step"><svg class="leaf" fill="#A8C98A"><use href="#leaf"/></svg><span class="leaf"><span>1</span></span>
+      <div class="ic">🧠</div><div><h3>AI 기본 소양</h3><p>파이썬 · 머신러닝 · 딥러닝 · 기초 수학</p></div><span class="wk">월 오전</span></div>
+    <div class="step"><svg class="leaf" fill="#9CC287"><use href="#leaf"/></svg><span class="leaf"><span>2</span></span>
+      <div class="ic">✨</div><div><h3>생성형 AI 활용</h3><p>ChatGPT · Claude · Gemini 업무에 쓰기</p></div><span class="wk">월 오후</span></div>
+    <div class="step"><svg class="leaf" fill="#8DB878"><use href="#leaf"/></svg><span class="leaf"><span>3</span></span>
+      <div class="ic">💬</div><div><h3>프롬프트 엔지니어링</h3><p>좋은 질문 구조 · 역할 · 예시 · 형식</p></div><span class="wk">화 오전</span></div>
+    <div class="step"><svg class="leaf" fill="#7DAA69"><use href="#leaf"/></svg><span class="leaf"><span>4</span></span>
+      <div class="ic">💻</div><div><h3>바이브 코딩</h3><p>말로 지시해 코드 · 앱 만들기</p></div><span class="wk">화 오후</span></div>
+    <div class="step"><svg class="leaf" fill="#6B9A5B"><use href="#leaf"/></svg><span class="leaf"><span>5</span></span>
+      <div class="ic">⚙️</div><div><h3>업무 자동화 · ERP</h3><p>반복 업무 자동화 · ERP 데이터 분석 · 보고서</p></div><span class="wk">수 오전</span></div>
+  </div>
+  <div class="btns"><a class="btn ghost" href="#">📅 시간표 보기</a><a class="btn primary" href="#">🌱 수강 신청</a></div>
+</section>
+
+<!-- ========== 실무반 ========== -->
+<section id="pro">
+  <div class="label">시안 ② 실무반 페이지</div>
+  <div class="hero">
+    <a class="back" href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>실무반 <small>8주</small></h1>
+    <p>직접 AI를 만들고 운영하는 실무를 배워요</p>
+    <div class="pills"><span class="pill">오전 09:30 · 오후 14:00</span><span class="pill">월 50만 원</span></div>
+    <img class="pot" src="mark_soft_3d.png" alt="" style="width:120px;bottom:14px">
+  </div>
+  <div class="stem pro">
+    <div class="step"><svg class="leaf" fill="#6B9A5B"><use href="#leaf"/></svg><span class="leaf"><span>1</span></span>
+      <div class="ic">🔒</div><div><h3>Private LLM</h3><p>Ollama · RAG · 파인튜닝 · LLMOps</p></div><span class="wk">수 오후 · 목 오전</span></div>
+    <div class="step"><svg class="leaf" fill="#5F8C50"><use href="#leaf"/></svg><span class="leaf"><span>2</span></span>
+      <div class="ic">🤖</div><div><h3>AI 에이전트</h3><p>챗봇에 도구(손발) 붙이기 · MCP</p></div><span class="wk">목 오후</span></div>
+    <div class="step"><svg class="leaf" fill="#557F48"><use href="#leaf"/></svg><span class="leaf"><span>3</span></span>
+      <div class="ic">🧩</div><div><h3>에이전틱 AI</h3><p>스스로 계획하고 협업 · LangGraph</p></div><span class="wk">금 오전</span></div>
+    <div class="step"><svg class="leaf" fill="#4F7A42"><use href="#leaf"/></svg><span class="leaf"><span>4</span></span>
+      <div class="ic">🛡️</div><div><h3>AI 윤리와 보안</h3><p>데이터 유출 · 책임 있는 사용</p></div><span class="wk">금 오후</span></div>
+  </div>
+  <div class="btns"><a class="btn ghost" href="#">📅 시간표 보기</a><a class="btn primary" href="#">🌿 수강 신청</a></div>
+</section>
+
+<!-- ========== 학원소개: 9개 과목 ========== -->
+<section id="intro">
+  <div class="label">시안 ③ "하나 AI 학원은" 페이지 · 과목 소개와 아래 버튼</div>
+  <h2 class="h2">9개 과목 · 씨앗에서 나무까지</h2>
+  <p class="sub">한 단계씩 자라며 내 PC에서 돌아가는 나만의 AI를 완성해요</p>
+  <div class="stages">
+    <div class="stage s1"><div class="top"><svg><use href="#seed"/></svg><div><h3>기초</h3><small>씨앗 심기</small></div></div>
+      <a class="chip" href="#">AI 기본 소양</a><a class="chip" href="#">생성형 AI 활용</a><a class="chip" href="#">프롬프트 엔지니어링</a></div>
+    <div class="arrow">›</div>
+    <div class="stage s2"><div class="top"><svg><use href="#sprout"/></svg><div><h3>내 AI 만들기</h3><small>새싹 틔우기</small></div></div>
+      <a class="chip" href="#">바이브 코딩</a><a class="chip" href="#">업무 자동화 · ERP</a><a class="chip" href="#">Private LLM</a><a class="chip" href="#">AI 에이전트</a></div>
+    <div class="arrow">›</div>
+    <div class="stage s3"><div class="top"><svg><use href="#tree"/></svg><div><h3>마무리</h3><small>나무로 키우기</small></div></div>
+      <a class="chip" href="#">에이전틱 AI</a><a class="chip" href="#">AI 윤리와 보안</a></div>
+  </div>
+  <div class="quote"><img src="mark_soft_3d.png" alt=""><div><b>"내 PC에서 돌아가는 나만의 AI"</b>
+    <p>외부 API 없이 로컬 PC에서 오픈 모델을 실행하고, 회사 문서로 답하는 챗봇을 직접 만들어 운영합니다.</p></div></div>
+  <div class="notice">ⓘ 이 학원은 AI 교육 프로젝트 용도의 가상 학원입니다. 실제 주소가 아니며, 학습 목적으로만 사용합니다.</div>
+  <div class="btns"><a class="btn green" href="#">🌱 기초반 보기</a><a class="btn primary" href="#">🌿 실무반 보기</a><a class="btn ghost" href="#">💬 하나봇에게 묻기</a></div>
+</section>
+
+<!-- ========== 시간표 ========== -->
+<section id="schedule">
+  <div class="label">시안 ④ 시간표 페이지 · 주간 (달 시간표 파일이 없을 때)</div>
+  <div class="hero" style="padding-bottom:22px">
+    <a class="back" href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>시간표</h1>
+    <p>오전 09:30 – 12:30 · 오후 14:00 – 17:00 · 주말·공휴일 휴원</p>
+    <img class="pot" src="pot_soft_3d.png" alt="" style="width:120px">
+  </div>
+  <div class="legend"><span><i style="background:var(--green)"></i>기초반</span><span><i style="background:var(--terra)"></i>실무반</span></div>
+  <div class="week">
+    <div></div><div class="hd">월</div><div class="hd">화</div><div class="hd today">수</div><div class="hd">목</div><div class="hd">금</div>
+    <div class="tm">오전<br>09:30</div>
+    <div class="cls b">AI 기본 소양<small>기초반</small></div>
+    <div class="cls b">프롬프트 엔지니어링<small>기초반</small></div>
+    <div class="cls b now">업무 자동화 · ERP<small>기초반</small></div>
+    <div class="cls p">Private LLM ②<small>실무반</small></div>
+    <div class="cls p">에이전틱 AI<small>실무반</small></div>
+    <div class="tm">오후<br>14:00</div>
+    <div class="cls b">생성형 AI 활용<small>기초반</small></div>
+    <div class="cls b">바이브 코딩<small>기초반</small></div>
+    <div class="cls p now">Private LLM ①<small>실무반</small></div>
+    <div class="cls p">AI 에이전트<small>실무반</small></div>
+    <div class="cls p">AI 윤리와 보안<small>실무반</small></div>
+  </div>
+  <div class="btns"><a class="btn ghost" href="#">📞 상담 신청</a><a class="btn primary" href="#">🌱 수강 신청</a></div>
+</section>
+
+<section id="month">
+  <div class="label">시안 ⑤ 시간표 페이지 · 달력 (예: 2026년 12월 첫 두 주)</div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:20px">2026년 12월</b>
+    <div class="legend" style="margin:0"><span><i style="background:var(--green)"></i>기초반</span><span><i style="background:var(--terra)"></i>실무반</span></div>
+  </div>
+  <div class="month">
+    <div class="d">일</div><div class="d">월</div><div class="d">화</div><div class="d">수</div><div class="d">목</div><div class="d">금</div><div class="d">토</div>
+    <div class="cell empty"></div><div class="cell empty"></div>
+    <div class="cell today"><b>1</b><span class="t b">프롬프트</span><span class="t b">바이브 코딩</span></div>
+    <div class="cell"><b>2</b><span class="t b">업무 자동화</span><span class="t p">Private LLM ①</span></div>
+    <div class="cell"><b>3</b><span class="t p">Private LLM ②</span><span class="t p">AI 에이전트</span></div>
+    <div class="cell"><b>4</b><span class="t p">에이전틱 AI</span><span class="t p">AI 윤리</span></div>
+    <div class="cell off"><b>5</b><span>휴원</span></div>
+    <div class="cell off"><b>6</b><span>휴원</span></div>
+    <div class="cell"><b>7</b><span class="t b">AI 기본 소양</span><span class="t b">생성형 AI</span></div>
+    <div class="cell"><b>8</b><span class="t b">프롬프트</span><span class="t b">바이브 코딩</span></div>
+    <div class="cell"><b>9</b><span class="t b">업무 자동화</span><span class="t p">Private LLM ①</span></div>
+    <div class="cell"><b>10</b><span class="t p">Private LLM ②</span><span class="t p">AI 에이전트</span></div>
+    <div class="cell"><b>11</b><span class="t p">에이전틱 AI</span><span class="t p">AI 윤리</span></div>
+    <div class="cell off"><b>12</b><span>휴원</span></div>
+  </div>
+</section>
+
+<script>
+  // ?v=basic 처럼 하나만 보기 (비교 화면에서 씀)
+  const v = new URLSearchParams(location.search).get('v');
+  if (v) document.querySelectorAll('section').forEach(s => { if (s.id !== v) s.style.display = 'none'; });
+</script>
+</body>
+</html>

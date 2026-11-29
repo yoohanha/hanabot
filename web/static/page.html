@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>하나 AI 학원</title>
   <link rel="icon" type="image/png" href="assets/mark.png?v=20261129-1">
-  <link rel="stylesheet" href="style.css?v=20261127-5">
+  <link rel="stylesheet" href="style.css?v=20261129-1">
   <style>
     .page-container {
       max-width: 800px;
@@ -454,9 +454,138 @@
         font-size: 11px;
       }
     }
+
+    /* ================================================================
+       [2-1] 하나 AI 브랜드 디자인 (새싹봇 · HANA AI College)
+       크림 · 테라코타 · 올리브 초록 · 모눈종이
+       ================================================================ */
+    .hb-hero {
+      position: relative; border-radius: 22px; padding: 26px 30px; overflow: hidden;
+      margin-bottom: 28px; border: 1px solid var(--color-border);
+      background-color: var(--color-card);
+      background-image: linear-gradient(#EADFCC 1px, transparent 1px),
+                        linear-gradient(90deg, #EADFCC 1px, transparent 1px);
+      background-size: 26px 26px;
+      text-align: left;
+      padding-right: 170px;   /* 오른쪽 그림과 글자가 겹치지 않게 */
+    }
+    .hb-stem, .hb-stage, .hb-quote, .hb-week { text-align: left; }
+    .hb-hero .hb-back { font-size: 14px; color: var(--color-wood); text-decoration: none; }
+    .hb-hero .hb-over { display: block; height: 22px; margin: 12px 0 6px; opacity: 0.9; }
+    .hb-hero h1 { margin: 0; font-size: 38px; letter-spacing: -0.02em; color: var(--color-text); }
+    .hb-hero h1 small { font-size: 20px; color: var(--color-wood); font-weight: 700; margin-left: 6px; }
+    .page-content .hb-hero p { margin: 8px 0 0; color: var(--color-green); font-size: 16px; }
+    .hb-pills { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .hb-pill { font-size: 13px; padding: 2px 12px; border-radius: 99px; background: #fff;
+               border: 1px solid var(--color-border); color: var(--color-text-light); }
+    .hb-hero .hb-art { position: absolute; right: 24px; bottom: 6px; width: 140px; }
+
+    /* 성장 줄기 커리큘럼 */
+    .hb-stem { position: relative; margin: 10px 0; padding-left: 62px; }
+    .hb-stem::before { content: ''; position: absolute; left: 24px; top: 18px; bottom: 18px; width: 4px;
+                       border-radius: 4px; background: linear-gradient(var(--color-green-light), var(--color-green)); }
+    .hb-stem.pro::before { background: linear-gradient(var(--color-green), #4F7A42); }
+    .hb-step { position: relative; background: #fff; border: 1px solid var(--color-border); border-radius: 16px;
+               padding: 14px 18px; margin-bottom: 14px; display: flex; gap: 16px; align-items: center;
+               box-shadow: 0 2px 8px rgba(107, 79, 54, 0.06); line-height: 1.5; }
+    .hb-step .hb-leaf { position: absolute; left: -57px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; }
+    .hb-step .hb-leaf b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                          color: #fff; font-size: 16px; padding-top: 2px; }
+    .hb-step .hb-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--color-green-bg);
+                      display: flex; align-items: center; justify-content: center; flex: none; font-size: 20px; }
+    .hb-stem.pro .hb-ic { background: #FBECE3; }
+    .hb-step h3 { margin: 0; font-size: 17px; color: var(--color-text); }
+    .page-content .hb-step p { margin: 2px 0 0; color: var(--color-text-light); font-size: 14px; }
+    .hb-step .hb-when { margin-left: auto; font-size: 12px; color: var(--color-green); background: var(--color-green-bg);
+                        padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+    .hb-stem.pro .hb-when { color: var(--color-wood-dark); background: #FBECE3; }
+
+    /* 버튼 */
+    .hb-btns { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+    .hb-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px;
+              font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--color-wood); }
+    .hb-btn.primary { background: var(--color-wood); color: #fff; box-shadow: 0 4px 12px rgba(214, 144, 110, 0.28); }
+    .hb-btn.ghost { background: #fff; color: var(--color-wood-dark); }
+    .hb-btn.green { background: var(--color-green); border-color: var(--color-green); color: #fff; }
+    .hb-btn:hover { filter: brightness(0.96); }
+
+    /* 학원소개: 씨앗 → 새싹 → 나무 */
+    .hb-h2 { text-align: center; font-size: 24px; margin: 0 0 4px; }
+    .page-content .hb-sub { text-align: center; color: var(--color-text-light); font-size: 14px; margin: 0 0 22px; }
+    .hb-stages { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+    .hb-stage { border-radius: 18px; padding: 16px; border: 1px solid var(--color-border); line-height: 1.5; }
+    .hb-stage.s1 { background: var(--color-green-bg); }
+    .hb-stage.s2 { background: #F3ECE1; }
+    .hb-stage.s3 { background: var(--color-sky-bg); }
+    .hb-stage .hb-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .hb-stage .hb-top svg { width: 44px; height: 44px; flex: none; }
+    .hb-stage h3 { margin: 0; font-size: 16px; color: var(--color-text); }
+    .hb-stage small { color: var(--color-text-light); font-size: 12px; }
+    .hb-chip { display: block; background: #fff; border: 1px solid var(--color-border); border-radius: 12px;
+               padding: 8px 12px; font-size: 14px; margin-top: 8px; color: var(--color-text); text-decoration: none; }
+    .hb-chip:hover { border-color: var(--color-wood); }
+    .hb-arrow { align-self: center; color: var(--color-green-light); font-size: 22px; }
+    .hb-quote { margin: 28px 0 14px; border-radius: 18px; padding: 20px 24px; display: flex; gap: 18px; align-items: center;
+                background: var(--color-card); border: 1px solid var(--color-border); line-height: 1.6; }
+    .hb-quote img { width: 64px; flex: none; }
+    .page-content .hb-quote p { margin: 4px 0 0; color: var(--color-text-light); font-size: 14px; }
+    .hb-notice { border-radius: 14px; padding: 14px 18px; background: var(--color-sky-bg); color: var(--color-sky-dark);
+                 font-size: 14px; line-height: 1.6; margin-bottom: 40px; }
+
+    /* 주간 시간표 */
+    .hb-legend { display: flex; gap: 14px; justify-content: flex-end; font-size: 13px; color: var(--color-text-light); margin: 0 0 10px; }
+    .hb-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+    .hb-week { display: grid; grid-template-columns: 64px repeat(5, 1fr); gap: 8px; line-height: 1.4; }
+    .hb-week .hd { text-align: center; font-weight: 700; font-size: 14px; padding: 6px 0; color: var(--color-text-light); }
+    .hb-week .hd.today { color: var(--color-wood-dark); }
+    .hb-week .hd.today::after { content: '오늘'; display: block; font-size: 11px; color: #fff; background: var(--color-wood);
+                                border-radius: 99px; width: 38px; margin: 3px auto 0; }
+    .hb-week .tm { font-size: 12px; color: var(--color-text-light); display: flex; flex-direction: column;
+                   justify-content: center; text-align: right; padding-right: 6px; }
+    .hb-cls { border-radius: 12px; padding: 10px; font-size: 14px; font-weight: 700; min-height: 70px; }
+    .hb-cls small { display: block; font-weight: 500; font-size: 11px; margin-top: 4px; opacity: 0.8; }
+    .hb-cls.b { background: var(--color-green-bg); color: #4F7A42; border-left: 4px solid var(--color-green); }
+    .hb-cls.p { background: #FBECE3; color: var(--color-wood-dark); border-left: 4px solid var(--color-wood); }
+    .hb-cls.now { box-shadow: 0 0 0 2px var(--color-wood) inset; }
+
+    /* 달력 시간표: 예전 파랑·빨강 → 브랜드 색 */
+    .schedule-cell { border-radius: 12px; background: #fff; }
+    .schedule-cell.closed { background-color: #F3ECE1; color: #B3A792; flex-direction: column; }
+    .schedule-cell.closed b { font-size: 12px; margin-bottom: 2px; }
+    .schedule-cell.empty { background: transparent; border: none; }
+    .schedule-cell.today { border: 2px solid var(--color-wood); background-color: #fff; }
+    .schedule-course { border-radius: 6px; }
+    .schedule-course.basic { background-color: var(--color-green-bg); color: #4F7A42; }
+    .schedule-course.advanced { background-color: #FBECE3; color: var(--color-wood-dark); }
+
+    @media (max-width: 700px) {
+      .hb-hero { padding-right: 30px; }
+      .hb-hero .hb-art { width: 90px !important; opacity: 0.35; }
+      .hb-stages { grid-template-columns: 1fr; }
+      .hb-arrow { transform: rotate(90deg); justify-self: center; }
+      .hb-week { grid-template-columns: 44px repeat(5, minmax(90px, 1fr)); overflow-x: auto; }
+      .hb-step .hb-when { display: none; }
+    }
   </style>
 </head>
 <body>
+  <!-- [2-1] 브랜드 아이콘 (잎 번호 · 씨앗 · 새싹 · 나무) -->
+  <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="hb-leaf" viewBox="0 0 46 46"><path d="M23 3 C38 9 43 26 23 43 C3 26 8 9 23 3 Z"/></symbol>
+      <symbol id="hb-seed" viewBox="0 0 48 48">
+        <ellipse cx="24" cy="36" rx="14" ry="6" fill="#C9A882"/><path d="M24 34 V24" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 26 C18 26 15 22 15 18 C20 18 24 21 24 26 Z" fill="#A8C98A"/></symbol>
+      <symbol id="hb-sprout" viewBox="0 0 48 48">
+        <ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+      <symbol id="hb-tree" viewBox="0 0 48 48">
+        <path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/>
+        <circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+    </defs>
+  </svg>
+
   <!-- 메뉴바 (index.html과 동일) -->
   <div class="top-bar">
     <div class="container">
@@ -996,11 +1125,8 @@
             }
           </style>
 
-          <!-- 가상 학원 안내 -->
-          <div style="background: #fff5f5; border-left: 4px solid var(--color-rose); padding: 20px; border-radius: 8px; margin-bottom: 40px;">
-            <p style="margin: 0; color: var(--color-rose);"><strong>⚠️ 가상 학원 안내</strong></p>
-            <p style="margin: 8px 0 0; color: var(--color-text-light); font-size: 14px;">이 학원은 AI 교육 프로젝트 용도의 가상 학원입니다. 실제 주소가 아니며, 학습 목적으로만 사용합니다.</p>
-          </div>
+          <!-- [2-1] 가상 학원 안내 (분홍 → 연한 하늘색) -->
+          <div class="hb-notice">ⓘ <strong>가상 학원 안내</strong> · 이 학원은 AI 교육 프로젝트 용도의 가상 학원입니다. 실제 주소가 아니며, 학습 목적으로만 사용합니다.</div>
 
           <!-- [3-3] 강사 소개 (logo_grid 배경) -->
           <div class="logo-bg" style="background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 30px; margin-bottom: 40px; position: relative;">
@@ -1014,47 +1140,31 @@
             </div>
           </div>
 
-          <!-- 9과목 단계별 -->
+          <!-- [2-1] 9과목: 씨앗 → 새싹 → 나무 -->
           <div style="margin-bottom: 40px;">
-            <h2 style="color: var(--color-rose); text-align: center;">📚 9개 과목 · 단계별 학습</h2>`;
+            <h2 class="hb-h2">9개 과목 · 씨앗에서 나무까지</h2>
+            <p class="hb-sub">한 단계씩 자라며 내 PC에서 돌아가는 나만의 AI를 완성해요</p>
+            <div class="hb-stages">`;
 
-        // 단계별 과목 표
-        const colorMap = {
-          'basic': '#e8f4f8',
-          'advanced': '#ffe8f4',
-          'finalize': '#f8e8ff'
+        // [2-1] 단계별 색 · 그림 (파랑·분홍·보라 → 연두·모래·하늘)
+        const stageInfo = {
+          'basic': { cls: 's1', icon: 'hb-seed', sub: '씨앗 심기' },
+          'advanced': { cls: 's2', icon: 'hb-sprout', sub: '새싹 틔우기' },
+          'finalize': { cls: 's3', icon: 'hb-tree', sub: '나무로 키우기' }
         };
 
-        courses.forEach(course => {
+        courses.forEach((course, i) => {
+          const info = stageInfo[course.class];
+          const link = course.level === '기초' ? 'page.html?id=기초반' : 'page.html?id=실무반';
+          if (i > 0) html += `<div class="hb-arrow">›</div>`;
           html += `
-            <div style="background: ${colorMap[course.class]}; border-left: 4px solid var(--color-rose); padding: 20px; margin-bottom: 20px; border-radius: 8px;">
-              <h3 style="color: var(--color-text); margin-top: 0;">${course.emoji} ${course.level}</h3>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-          `;
-
-          course.items.forEach(item => {
-            const link = course.level === '기초' ? 'page.html?id=기초반' : 'page.html?id=실무반';
-            html += `
-              <a href="${link}" style="
-                display: block;
-                padding: 12px;
-                background: white;
-                border: 1px solid var(--color-border);
-                border-radius: 6px;
-                text-decoration: none;
-                color: var(--color-text);
-                font-size: 13px;
-                text-align: center;
-                transition: all 0.3s;
-              " onmouseover="this.style.borderColor='var(--color-rose)'; this.style.boxShadow='0 4px 12px rgba(236, 72, 153, 0.15)';"
-                 onmouseout="this.style.borderColor='var(--color-border)'; this.style.boxShadow='none';">${item}</a>
-            `;
-          });
-
-          html += `</div></div>`;
+            <div class="hb-stage ${info.cls}">
+              <div class="hb-top"><svg><use href="#${info.icon}"/></svg><div><h3>${course.level}</h3><small>${info.sub}</small></div></div>
+              ${course.items.map(item => `<a class="hb-chip" href="${link}">${item}</a>`).join('')}
+            </div>`;
         });
 
-        html += `</div>`;
+        html += `</div></div>`;
 
         // [3-3] 하나 AI 브랜드 섹션
         html += `
@@ -1069,15 +1179,17 @@
 
         // 맨 아래 핵심 인용 & 버튼
         html += `
-          <div style="background: #f5f5f5; border-left: 4px solid var(--color-rose); padding: 20px; border-radius: 8px; margin-bottom: 40px;">
-            <p style="margin: 0; font-size: 16px; font-weight: bold; color: var(--color-text);">"내 PC에서 돌아가는 나만의 AI"</p>
-            <p style="margin: 8px 0 0; color: var(--color-text-light); font-size: 14px;">외부 API 없이 로컬 PC에서 오픈 모델을 실행하고, 회사 문서로 답하는 챗봇을 직접 만들어 운영합니다.</p>
+          <!-- [2-1] 핵심 인용 (회색 → 크림 카드 + 새싹봇) -->
+          <div class="hb-quote">
+            <img src="assets/mark_soft.png" alt="">
+            <div><strong style="font-size: 17px;">"내 PC에서 돌아가는 나만의 AI"</strong>
+              <p>외부 API 없이 로컬 PC에서 오픈 모델을 실행하고, 회사 문서로 답하는 챗봇을 직접 만들어 운영합니다.</p></div>
           </div>
 
-          <div style="text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <a href="page.html?id=기초반" class="btn btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 24px; background-color: #667eea; color: white; border-radius: 6px;">🌱 기초반 보기</a>
-            <a href="page.html?id=실무반" class="btn btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 24px; background-color: #f5576c; color: white; border-radius: 6px;">🚀 실무반 보기</a>
-            <a href="page.html?id=하나봇" class="btn btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 24px; background-color: var(--color-rose); color: white; border-radius: 6px;">🤖 하나봇에게 묻기</a>
+          <div class="hb-btns">
+            <a href="page.html?id=기초반" class="hb-btn green">🌱 기초반 보기</a>
+            <a href="page.html?id=실무반" class="hb-btn primary">🌿 실무반 보기</a>
+            <a href="page.html?id=하나봇" class="hb-btn ghost">💬 하나봇에게 묻기</a>
           </div>
         `;
 
@@ -1086,6 +1198,22 @@
         console.error('School info error:', error);
         document.getElementById('pageBody').innerHTML = `<div class="error">학원소개를 불러올 수 없습니다: ${error.message}</div>`;
       }
+    }
+
+    // [2-1] 모눈종이 머리말 (기존 제목 줄은 숨기고 본문 맨 위에 그림)
+    function brandHero({ title, small = '', desc = '', pills = [], art = 'assets/pot_soft.png', artWidth = 140 }) {
+      document.querySelector('.page-header').style.display = 'none';
+      document.title = `${title} - 하나 AI 학원`;
+      const pillHtml = pills.map(p => `<span class="hb-pill">${p}</span>`).join('');
+      return `
+        <div class="hb-hero">
+          <a class="hb-back" href="index.html">← 목록</a>
+          <img class="hb-over" src="assets/brand_title.png" alt="HANA AI College">
+          <h1>${title}${small ? ` <small>${small}</small>` : ''}</h1>
+          ${desc ? `<p>${desc}</p>` : ''}
+          ${pillHtml ? `<div class="hb-pills">${pillHtml}</div>` : ''}
+          <img class="hb-art" src="${art}" alt="" style="width: ${artWidth}px;">
+        </div>`;
     }
 
     // [3-3] 과정 테이블 렌더링 (기초반/실무반)
@@ -1097,20 +1225,20 @@
         '기초반': {
           intro: '하나 AI 학원의 기초반은 4주 과정이며, 외부 AI와 로컬 LLM의 기초를 배웁니다.',
           courses: [
-            { emoji: '🧠', name: 'AI 기본 소양', desc: '파이썬·머신러닝·딥러닝·기초 수학' },
-            { emoji: '✨', name: '생성형 AI 활용', desc: 'ChatGPT·Claude·Gemini 업무에 쓰기' },
-            { emoji: '💬', name: '프롬프트 엔지니어링', desc: '좋은 질문 구조·역할·예시·형식' },
-            { emoji: '💻', name: '바이브 코딩', desc: '말로 지시해 코드·앱 만들기' },
-            { emoji: '⚙️', name: '업무 자동화·ERP', desc: '반복 업무 자동화·ERP 데이터 분석·보고서' }
+            { emoji: '🧠', name: 'AI 기본 소양', when: '월 오전', desc: '파이썬·머신러닝·딥러닝·기초 수학' },
+            { emoji: '✨', name: '생성형 AI 활용', when: '월 오후', desc: 'ChatGPT·Claude·Gemini 업무에 쓰기' },
+            { emoji: '💬', name: '프롬프트 엔지니어링', when: '화 오전', desc: '좋은 질문 구조·역할·예시·형식' },
+            { emoji: '💻', name: '바이브 코딩', when: '화 오후', desc: '말로 지시해 코드·앱 만들기' },
+            { emoji: '⚙️', name: '업무 자동화·ERP', when: '수 오전', desc: '반복 업무 자동화·ERP 데이터 분석·보고서' }
           ]
         },
         '실무반': {
           intro: '하나 AI 학원의 실무반은 8주 과정이며, 직접 AI를 만들고 운영하는 실무를 배웁니다.',
           courses: [
-            { emoji: '🔒', name: 'Private LLM', desc: 'Ollama·RAG·파인튜닝·LLMOps' },
-            { emoji: '🤖', name: 'AI 에이전트', desc: '챗봇에 도구(손발) 붙이기·MCP' },
-            { emoji: '🧩', name: '에이전틱 AI', desc: '스스로 계획하고 협업·LangGraph' },
-            { emoji: '🛡️', name: 'AI 윤리와 보안', desc: '데이터 유출·책임 있는 사용' }
+            { emoji: '🔒', name: 'Private LLM', when: '수 오후 · 목 오전', desc: 'Ollama·RAG·파인튜닝·LLMOps' },
+            { emoji: '🤖', name: 'AI 에이전트', when: '목 오후', desc: '챗봇에 도구(손발) 붙이기·MCP' },
+            { emoji: '🧩', name: '에이전틱 AI', when: '금 오전', desc: '스스로 계획하고 협업·LangGraph' },
+            { emoji: '🛡️', name: 'AI 윤리와 보안', when: '금 오후', desc: '데이터 유출·책임 있는 사용' }
           ]
         }
       };
@@ -1119,33 +1247,35 @@
         const data = courseData[courseType];
         if (!data) throw new Error(`${courseType} 데이터가 없습니다`);
 
-        // HTML 테이블 생성
-        let html = `<p style="margin-bottom: 20px; color: var(--color-text); font-size: 16px;">${data.intro}</p>`;
-        html += `<div style="overflow-x: auto;">
-          <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--color-border); margin-bottom: 20px;">
-            <thead>
-              <tr style="background-color: var(--color-rose); color: white;">
-                <th style="padding: 12px; text-align: center; border: 1px solid var(--color-border); width: 50px;">순서</th>
-                <th style="padding: 12px; text-align: left; border: 1px solid var(--color-border);">과목</th>
-                <th style="padding: 12px; text-align: left; border: 1px solid var(--color-border);">설명</th>
-              </tr>
-            </thead>
-            <tbody>`;
-
-        data.courses.forEach((course, idx) => {
-          html += `<tr style="border: 1px solid var(--color-border); ${idx % 2 === 1 ? 'background-color: var(--color-bg);' : ''}">
-            <td style="padding: 12px; text-align: center; border: 1px solid var(--color-border); font-weight: bold;">${idx + 1}</td>
-            <td style="padding: 12px; border: 1px solid var(--color-border);"><strong>${course.emoji} ${course.name}</strong></td>
-            <td style="padding: 12px; border: 1px solid var(--color-border);">${course.desc}</td>
-          </tr>`;
+        // [2-1] 표 대신 "성장 줄기" 카드 (잎 번호가 위로 갈수록 진해짐)
+        const isBasic = courseType === '기초반';
+        const leafColors = isBasic
+          ? ['#A8C98A', '#9CC287', '#8DB878', '#7DAA69', '#6B9A5B']
+          : ['#6B9A5B', '#5F8C50', '#557F48', '#4F7A42'];
+        let html = brandHero({
+          title: courseType,
+          small: isBasic ? '4주' : '8주',
+          desc: isBasic ? '외부 AI와 로컬 LLM의 기초를 배워요' : '직접 AI를 만들고 운영하는 실무를 배워요',
+          pills: ['오전 09:30 · 오후 14:00', isBasic ? '월 30만 원' : '월 50만 원'],
+          art: isBasic ? 'assets/pot_soft.png' : 'assets/mark_soft.png',
+          artWidth: isBasic ? 140 : 112
         });
-
-        html += `</tbody></table></div>`;
+        html += `<div class="hb-stem ${isBasic ? '' : 'pro'}">`;
+        data.courses.forEach((course, idx) => {
+          html += `
+            <div class="hb-step">
+              <span class="hb-leaf"><svg width="46" height="46" fill="${leafColors[idx]}"><use href="#hb-leaf"/></svg><b>${idx + 1}</b></span>
+              <div class="hb-ic">${course.emoji}</div>
+              <div><h3>${course.name}</h3><p>${course.desc}</p></div>
+              <span class="hb-when">${course.when}</span>
+            </div>`;
+        });
+        html += `</div>`;
 
         // 하단 버튼
-        html += `<div style="text-align: center; margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
-          <a href="page.html?id=시간표" class="btn btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 24px; background-color: var(--color-rose); color: white; border-radius: 6px;">📅 시간표 보기</a>
-          <a href="page.html?id=수강신청" class="btn btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 24px; background-color: var(--color-rose); color: white; border-radius: 6px;">🎓 수강 신청</a>
+        html += `<div class="hb-btns">
+          <a href="page.html?id=시간표" class="hb-btn ghost">📅 시간표 보기</a>
+          <a href="page.html?id=수강신청" class="hb-btn primary">${isBasic ? '🌱' : '🌿'} 수강 신청</a>
         </div>`;
 
         document.getElementById('pageBody').innerHTML = html;
@@ -1158,30 +1288,43 @@
     // [3-3] 월별 시간표 렌더링
     async function renderScheduleCalendar() {
       document.getElementById('pageTitle').textContent = '시간표';
+      // [2-1] 모눈종이 머리말
+      const scheduleHero = brandHero({
+        title: '시간표',
+        desc: '오전 09:30 – 12:30 · 오후 14:00 – 17:00 · 주말·공휴일 휴원',
+        artWidth: 120
+      });
 
       const today = new Date();
-      const currentMonth = today.toISOString().substring(0, 7); // YYYY-MM
+      // [2-1] 한국 시간 기준 달 (toISOString은 UTC라 1일 아침에 지난달이 됨)
+      const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`; // YYYY-MM
 
       try {
         const response = await fetch(`/api/schedule?month=${currentMonth}`);
         const data = await response.json();
 
         if (!data.exists) {
-          // 파일이 없으면 준비 중 + 주간 시간표
-          document.getElementById('pageBody').innerHTML = `
-            <div style="text-align: center; padding: 40px 0;">
-              <p style="font-size: 18px; color: var(--color-text-light); margin-bottom: 30px;">📅 이 달 상세 시간표는 준비 중이에요</p>
-              <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                <h2 style="margin-top: 0;">주간 시간표</h2>
-                <div style="text-align: left;">
-                  <p><strong>월요일</strong><br>오전: AI 기초 소양 | 오후: 생성형 AI 활용</p>
-                  <p><strong>화요일</strong><br>오전: 프롬프트 엔지니어링 | 오후: 바이브 코딩</p>
-                  <p><strong>수요일</strong><br>오전: 업무 자동화·ERP | 오후: Private LLM ①</p>
-                  <p><strong>목요일</strong><br>오전: Private LLM ② | 오후: AI 에이전트</p>
-                  <p><strong>금요일</strong><br>오전: 에이전틱 AI | 오후: AI 윤리와 보안</p>
-                </div>
-              </div>
-              <a href="page.html?id=상담신청" class="btn btn-primary" style="display: inline-block; text-decoration: none;">📞 상담 신청하기</a>
+          // [2-1] 파일이 없으면 주간 시간표 (기초반 초록 · 실무반 테라코타 · 오늘 표시)
+          const week = [
+            ['월', ['AI 기본 소양', 'b'], ['생성형 AI 활용', 'b']],
+            ['화', ['프롬프트 엔지니어링', 'b'], ['바이브 코딩', 'b']],
+            ['수', ['업무 자동화·ERP', 'b'], ['Private LLM ①', 'p']],
+            ['목', ['Private LLM ②', 'p'], ['AI 에이전트', 'p']],
+            ['금', ['에이전틱 AI', 'p'], ['AI 윤리와 보안', 'p']]
+          ];
+          const todayIdx = today.getDay() - 1;   // 월=0 … 금=4 (주말이면 표시 없음)
+          const cell = (c, i) => `<div class="hb-cls ${c[1]} ${i === todayIdx ? 'now' : ''}">${c[0]}<small>${c[1] === 'b' ? '기초반' : '실무반'}</small></div>`;
+          document.getElementById('pageBody').innerHTML = scheduleHero + `
+            <div class="hb-legend"><span><i style="background: var(--color-green);"></i>기초반</span><span><i style="background: var(--color-wood);"></i>실무반</span></div>
+            <div class="hb-week">
+              <div></div>${week.map((d, i) => `<div class="hd ${i === todayIdx ? 'today' : ''}">${d[0]}</div>`).join('')}
+              <div class="tm">오전<br>09:30</div>${week.map((d, i) => cell(d[1], i)).join('')}
+              <div class="tm">오후<br>14:00</div>${week.map((d, i) => cell(d[2], i)).join('')}
+            </div>
+            <p style="text-align: center; color: var(--color-text-light); font-size: 14px; margin-top: 18px;">📅 이 달 상세 시간표는 준비 중이에요. 위는 매주 같은 기본 시간표예요.</p>
+            <div class="hb-btns">
+              <a href="page.html?id=상담신청" class="hb-btn ghost">📞 상담 신청</a>
+              <a href="page.html?id=수강신청" class="hb-btn primary">🌱 수강 신청</a>
             </div>
           `;
           return;
@@ -1197,11 +1340,12 @@
         const startDate = new Date(firstDay);
         startDate.setDate(startDate.getDate() - firstDay.getDay());
 
-        let calendarHtml = `
+        let calendarHtml = scheduleHero + `
           <div class="schedule-controls">
             <div>
               <strong style="font-size: 20px;">${monthStr.substring(0, 4)}년 ${month}월</strong>
             </div>
+            <div class="hb-legend" style="margin: 0;"><span><i style="background: var(--color-green);"></i>기초반</span><span><i style="background: var(--color-wood);"></i>실무반</span></div>
           </div>
           <div class="schedule-calendar">
             <div class="schedule-day-header">일</div>
@@ -1216,29 +1360,32 @@
         for (let i = 0; i < 42; i++) {
           const date = new Date(startDate);
           date.setDate(startDate.getDate() + i);
-          const dateStr = date.toISOString().substring(0, 10);
           const dateNum = date.getDate();
-          const isToday = dateStr === today.toISOString().substring(0, 10);
+          const isToday = date.toDateString() === today.toDateString();   // [2-1] 한국 시간 기준
           const isCurrentMonth = date.getMonth() === month - 1;
           const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 
           if (!isCurrentMonth) {
             calendarHtml += `<div class="schedule-cell empty"></div>`;
           } else if (isWeekend) {
-            calendarHtml += `<div class="schedule-cell closed">휴원</div>`;
+            calendarHtml += `<div class="schedule-cell closed"><b>${dateNum}</b>휴원</div>`;
           } else {
-            const daySchedule = schedule.find(s => s.date === dateStr.substring(5));
-            if (!daySchedule || daySchedule.note === '휴원') {
-              calendarHtml += `<div class="schedule-cell closed">휴원</div>`;
+            // [2-1] 시간표 파일의 날짜는 "12/1" 형식
+            const daySchedule = schedule.find(s => s.date === `${month}/${dateNum}`);
+            // [2-1] 비고가 "휴원 (성탄절)"처럼 휴원으로 시작해도 휴원 칸으로
+            if (!daySchedule || (daySchedule.note || '').startsWith('휴원')) {
+              const why = daySchedule && daySchedule.note.match(/\((.+)\)/);
+              calendarHtml += `<div class="schedule-cell closed"><b>${dateNum}</b>${why ? why[1] : '휴원'}</div>`;
             } else {
-              const basicCourse = daySchedule.morning && daySchedule.morning.includes('AI');
-              const courseClass = daySchedule.course === '기초반' ? 'basic' : 'advanced';
+              // [2-1] 오전·오후를 과목별로 색칠 (수요일은 오전 기초반 · 오후 실무반)
+              const basicSubjects = ['AI 기본 소양', '생성형 AI 활용', '프롬프트 엔지니어링', '바이브 코딩', '업무 자동화·ERP'];
+              const cls = name => basicSubjects.includes(name) ? 'basic' : 'advanced';
               calendarHtml += `
                 <div class="schedule-cell ${isToday ? 'today' : ''}">
                   <div class="schedule-cell-date">${dateNum}</div>
                   <div class="schedule-cell-time">${daySchedule.day}</div>
-                  <div class="schedule-course ${courseClass}">${daySchedule.morning}</div>
-                  <div class="schedule-course ${courseClass}">${daySchedule.afternoon}</div>
+                  <div class="schedule-course ${cls(daySchedule.morning)}">${daySchedule.morning}</div>
+                  <div class="schedule-course ${cls(daySchedule.afternoon)}">${daySchedule.afternoon}</div>
                 </div>
               `;
             }
@@ -1400,6 +1547,83 @@
     }
 
     loadPage();
+  </script>
+
+  <!-- [2-1] 하나봇 채팅창 (index.html 과 같은 모양 · 같은 script.js 사용) -->
+  <!-- 채팅 모달 -->
+  <div class="chat-modal" id="chatModal">
+    <div class="chat-container">
+      <!-- 헤더 -->
+      <div class="chat-header">
+        <div class="chat-title-box">
+          <img src="assets/sprout.png" alt="하나봇" class="chat-icon" width="26" height="32">
+          <span class="chat-title">하나봇</span>
+        </div>
+        <button class="chat-close" id="chatClose">✕</button>
+      </div>
+
+      <!-- [5-5] 에이전트 모드 토글 -->
+      <div class="agent-mode-bar" id="agentModeBar" style="display: block; border-bottom: 1px solid var(--color-border); padding: 8px 12px; background: var(--color-bg); font-size: 13px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 6px;">
+          <input type="checkbox" id="agentModeToggle" style="cursor: pointer;">
+          <!-- [2-1] 🤖 이모지 대신 새 마크 그림 -->
+          <img src="assets/mark.png?v=20261129-1" alt="" width="18" height="18" style="display: block;">
+          <span style="color: var(--color-text-light);">에이전트 모드</span>
+        </label>
+        <div id="studentIdInput" style="display: none; margin-top: 6px;">
+          <input type="text" id="studentId" placeholder="학번 입력 (예: HANA-001)" style="width: 100%; padding: 4px 8px; font-size: 12px; border: 1px solid var(--color-border); border-radius: 3px;">
+        </div>
+      </div>
+
+      <!-- [5-5] 승인 카드 -->
+      <div id="approvalCard" style="display: none; border: 1px solid var(--color-border); border-radius: 6px; padding: 12px; margin: 8px 12px; background: var(--color-sky-bg);">
+        <div style="font-weight: bold; margin-bottom: 8px; color: var(--color-text);">📋 예약 승인 대기</div>
+        <div id="approvalDetails" style="font-size: 12px; color: var(--color-text-light); margin-bottom: 10px; line-height: 1.6;"></div>
+        <div style="display: flex; gap: 6px; justify-content: space-between;">
+          <button id="approvalAccept" class="approval-btn" style="flex: 1; padding: 6px; background: var(--color-btn-accept); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">✓ 승인</button>
+          <button id="approvalReject" class="approval-btn" style="flex: 1; padding: 6px; background: var(--color-btn-reject); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">✗ 거절</button>
+          <button id="approvalEdit" class="approval-btn" style="flex: 1; padding: 6px; background: var(--color-btn-edit); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">✎ 수정</button>
+        </div>
+      </div>
+
+      <!-- 대화 영역 -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-message bot">
+          <div class="message-content">안녕하세요! 하나 AI 학원 규정을 물어보세요.</div>
+        </div>
+      </div>
+
+      <!-- 입력 영역 -->
+      <div class="chat-input-area">
+        <input
+          type="text"
+          class="chat-input"
+          id="chatInput"
+          placeholder="질문을 입력하세요..."
+          autocomplete="off"
+        >
+        <button class="chat-send" id="chatSend">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 떠 있는 버튼 (오른쪽 아래) -->
+  <div class="floating-buttons">
+    <button class="float-btn main-btn" id="floatHanabot" aria-label="하나봇에게 묻기">
+      <img src="assets/sprout_move.png" alt="하나봇" width="86" height="111">
+    </button>
+  </div>
+
+  <script src="script.js?v=20261129-3"></script>
+  <script>
+    // [2-1] 본문에서 나중에 그려지는 "하나봇에게 묻기" 버튼도 화면 이동 없이 채팅창 열기
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest('a[href*="?id=하나봇"]');
+      if (!link) return;
+      e.preventDefault();
+      document.getElementById('chatModal').classList.add('active');
+      document.getElementById('chatInput').focus();
+    });
   </script>
 </body>
 </html>

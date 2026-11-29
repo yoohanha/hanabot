@@ -160,8 +160,12 @@ async function loadScheduleData() {
 document.addEventListener('DOMContentLoaded', function() {
   console.log('하나 AI 학원 웹사이트 로드됨');
 
+  // [2-1] 페이지마다 있는 요소가 달라서(page.html 에는 메뉴·슬라이더 없음)
+  //       하나가 실패해도 나머지(특히 채팅)는 계속 켜지도록 하나씩 감쌈
+  const safe = fn => { try { fn(); } catch (e) { console.warn(`${fn.name} 건너뜀:`, e.message); } };
+
   // 메뉴 초기화
-  initializeMenu();
+  safe(initializeMenu);
 
   // [3-6] 로그인 버튼
   const loginBtn = document.querySelector('.btn-login');
@@ -184,28 +188,28 @@ document.addEventListener('DOMContentLoaded', function() {
   document.body.appendChild(adminLink);
 
   // 시간표 데이터 로드 (API에서)
-  loadScheduleData();
+  safe(loadScheduleData);
 
   // 슬라이더 초기화
-  initializeSlider();
+  safe(initializeSlider);
 
   // 오늘의 수업 표시
-  displayTodayClass();
+  safe(displayTodayClass);
 
   // 탭 초기화
-  initializeTabs();
+  safe(initializeTabs);
 
   // 떠 있는 버튼 초기화
-  initializeFloatingButtons();
+  safe(initializeFloatingButtons);
 
   // 채팅 초기화
-  initializeChat();
+  safe(initializeChat);
 
   // 모달 초기화
-  initializeModals();
+  safe(initializeModals);
 
   // 데이터 로드
-  loadPageData();
+  safe(loadPageData);
 });
 
 // 메뉴 기능

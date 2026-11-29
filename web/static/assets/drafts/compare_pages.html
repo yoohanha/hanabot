@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- [시안] 지금 페이지(왼쪽, 실제 화면) vs 새 디자인 시안(오른쪽) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>페이지 디자인 시안 비교</title>
+<style>
+  body { margin: 0; padding: 28px; background: #FBF7EF; color: #3E3A35; font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  p.note { color: #7A7368; font-size: 14px; margin: 0 0 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid #E8DFD0; background: #fff; border-radius: 99px; padding: 8px 18px; font-size: 14px; cursor: pointer; color: #3E3A35; }
+  .tabs button.on { background: #D6906E; border-color: #D6906E; color: #fff; font-weight: 700; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .col h2 { font-size: 15px; margin: 0 0 8px; color: #7A7368; }
+  .col.new h2 { color: #BF7A58; }
+  iframe { width: 100%; height: 1000px; border: 1px solid #E8DFD0; border-radius: 12px; background: #fff; }
+</style>
+</head>
+<body>
+<h1>기초반 · 실무반 · 학원소개 · 시간표 디자인 시안</h1>
+<p class="note">왼쪽은 지금 실제 페이지(그대로 동작), 오른쪽은 새싹봇 · HANA AI College 브랜드에 맞춘 시안이에요. 홈페이지 파일은 아직 바꾸지 않았어요.</p>
+<div class="tabs">
+  <button data-old="기초반" data-new="basic" class="on">기초반</button>
+  <button data-old="실무반" data-new="pro">실무반</button>
+  <button data-old="학원소개" data-new="intro">학원소개 (과목·버튼)</button>
+  <button data-old="시간표" data-new="schedule">시간표 (주간)</button>
+  <button data-old="시간표" data-new="month">시간표 (달력)</button>
+</div>
+<div class="row">
+  <div class="col"><h2>지금</h2><iframe id="old"></iframe></div>
+  <div class="col new"><h2>새 시안</h2><iframe id="new"></iframe></div>
+</div>
+<script>
+  const show = b => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('old').src = '../../page.html?id=' + encodeURIComponent(b.dataset.old);
+    document.getElementById('new').src = 'mock_pages.html?v=' + b.dataset.new;
+  };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b));
+  show(document.querySelector('.tabs button'));
+</script>
+</body>
+</html>
