@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- [시안] 하나 AI 브랜드 보드: 예전(분홍) vs 새 시안(main.png 느낌) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>하나 AI 브랜드 보드 시안 비교</title>
+<style>
+  body { margin: 0; padding: 32px; background: #FBF7EF; color: #3E3A35;
+         font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p.note { color: #7A7368; font-size: 14px; margin: 0 0 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card { background: #fff; border: 1px solid #E8DFD0; border-radius: 12px; overflow: hidden;
+          box-shadow: 0 2px 8px rgba(107,79,54,.08); }
+  .card img { width: 100%; display: block; }
+  .card p { text-align: center; color: #7A7368; font-size: 14px; margin: 14px 0; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; margin-left: 6px; }
+  .old .tag { background: #E8DFD0; color: #7A7368; }
+  .new .tag { background: #D6906E; color: #fff; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  .parts { display: flex; gap: 24px; flex-wrap: wrap; }
+  .parts div { background: #FFFDF8; border: 1px solid #E8DFD0; border-radius: 12px; padding: 16px; text-align: center; }
+  .parts img { height: 200px; display: block; margin: 0 auto 8px; }
+  .parts span { font-size: 13px; color: #7A7368; }
+  .ref img { height: 200px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>🎨 하나 AI 브랜드 보드 시안</h1>
+<p class="note">"하나 AI 학원은" 페이지 아래 브랜드 칸(<code>assets/hana_brand_board.png</code>)에 들어갈 그림이에요. 크기(2080×1300)와 칸 배치를 예전과 똑같이 맞춰서, 바꿀 때는 그림만 갈아 끼우면 돼요. 홈페이지 파일은 아직 바꾸지 않았어요.</p>
+
+<div class="row">
+  <div class="card old"><img src="../hana_brand_board.png"><p>예전 브랜드 보드<span class="tag">지금</span></p></div>
+  <div class="card new"><img src="hana_brand_board_v2.png"><p>새 브랜드 보드 (HANA AI College)<span class="tag">시안</span></p></div>
+</div>
+
+<h2>기준으로 삼은 그림 (메인 슬라이드 main.png)</h2>
+<div class="parts ref"><div><img src="../main.png"><span>크림 배경 · 테라코타 손글씨 · 올리브 초록 문구 · 화분 새싹</span></div></div>
+
+<h2>보드에 쓴 조각 (따로 저장해 둠)</h2>
+<div class="parts">
+  <div><img src="mark_soft_3d.png"><span>mark_soft_3d.png · 말랑한 입체 새싹봇</span></div>
+  <div><img src="pot_soft_3d.png"><span>pot_soft_3d.png · 테라코타 화분 새싹</span></div>
+  <div><img src="_title_cutout.png" style="height:auto;width:420px;background:#FBF7EF"><span>main.png 손글씨를 오려 낸 것</span></div>
+</div>
+</body>
+</html>
