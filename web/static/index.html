@@ -7,8 +7,8 @@
   <meta name="description" content="생성AI와 privateLLM으로 나의 PC에서 답하는 챗봇을 만드는 학원">
 
   <!-- 파비콘 -->
-  <link rel="icon" type="image/png" href="assets/mark.png">
-  <link rel="apple-touch-icon" href="assets/mark.png">
+  <link rel="icon" type="image/png" href="assets/mark.png?v=20261129-1">
+  <link rel="apple-touch-icon" href="assets/mark.png?v=20261129-1">
 
   <!-- 스타일 -->
   <link rel="stylesheet" href="style.css?v=20261129-1">
@@ -37,7 +37,7 @@
     <div class="container header-content">
       <!-- 로고 -->
       <div class="logo">
-        <img src="assets/logo.png" alt="하나 AI 학원" width="150" height="40">
+        <img src="assets/logo.png?v=20261129-1" alt="하나 AI 학원" width="150" height="40">
       </div>
 
       <!-- 햄버거 버튼 (모바일) -->
@@ -319,7 +319,7 @@
   <footer id="footer" class="footer">
     <div class="container footer-content">
       <div class="footer-logo">
-        <img src="assets/mark.png" alt="하나 AI 학원" class="footer-mark" width="48" height="48">
+        <img src="assets/mark.png?v=20261129-1" alt="하나 AI 학원" class="footer-mark" width="48" height="48">
       </div>
 
       <div class="footer-info">
@@ -355,7 +355,9 @@
       <div class="agent-mode-bar" id="agentModeBar" style="display: block; border-bottom: 1px solid var(--color-border); padding: 8px 12px; background: var(--color-bg); font-size: 13px;">
         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 6px;">
           <input type="checkbox" id="agentModeToggle" style="cursor: pointer;">
-          <span style="color: var(--color-text-light);">🤖 에이전트 모드</span>
+          <!-- [2-1] 🤖 이모지 대신 새 마크 그림 -->
+          <img src="assets/mark.png?v=20261129-1" alt="" width="18" height="18" style="display: block;">
+          <span style="color: var(--color-text-light);">에이전트 모드</span>
         </label>
         <div id="studentIdInput" style="display: none; margin-top: 6px;">
           <input type="text" id="studentId" placeholder="학번 입력 (예: HANA-001)" style="width: 100%; padding: 4px 8px; font-size: 12px; border: 1px solid var(--color-border); border-radius: 3px;">

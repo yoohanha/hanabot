@@ -51,6 +51,16 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
+
+# [2-1] 그림·CSS·JS를 바꾸면 모든 페이지에 바로 보이도록:
+#       브라우저가 저장한 파일을 쓰기 전에 매번 "바뀌었나?"를 서버에 물어보게 함
+@app.middleware('http')
+async def no_stale_cache(request, call_next):
+    response = await call_next(request)
+    if not request.url.path.startswith('/api'):
+        response.headers['Cache-Control'] = 'no-cache'
+    return response
+
 # [2-1] RAG_PLAN.md 파싱
 def parse_rag_docs():
     """RAG_PLAN.md에서 RAG_DOCS 부분을 파싱해서 JSON으로 반환"""

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>하나 AI 학원</title>
-  <link rel="icon" type="image/png" href="assets/mark.png">
+  <link rel="icon" type="image/png" href="assets/mark.png?v=20261129-1">
   <link rel="stylesheet" href="style.css?v=20261127-5">
   <style>
     .page-container {
@@ -179,10 +179,12 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-image: url('assets/brand/logo_grid.png');
-      background-size: cover;
+      /* [2-1] 예전 분홍 logo_grid 대신 공용 로고(assets/logo.png)를 연하게 */
+      background-image: url('assets/logo.png?v=20261129-1');
+      background-size: 70% auto;
+      background-repeat: no-repeat;
       background-position: center;
-      opacity: 0.08;
+      opacity: 0.1;
       pointer-events: none;
     }
       margin-bottom: var(--spacing-lg);
@@ -473,7 +475,7 @@
     <div class="container header-content">
       <div class="logo">
         <a href="index.html">
-          <img src="assets/logo.png" alt="하나 AI 학원">
+          <img src="assets/logo.png?v=20261129-1" alt="하나 AI 학원">
         </a>
       </div>
     </div>
@@ -495,7 +497,7 @@
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-logo">
-        <img src="assets/mark.png" alt="하나 AI 학원" class="footer-mark">
+        <img src="assets/mark.png?v=20261129-1" alt="하나 AI 학원" class="footer-mark">
       </div>
       <div class="footer-info">
         <h3>하나 AI 학원</h3>
@@ -982,7 +984,8 @@
               ${markdownToHtmlLocal(intro)}
             </div>
             <div style="text-align: center;">
-              <img src="assets/brand/mark_glass.png" alt="하나 AI 채팅봇 마크" class="floating-mark" style="max-width: 100%; height: auto; filter: drop-shadow(0 10px 30px rgba(236, 72, 153, 0.2));">
+              <!-- [2-1] 예전 분홍 mark_glass 대신 공용 마크(assets/mark.png) -->
+              <img src="assets/mark.png?v=20261129-1" alt="하나 AI 채팅봇 마크" class="floating-mark" style="width: 100%; max-width: 280px; height: auto; filter: drop-shadow(0 10px 24px rgba(107, 79, 54, 0.18));">
             </div>
           </div>
 
