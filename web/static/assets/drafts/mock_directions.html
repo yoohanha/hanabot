@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<!-- [시안] 오시는 길: 네이버 지도 API 들어갈 자리를 그림 지도로 미리 보여 줌 (실제 지도 · 경로 · 위치는 API 키가 생기면 연결) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>오시는 길 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6;
+    --sky: #9CC8E0; --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 26px; bottom: 6px; width: 130px; }
+
+  /* 방법 고르기 */
+  .modes { display: flex; gap: 8px; margin: 22px 0 12px; }
+  .mode { border: 1.5px solid var(--border); background: #fff; border-radius: 99px; padding: 9px 20px; font-size: 15px; font-weight: 700;
+          color: var(--text-l); cursor: pointer; font-family: inherit; }
+  .mode.on { border-color: var(--terra); background: var(--terra); color: #fff; }
+
+  /* 지도 카드 */
+  .map { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #F7F2E8; height: 460px; }
+  .map svg { width: 100%; height: 100%; display: block; }
+  .badge-demo { position: absolute; top: 12px; right: 12px; font-size: 11px; background: rgba(62,58,53,.78); color: #fff; padding: 4px 10px; border-radius: 99px; }
+  .live { position: absolute; left: 14px; right: 14px; bottom: 14px; background: rgba(255,253,248,.96); border: 1px solid var(--border);
+          border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(107,79,54,.12); }
+  .live img { width: 46px; }
+  .live b { font-size: 17px; } .live span { display: block; font-size: 13px; color: var(--text-l); }
+  .live .eta { margin-left: auto; text-align: right; }
+  .live .eta strong { font-size: 26px; color: var(--terra-d); }
+  .live .eta small { display: block; font-size: 12px; color: var(--text-l); }
+  .progress { height: 6px; background: var(--sand); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green-l), var(--green)); border-radius: 99px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 99px; font-weight: 700; font-size: 14px;
+         text-decoration: none; border: 1.5px solid var(--terra); cursor: pointer; font-family: inherit; }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  .privacy { font-size: 12px; color: var(--sky-d); background: var(--sky-bg); border-radius: 12px; padding: 8px 12px; margin-top: 10px; }
+
+  /* 길 안내 단계 */
+  h2 { font-size: 19px; margin: 32px 0 12px; }
+  .steps { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 8px 20px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--border); }
+  .step:last-child { border-bottom: none; }
+  .step .n { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .step b { font-size: 15px; } .step p { margin: 3px 0 0; color: var(--text-l); font-size: 13px; line-height: 1.6; }
+  .chk { display: inline-block; font-size: 11px; color: var(--terra-d); background: var(--terra-bg); border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
+  .line3 { color: #E8811B; font-weight: 800; } .line4 { color: #2E8BD8; font-weight: 800; }
+
+  /* 이렇게 만들어요 (수업용) */
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .how div { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; font-size: 13px; line-height: 1.6; color: var(--text-l); }
+  .how b { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; }
+  .how code { font-size: 11px; background: var(--sand); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  @media (max-width: 700px) { .how { grid-template-columns: 1fr; } .hero { padding-right: 30px; } .hero .art { opacity: .3; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 오시는 길 페이지 (지도 자리는 그림으로 미리 보기 · 실제는 네이버 지도)</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>오시는 길</h1>
+    <p>동국대학교 신공학관 · 서울 중구 필동로1길 30</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <div class="modes">
+    <button class="mode on" data-mode="subway">🚇 지하철</button>
+    <button class="mode" data-mode="car">🚗 자가용</button>
+  </div>
+
+  <!-- 지도: 실제 페이지에서는 이 자리에 네이버 지도(Maps JavaScript API)가 들어감 -->
+  <div class="map">
+    <svg viewBox="0 70 900 430" preserveAspectRatio="xMidYMid slice">
+      <!-- 바탕: 남산 녹지 · 큰길 · 작은 길 -->
+      <path d="M520 0 C640 40 760 20 900 70 L900 0 Z" fill="#E3EED7"/>
+      <path d="M600 120 C700 90 820 130 900 110 L900 260 C820 240 720 260 640 230 Z" fill="#E3EED7"/>
+      <text x="760" y="190" font-size="13" fill="#8DB878" font-weight="700">남산</text>
+      <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+        <path d="M0 300 L900 330" stroke-width="22"/>
+        <path d="M160 0 L230 430" stroke-width="18"/>
+        <path d="M0 120 L520 150 L900 175" stroke-width="12"/>
+        <path d="M420 430 L470 150 L520 0" stroke-width="12"/>
+        <path d="M230 210 L640 230" stroke-width="8"/>
+      </g>
+      <g font-size="11" fill="#B3A792"><text x="20" y="292">퇴계로</text><text x="240" y="420" transform="rotate(-80 240 420)">동호로</text></g>
+      <!-- 캠퍼스 -->
+      <rect x="470" y="150" width="200" height="120" rx="26" fill="#F1E7D8" stroke="#E2D3BC"/>
+      <text x="490" y="176" font-size="12" fill="#A8977E" font-weight="700">동국대학교</text>
+      <!-- 역 -->
+      <g font-size="12" font-weight="700">
+        <circle cx="300" cy="330" r="13" fill="#fff" stroke="#E8811B" stroke-width="5"/><text x="248" y="362" fill="#C0660F">3호선 동대입구역</text>
+        <circle cx="210" cy="150" r="13" fill="#fff" stroke="#2E8BD8" stroke-width="5"/><circle cx="210" cy="150" r="5" fill="#E8811B"/>
+        <text x="140" y="128" fill="#2470B0">3·4호선 충무로역</text>
+      </g>
+      <!-- 경로선 (지하철/자가용) -->
+      <path id="route-subway" d="M300 330 C360 320 420 300 470 270 C520 240 560 230 600 215" fill="none" stroke="#D6906E" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <path id="route-car" d="M60 300 L420 318 C455 320 470 300 475 270 C480 240 540 225 600 215" fill="none" stroke="#6B9A5B" stroke-width="7" stroke-linecap="round" opacity="0"/>
+      <!-- 도착: 신공학관 (새싹봇 핀) -->
+      <g transform="translate(600 215)">
+        <ellipse cx="0" cy="6" rx="16" ry="5" fill="rgba(107,79,54,.18)"/>
+        <path d="M0 4 C-18 -14 -22 -26 -22 -36 A22 22 0 1 1 22 -36 C22 -26 18 -14 0 4 Z" fill="#6B9A5B"/>
+        <image href="mark_soft_3d.png" x="-17" y="-55" width="34" height="38"/>
+        <text x="28" y="-30" font-size="14" font-weight="800" fill="#3E3A35">신공학관</text>
+        <text x="28" y="-13" font-size="11" fill="#7A7368">하나 AI 학원</text>
+      </g>
+      <!-- 출발: 내 위치 (깜빡이는 파란 점) -->
+      <g id="me-start"><circle r="18" fill="rgba(63,111,140,.18)"><animate attributeName="r" values="10;22;10" dur="2s" repeatCount="indefinite"/></circle>
+        <circle r="7" fill="#3F6F8C" stroke="#fff" stroke-width="3"/></g>
+      <!-- 움직이는 나 (배민 오토바이처럼 경로를 따라감) -->
+      <g id="mover"><circle r="15" fill="#fff" stroke="#3F6F8C" stroke-width="3"/><text y="5" text-anchor="middle" font-size="15" id="moverIcon">🚶</text></g>
+    </svg>
+    <div class="badge-demo">시안 · 실제는 네이버 지도</div>
+    <div class="live">
+      <img src="mark_soft_3d.png" alt="">
+      <div style="flex:1">
+        <b id="liveTitle">신공학관으로 가는 중</b>
+        <span id="liveSub">동대입구역에서 걸어서 · 5초마다 내 위치 갱신</span>
+        <div class="progress"><i id="bar"></i></div>
+      </div>
+      <div class="eta"><strong id="eta">8분</strong><small id="dist">남은 거리 600m</small></div>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="btn green">📍 내 위치 켜기</button>
+    <a class="btn primary" href="#">네이버 지도 앱으로 길찾기</a>
+    <button class="btn ghost">📋 주소 복사</button>
+  </div>
+  <div class="privacy">🔒 내 위치는 지도에 표시할 때만 쓰고 저장하지 않아요. 위치 켜기를 누르면 브라우저가 먼저 허락을 물어봐요.</div>
+
+  <!-- 길 안내 -->
+  <h2 id="stepsTitle">🚇 지하철로 오기</h2>
+  <div class="steps" id="steps"></div>
+
+  <h2>🛠️ 이렇게 만들어요 (실제 페이지)</h2>
+  <div class="how">
+    <div><b>① 지도 · 마커</b>네이버 클라우드 <code>Maps JavaScript API v3</code>로 지도와 신공학관 핀을 그려요. Client ID는 <code>.env</code>의 <code>NAVER_MAP_CLIENT_ID</code>.</div>
+    <div><b>② 내 위치 · 실시간</b>브라우저 <code>navigator.geolocation.watchPosition</code>으로 몇 초마다 위치를 받아 점을 옮겨요. localhost · https 에서만 돼요.</div>
+    <div><b>③ 경로선</b>자가용은 <code>Directions 5</code>를 <code>server.py</code>에서 비밀 키로 불러요. 지하철 경로는 네이버 API에 없어 따로(ODsay 등) 써야 해요.</div>
+  </div>
+</main>
+
+<script>
+  // 길 안내 글 (출구 번호는 아직 확인 전이라 "확인 필요"로 표시)
+  const GUIDE = {
+    subway: { title: '🚇 지하철로 오기', steps: [
+      ['🟠', '#FDEBD9', '<span class="line3">3호선</span> 동대입구역에서 내려요', '동국대학교 방향 출구로 나와 캠퍼스 쪽으로 걸어요.<span class="chk">출구 번호 확인 필요</span>'],
+      ['🔵', '#E1EEF9', '또는 <span class="line3">3호선</span>·<span class="line4">4호선</span> 충무로역', '필동 방향으로 나와 동국대학교 쪽으로 걸어 올라와요.<span class="chk">출구 번호 확인 필요</span>'],
+      ['🌱', '#EEF5E6', '캠퍼스 안 신공학관', '건물 안 하나 AI 학원 강의실 101 · 실습실 102 로 오면 돼요.']
+    ]},
+    car: { title: '🚗 자가용으로 오기', steps: [
+      ['🧭', '#E6F2F8', '내비게이션 목적지', '"동국대학교 신공학관" 또는 "서울 중구 필동로1길 30" 으로 찾아요.'],
+      ['🅿️', '#FBECE3', '주차', '건물 지하 1층에 주차할 수 있어요. 수강생은 2시간까지 무료예요.'],
+      ['⏰', '#EEF5E6', '수업 시간', '오전 09:30 · 오후 14:00 수업이에요. 주차장 들어가는 시간을 여유 있게 잡아요.']
+    ]}
+  };
+
+  // 그림 지도에서 경로를 따라 움직이는 미리 보기 (실제는 GPS 위치로 움직임)
+  const mover = document.getElementById('mover'), start = document.getElementById('me-start');
+  const bar = document.getElementById('bar');
+  let mode = 'subway', t = 0;
+  const DEMO = { subway: { icon: '🚶', total: 8, dist: 600, sub: '동대입구역에서 걸어서' }, car: { icon: '🚗', total: 12, dist: 3200, sub: '퇴계로를 지나 캠퍼스로' } };
+
+  function setMode(m) {
+    mode = m; t = 0;
+    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    document.getElementById('route-subway').style.opacity = m === 'subway' ? 1 : 0;
+    document.getElementById('route-car').style.opacity = m === 'car' ? 1 : 0;
+    document.getElementById('moverIcon').textContent = DEMO[m].icon;
+    const g = GUIDE[m];
+    document.getElementById('stepsTitle').textContent = g.title;
+    document.getElementById('steps').innerHTML = g.steps.map(s =>
+      `<div class="step"><div class="n" style="background:${s[1]}">${s[0]}</div><div><b>${s[2]}</b><p>${s[3]}</p></div></div>`).join('');
+    const p = document.getElementById('route-' + m).getPointAtLength(0);
+    start.setAttribute('transform', `translate(${p.x} ${p.y})`);
+  }
+
+  function tick() {
+    const path = document.getElementById('route-' + mode), L = path.getTotalLength();
+    t = (t + 0.004) % 1.08;                   // 끝에서 잠깐 멈췄다 다시
+    const k = Math.min(t, 1), p = path.getPointAtLength(L * k);
+    mover.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    const d = DEMO[mode];
+    bar.style.width = (k * 100) + '%';
+    document.getElementById('eta').textContent = k >= 1 ? '도착!' : `${Math.max(1, Math.round(d.total * (1 - k)))}분`;
+    document.getElementById('dist').textContent = k >= 1 ? '신공학관에 왔어요' : `남은 거리 ${Math.round(d.dist * (1 - k) / 10) * 10}m`;
+    document.getElementById('liveTitle').textContent = k >= 1 ? '신공학관에 도착했어요 🌱' : '신공학관으로 가는 중';
+    document.getElementById('liveSub').textContent = `${d.sub} · 5초마다 내 위치 갱신 (시안은 예시 움직임)`;
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  setMode('subway');
+  tick();
+</script>
+</body>
+</html>

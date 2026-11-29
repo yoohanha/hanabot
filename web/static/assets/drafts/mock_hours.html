@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- [시안] 운영 시간 페이지 새 디자인 (내용은 data/RAG_PLAN.md 그대로 · 홈페이지 파일은 그대로) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>운영 시간 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6;
+    --sky: #9CC8E0; --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+
+  /* 모눈종이 머리말 (서브 페이지와 같은 모양) */
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 26px; bottom: 8px; width: 120px; }
+
+  /* 지금 상태 */
+  .now { margin: 22px 0; display: flex; align-items: center; gap: 16px; border-radius: 18px; padding: 18px 22px;
+         background: var(--green-bg); border: 1px solid #D5E6C6; }
+  .now.closed { background: var(--sand); border-color: var(--border); }
+  .now .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 6px rgba(107,154,91,.18); flex: none; }
+  .now.closed .dot { background: #C9B79E; box-shadow: 0 0 0 6px rgba(201,183,158,.25); }
+  .now b { font-size: 18px; } .now span { color: var(--text-l); font-size: 14px; display: block; margin-top: 2px; }
+  .now .clock { margin-left: auto; font-size: 28px; font-weight: 800; color: var(--green); letter-spacing: .02em; }
+  .now.closed .clock { color: var(--terra-d); }
+
+  /* 하루 타임라인 */
+  h2 { font-size: 19px; margin: 34px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .tl { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px 16px; }
+  .rows { position: relative; }
+  .row { display: grid; grid-template-columns: 110px 1fr; align-items: center; height: 40px; }
+  .row .name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .row .name small { display: block; font-weight: 400; color: var(--text-l); font-size: 11px; }
+  .track { position: relative; height: 26px; background: repeating-linear-gradient(90deg, #F6F0E6 0 1px, transparent 1px calc(100% / 12)); border-radius: 8px; }
+  .bar { position: absolute; top: 0; bottom: 0; border-radius: 8px; font-size: 11px; font-weight: 700; display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+  .bar.open { background: var(--green-bg); color: #4F7A42; border: 1px solid #CFE3BE; }
+  .bar.consult { background: var(--sky-bg); color: var(--sky-d); border: 1px solid #C9E1EE; }
+  .bar.am, .bar.pm { background: var(--terra-bg); color: var(--terra-d); border: 1px solid #F2D2C0; }
+  .bar.lab { background: #F4EFE6; color: var(--text-l); border: 1px dashed #D9CBB5; }
+  .scale { display: grid; grid-template-columns: 110px 1fr; margin-top: 6px; }
+  .scale .ticks { position: relative; height: 16px; font-size: 11px; color: var(--text-l); }
+  .scale .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .scale .ticks span:last-child { transform: translateX(-100%); }
+  .nowline { position: absolute; top: -6px; bottom: -4px; width: 2px; background: var(--terra); border-radius: 2px; }
+  .nowline::before { content: '지금'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700;
+                     color: #fff; background: var(--terra); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+
+  /* 한 주 */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .day { border-radius: 14px; padding: 12px 6px; text-align: center; background: #fff; border: 1px solid var(--border); }
+  .day b { display: block; font-size: 16px; } .day span { font-size: 12px; color: var(--green); }
+  .day.off { background: var(--sand); } .day.off span { color: #B3A792; }
+  .day.today { border: 2px solid var(--terra); }
+  .day.today b::after { content: ' · 오늘'; font-size: 11px; color: var(--terra-d); }
+
+  /* 안내 카드 */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; }
+  .card .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card .big { font-size: 20px; font-weight: 800; margin: 2px 0 6px; }
+  .card p { margin: 0; color: var(--text-l); font-size: 13px; line-height: 1.6; flex: 1; }
+  .card a { margin-top: 12px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--terra-d); }
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px;
+         text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } .hero { padding-right: 30px; } .hero .art { opacity: .35; width: 90px; } .row { grid-template-columns: 80px 1fr; } .scale { grid-template-columns: 80px 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 운영 시간 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>운영 시간</h1>
+    <p>평일 09:00 – 21:00 · 주말·공휴일 휴원</p>
+    <img class="art" src="mark_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 지금 열려 있나요? (시계에 맞춰 바뀜) -->
+  <div class="now" id="now">
+    <div class="dot"></div>
+    <div><b id="nowTitle">지금 운영 중이에요</b><span id="nowSub">21:00까지 · 수강 상담 가능</span></div>
+    <div class="clock" id="nowClock">14:20</div>
+  </div>
+
+  <!-- 2. 하루 타임라인 -->
+  <h2>🕘 하루 시간표</h2>
+  <div class="tl">
+    <div class="rows" id="rows">
+      <div class="row"><div class="name">학원 운영</div><div class="track"><div class="bar open" data-s="9" data-e="21">09:00 – 21:00</div></div></div>
+      <div class="row"><div class="name">수강 상담</div><div class="track"><div class="bar consult" data-s="10" data-e="18">10:00 – 18:00</div></div></div>
+      <div class="row"><div class="name">수업<small>오전 101 · 오후 102</small></div><div class="track">
+        <div class="bar am" data-s="9.5" data-e="12.5">오전 09:30 – 12:30</div>
+        <div class="bar pm" data-s="14" data-e="17">오후 14:00 – 17:00</div></div></div>
+      <div class="row"><div class="name">실습실 자습<small>102 실습실</small></div><div class="track"><div class="bar lab" data-s="9" data-e="21">수업 없는 시간에 자습 가능</div></div></div>
+      <div class="nowline" id="nowline"></div>
+    </div>
+    <div class="scale"><div></div><div class="ticks" id="ticks"></div></div>
+  </div>
+
+  <!-- 3. 한 주 -->
+  <h2>📅 한 주</h2>
+  <div class="week" id="week"></div>
+
+  <!-- 4. 함께 알아 두면 좋은 것 -->
+  <h2>🌱 함께 알아 두면 좋아요</h2>
+  <div class="cards">
+    <div class="card"><div class="ic" style="background: var(--sky-bg);">📞</div><h3>수강 상담</h3><div class="big">10:00 – 18:00</div>
+      <p>평일에만 받아요. 신청서를 남기면 연락드려요.</p><a href="#">상담 신청 →</a></div>
+    <div class="card"><div class="ic" style="background: var(--green-bg);">🖥️</div><h3>실습실 · GPU PC</h3><div class="big">2시간 단위</div>
+      <p>102 실습실 GPU PC는 예약해서 써요. 한 사람이 하루 최대 4시간까지.</p><a href="#">GPU PC 예약 →</a></div>
+    <div class="card"><div class="ic" style="background: var(--terra-bg);">🚗</div><h3>주차</h3><div class="big">2시간 무료</div>
+      <p>건물 지하 1층에 주차할 수 있어요. 수강생은 2시간까지 무료예요.</p><a href="#">오시는 길 →</a></div>
+  </div>
+
+  <div class="btns"><a class="btn ghost" href="#">📅 수업 시간표 보기</a><a class="btn primary" href="#">📞 상담 신청</a></div>
+</main>
+
+<script>
+  // 타임라인: 09시~21시 (12칸)
+  const S = 9, E = 21, pct = h => ((h - S) / (E - S) * 100) + '%';
+  document.querySelectorAll('.bar').forEach(b => { b.style.left = pct(+b.dataset.s); b.style.width = `calc(${pct(+b.dataset.e)} - ${pct(+b.dataset.s)})`; });
+  const ticks = document.getElementById('ticks');
+  for (let h = S; h <= E; h += 2) ticks.innerHTML += `<span style="left:${pct(h)}">${String(h).padStart(2, '0')}시</span>`;
+
+  // 지금 상태 · 지금 선 · 오늘 표시 (시안은 평일 14:20 으로 보여 줌, ?live=1 이면 실제 시계)
+  const live = new URLSearchParams(location.search).get('live');
+  const d = live ? new Date() : new Date(2026, 11, 2, 14, 20);
+  const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(), weekday = wd >= 1 && wd <= 5;
+  const open = weekday && h >= 9 && h < 21, consult = weekday && h >= 10 && h < 18;
+  document.getElementById('nowClock').textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (!open) {
+    document.getElementById('now').classList.add('closed');
+    document.getElementById('nowTitle').textContent = weekday ? '지금은 문을 닫았어요' : '오늘은 휴원이에요';
+    document.getElementById('nowSub').textContent = '평일 09:00에 다시 열어요 · 하나봇에게는 언제든 물어볼 수 있어요';
+  } else {
+    document.getElementById('nowSub').textContent = `21:00까지 · ${consult ? '수강 상담 가능' : '상담은 10:00–18:00'}`;
+  }
+  // 지금 선: 타임라인 이름 칸(110px) 다음부터
+  const nl = document.getElementById('nowline');
+  if (h >= S && h <= E) nl.style.left = `calc(110px + (100% - 110px) * ${(h - S) / (E - S)})`; else nl.style.display = 'none';
+
+  const names = ['일', '월', '화', '수', '목', '금', '토'], order = [1, 2, 3, 4, 5, 6, 0];
+  document.getElementById('week').innerHTML = order.map(i => {
+    const off = i === 0 || i === 6;
+    return `<div class="day ${off ? 'off' : ''} ${i === wd ? 'today' : ''}"><b>${names[i]}</b><span>${off ? '휴원' : '09–21시'}</span></div>`;
+  }).join('');
+</script>
+</body>
+</html>

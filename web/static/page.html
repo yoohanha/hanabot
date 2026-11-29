@@ -558,6 +558,86 @@
     .schedule-course.basic { background-color: var(--color-green-bg); color: #4F7A42; }
     .schedule-course.advanced { background-color: #FBECE3; color: var(--color-wood-dark); }
 
+    /* [2-1] 오시는 길 */
+    .hb-modes { display: flex; gap: 8px; margin: 0 0 12px; }
+    .hb-mode { border: 1.5px solid var(--color-border); background: #fff; border-radius: 99px; padding: 8px 20px; font-size: 15px;
+               font-weight: 700; color: var(--color-text-light); cursor: pointer; font-family: inherit; }
+    .hb-mode.on { border-color: var(--color-wood); background: var(--color-wood); color: #fff; }
+    .hb-mapbox { position: relative; border-radius: 22px; border: 1px solid var(--color-border); min-height: 260px; overflow: hidden;
+                 display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.6;
+                 background-color: #F7F2E8;
+                 background-image: linear-gradient(#EFE6D6 1px, transparent 1px), linear-gradient(90deg, #EFE6D6 1px, transparent 1px);
+                 background-size: 32px 32px; }
+    .hb-mapbox .pin { width: 70px; margin: 0 auto 6px; display: block; filter: drop-shadow(0 8px 14px rgba(107, 79, 54, 0.18)); }
+    .hb-mapbox b { font-size: 18px; color: var(--color-text); }
+    .page-content .hb-mapbox p { margin: 2px 0 0; color: var(--color-text-light); font-size: 14px; }
+    .hb-mapbox .soon { position: absolute; top: 12px; right: 12px; font-size: 11px; color: var(--color-text-light);
+                       background: rgba(255, 255, 255, 0.85); border: 1px solid var(--color-border); border-radius: 99px; padding: 2px 10px; }
+    .hb-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .hb-tools .hb-btn { font-size: 14px; padding: 9px 18px; cursor: pointer; font-family: inherit; }
+    .hb-steps { background: #fff; border: 1px solid var(--color-border); border-radius: 18px; padding: 4px 20px; text-align: left; }
+    .hb-steps .row { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--color-border); line-height: 1.5; }
+    .hb-steps .row:last-child { border-bottom: none; }
+    .hb-steps .n { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .hb-steps b { font-size: 15px; color: var(--color-text); }
+    .page-content .hb-steps p { margin: 3px 0 0; color: var(--color-text-light); font-size: 13px; }
+    .hb-steps .l3 { color: #E8811B; font-weight: 800; }
+    .hb-steps .l4 { color: #2E8BD8; font-weight: 800; }
+
+    /* [2-1] 운영 시간: 지금 상태 · 하루 막대 · 한 주 · 안내 카드 */
+    .hb-now { margin: 0 0 8px; display: flex; align-items: center; gap: 16px; border-radius: 18px; padding: 16px 22px;
+              background: var(--color-green-bg); border: 1px solid #D5E6C6; text-align: left; line-height: 1.5; }
+    .hb-now.closed { background: #F3ECE1; border-color: var(--color-border); }
+    .hb-now .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--color-green);
+                   box-shadow: 0 0 0 6px rgba(107, 154, 91, 0.18); flex: none; }
+    .hb-now.closed .dot { background: #C9B79E; box-shadow: 0 0 0 6px rgba(201, 183, 158, 0.25); }
+    .hb-now b { font-size: 18px; }
+    .hb-now span { color: var(--color-text-light); font-size: 14px; display: block; }
+    .hb-now .clock { margin-left: auto; font-size: 28px; font-weight: 800; color: var(--color-green); text-align: right; line-height: 1.1; }
+    .hb-now .clock small { display: block; font-size: 13px; font-weight: 500; color: var(--color-text-light); margin-bottom: 2px; }  /* [2-1] 날짜 */
+    .hb-now.closed .clock { color: var(--color-wood-dark); }
+    .page-content h2.hb-h3 { font-size: 19px; margin: 32px 0 12px; color: var(--color-text); text-align: left; }
+    .hb-tl { background: #fff; border: 1px solid var(--color-border); border-radius: 18px; padding: 22px 20px 14px; text-align: left; line-height: 1.4; }
+    .hb-tl .rows { position: relative; }
+    .hb-tl .row { display: grid; grid-template-columns: 104px 1fr; align-items: center; height: 40px; }
+    .hb-tl .name { font-size: 13px; font-weight: 700; }
+    .hb-tl .name small { display: block; font-weight: 400; color: var(--color-text-light); font-size: 11px; }
+    .hb-tl .track { position: relative; height: 26px; border-radius: 8px;
+                    background: repeating-linear-gradient(90deg, #F6F0E6 0 1px, transparent 1px calc(100% / 12)); }
+    .hb-tl .bar { position: absolute; top: 0; bottom: 0; border-radius: 8px; font-size: 11px; font-weight: 700;
+                  display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+    .hb-tl .bar.open { background: var(--color-green-bg); color: #4F7A42; border: 1px solid #CFE3BE; }
+    .hb-tl .bar.consult { background: var(--color-sky-bg); color: var(--color-sky-dark); border: 1px solid #C9E1EE; }
+    .hb-tl .bar.class { background: #FBECE3; color: var(--color-wood-dark); border: 1px solid #F2D2C0; }
+    .hb-tl .bar.lab { background: #F4EFE6; color: var(--color-text-light); border: 1px dashed #D9CBB5; }
+    .hb-tl .scale { display: grid; grid-template-columns: 104px 1fr; margin-top: 6px; }
+    .hb-tl .ticks { position: relative; height: 16px; font-size: 11px; color: var(--color-text-light); }
+    .hb-tl .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .hb-tl .ticks span:last-child { transform: translateX(-100%); }
+    .hb-tl .nowline { position: absolute; top: -6px; bottom: -4px; width: 2px; background: var(--color-wood); border-radius: 2px; }
+    .hb-tl .nowline::before { content: '지금'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px;
+                              font-weight: 700; color: #fff; background: var(--color-wood); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+    .hb-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; line-height: 1.4; }
+    .hb-day { border-radius: 14px; padding: 12px 4px; text-align: center; background: #fff; border: 1px solid var(--color-border); }
+    .hb-day b { display: block; font-size: 16px; }
+    .hb-day span { font-size: 12px; color: var(--color-green); }
+    .hb-day.off { background: #F3ECE1; }
+    .hb-day.off span { color: #B3A792; }
+    .hb-day.today { border: 2px solid var(--color-wood); }
+    .hb-day.today b::after { content: ' · 오늘'; font-size: 11px; color: var(--color-wood-dark); }
+    .hb-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; line-height: 1.6; }
+    .hb-card { background: #fff; border: 1px solid var(--color-border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; }
+    .hb-card .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 10px; }
+    .hb-card h3 { margin: 0; font-size: 16px; color: var(--color-text); }
+    .hb-card .big { font-size: 20px; font-weight: 800; margin: 2px 0 6px; }
+    .page-content .hb-card p { margin: 0; color: var(--color-text-light); font-size: 13px; flex: 1; }
+    .hb-card a { margin-top: 12px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--color-wood-dark); }
+
+    @media (max-width: 700px) {
+      .hb-cards { grid-template-columns: 1fr; }
+      .hb-tl .row, .hb-tl .scale { grid-template-columns: 76px 1fr; }
+    }
+
     @media (max-width: 700px) {
       .hb-hero { padding-right: 30px; }
       .hb-hero .hb-art { width: 90px !important; opacity: 0.35; }
@@ -1200,6 +1280,154 @@
       }
     }
 
+    // [2-1] 오시는 길 (지도 API 키 없이: 단계 안내 · 네이버 지도 링크 · 주소 복사)
+    //       키가 생기면 .hb-mapbox 자리에 네이버 지도(Maps JavaScript API)를 그리면 됨
+    function renderDirections() {
+      document.getElementById('pageTitle').textContent = '오시는 길';
+      const PLACE = '동국대학교 신공학관';
+      const ADDRESS = '서울 중구 필동로1길 30';
+      const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(PLACE)}`;
+
+      const GUIDE = {
+        subway: [
+          ['🟠', '#FDEBD9', '<span class="l3">3호선</span> 동대입구역에서 내려요', '동국대학교 방향으로 나와 캠퍼스 쪽으로 걸어요. 가까운 출구는 네이버 지도에서 확인해 주세요.'],
+          ['🔵', '#E1EEF9', '또는 <span class="l3">3호선</span>·<span class="l4">4호선</span> 충무로역', '필동 방향으로 나와 동국대학교 쪽으로 걸어 올라와요.'],
+          ['🌱', '#EEF5E6', '캠퍼스 안 신공학관', '건물 안 하나 AI 학원 101 강의실 · 102 실습실로 오면 돼요.']
+        ],
+        car: [
+          ['🧭', '#E6F2F8', '내비게이션 목적지', `"${PLACE}" 또는 "${ADDRESS}"로 찾아요.`],
+          ['🅿️', '#FBECE3', '주차', '건물 지하 1층에 주차할 수 있어요. 수강생은 2시간까지 무료예요.'],
+          ['⏰', '#EEF5E6', '수업 시간', '오전 09:30 · 오후 14:00 수업이에요. 주차장 들어가는 시간을 여유 있게 잡아요.']
+        ]
+      };
+      const steps = mode => GUIDE[mode].map(g =>
+        `<div class="row"><div class="n" style="background: ${g[1]};">${g[0]}</div><div><b>${g[2]}</b><p>${g[3]}</p></div></div>`).join('');
+
+      document.getElementById('pageBody').innerHTML = brandHero({
+        title: '오시는 길',
+        desc: `${PLACE} · ${ADDRESS}`,
+        artWidth: 130
+      }) + `
+        <div class="hb-mapbox">
+          <span class="soon">지도는 준비 중</span>
+          <div>
+            <img class="pin" src="assets/mark_soft.png" alt="">
+            <b>${PLACE}</b>
+            <p>하나 AI 학원 · ${ADDRESS}</p>
+            <a class="hb-btn primary" href="${naverUrl}" target="_blank" rel="noopener" style="margin-top: 14px;">네이버 지도에서 길찾기</a>
+          </div>
+        </div>
+        <div class="hb-tools">
+          <button class="hb-btn ghost" id="copyAddr">📋 주소 복사</button>
+        </div>
+
+        <h2 class="hb-h3">어떻게 오시나요?</h2>
+        <div class="hb-modes">
+          <button class="hb-mode on" data-mode="subway">🚇 지하철</button>
+          <button class="hb-mode" data-mode="car">🚗 자가용</button>
+        </div>
+        <div class="hb-steps" id="hbSteps">${steps('subway')}</div>
+
+        <div class="hb-btns">
+          <a href="page.html?id=운영시간" class="hb-btn ghost">🕘 운영 시간 보기</a>
+          <a href="page.html?id=상담신청" class="hb-btn primary">📞 상담 신청</a>
+        </div>
+      `;
+
+      // 지하철 · 자가용 바꾸기
+      document.querySelectorAll('.hb-mode').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.hb-mode').forEach(x => x.classList.toggle('on', x === b));
+        document.getElementById('hbSteps').innerHTML = steps(b.dataset.mode);
+      }));
+
+      // 주소 복사 (localhost · https 에서 동작)
+      document.getElementById('copyAddr').addEventListener('click', async e => {
+        try {
+          await navigator.clipboard.writeText(`${ADDRESS} (${PLACE})`);
+          e.target.textContent = '✅ 복사했어요';
+        } catch (err) {
+          e.target.textContent = ADDRESS;   // 복사가 막히면 주소를 버튼에 보여 줌
+        }
+      });
+    }
+
+    // [2-1] 운영 시간 페이지 (지금 상태 · 하루 막대 · 한 주 · 안내 카드)
+    function renderHours() {
+      document.getElementById('pageTitle').textContent = '운영 시간';
+      const S = 9, E = 21;                                   // 막대는 09시~21시
+      const pct = h => (h - S) / (E - S) * 100;
+      const bar = (cls, s, e, text) => `<div class="bar ${cls}" style="left: ${pct(s)}%; width: ${pct(e) - pct(s)}%;">${text}</div>`;
+
+      // 지금 시각 (내 PC 시계 = 한국 시간)
+      const d = new Date();
+      const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay();
+      const weekday = wd >= 1 && wd <= 5;
+      const open = weekday && h >= 9 && h < 21;
+      const consult = weekday && h >= 10 && h < 18;
+      const clock = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dateText = `${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[wd]})`;   // [2-1] 시계 위 작은 날짜
+      const nowTitle = open ? '지금 운영 중이에요' : (weekday ? '지금은 문을 닫았어요' : '오늘은 휴원이에요');
+      const nowSub = open
+        ? `21:00까지 · ${consult ? '수강 상담 가능' : '상담은 10:00–18:00'}`
+        : '평일 09:00에 다시 열어요 · 하나봇에게는 언제든 물어볼 수 있어요';
+
+      let ticks = '';
+      for (let t = S; t <= E; t += 2) ticks += `<span style="left: ${pct(t)}%;">${String(t).padStart(2, '0')}시</span>`;
+      const nowLine = (weekday && h >= S && h <= E)   // [2-1] 주말에는 지금 선 숨김
+        ? `<div class="nowline" style="left: calc(104px + (100% - 104px) * ${(h - S) / (E - S)});"></div>` : '';
+
+      const names = ['일', '월', '화', '수', '목', '금', '토'];
+      const days = [1, 2, 3, 4, 5, 6, 0].map(i => {
+        const off = i === 0 || i === 6;
+        return `<div class="hb-day ${off ? 'off' : ''} ${i === wd ? 'today' : ''}"><b>${names[i]}</b><span>${off ? '휴원' : '09–21시'}</span></div>`;
+      }).join('');
+
+      document.getElementById('pageBody').innerHTML = brandHero({
+        title: '운영 시간',
+        desc: '평일 09:00 – 21:00 · 주말·공휴일 휴원',
+        art: 'assets/mark_soft.png',
+        artWidth: 112
+      }) + `
+        <div class="hb-now ${open ? '' : 'closed'}">
+          <div class="dot"></div>
+          <div><b>${nowTitle}</b><span>${nowSub}</span></div>
+          <div class="clock"><small>${dateText}</small>${clock}</div>
+        </div>
+
+        <h2 class="hb-h3">🕘 하루 시간표</h2>
+        <div class="hb-tl">
+          <div class="rows">
+            <div class="row"><div class="name">학원 운영</div><div class="track">${bar('open', 9, 21, '09:00 – 21:00')}</div></div>
+            <div class="row"><div class="name">수강 상담</div><div class="track">${bar('consult', 10, 18, '10:00 – 18:00')}</div></div>
+            <div class="row"><div class="name">수업<small>오전 101 · 오후 102</small></div><div class="track">
+              ${bar('class', 9.5, 12.5, '오전 09:30 – 12:30')}${bar('class', 14, 17, '오후 14:00 – 17:00')}</div></div>
+            <div class="row"><div class="name">실습실 자습<small>102 실습실</small></div><div class="track">${bar('lab', 9, 21, '수업 없는 시간에 자습 가능')}</div></div>
+            ${nowLine}
+          </div>
+          <div class="scale"><div></div><div class="ticks">${ticks}</div></div>
+        </div>
+
+        <h2 class="hb-h3">📅 한 주</h2>
+        <div class="hb-days">${days}</div>
+
+        <h2 class="hb-h3">🌱 함께 알아 두면 좋아요</h2>
+        <div class="hb-cards">
+          <div class="hb-card"><div class="ic" style="background: var(--color-sky-bg);">📞</div><h3>수강 상담</h3><div class="big">10:00 – 18:00</div>
+            <p>평일에만 받아요. 신청서를 남기면 연락드려요.</p><a href="page.html?id=상담신청">상담 신청 →</a></div>
+          <div class="hb-card"><div class="ic" style="background: var(--color-green-bg);">🖥️</div><h3>실습실 · GPU PC</h3><div class="big">2시간 단위</div>
+            <p>102 실습실 GPU PC는 예약해서 써요. 한 사람이 하루 최대 4시간까지.</p><a href="page.html?id=GPU예약">GPU PC 예약 →</a></div>
+          <div class="hb-card"><div class="ic" style="background: #FBECE3;">🚗</div><h3>주차</h3><div class="big">2시간 무료</div>
+            <p>건물 지하 1층에 주차할 수 있어요. 수강생은 2시간까지 무료예요.</p><a href="page.html?id=오시는길">오시는 길 →</a></div>
+        </div>
+
+        <div class="hb-btns">
+          <a href="page.html?id=시간표" class="hb-btn ghost">📅 수업 시간표 보기</a>
+          <a href="page.html?id=상담신청" class="hb-btn primary">📞 상담 신청</a>
+        </div>
+      `;
+    }
+
     // [2-1] 모눈종이 머리말 (기존 제목 줄은 숨기고 본문 맨 위에 그림)
     function brandHero({ title, small = '', desc = '', pills = [], art = 'assets/pot_soft.png', artWidth = 140 }) {
       document.querySelector('.page-header').style.display = 'none';
@@ -1463,6 +1691,18 @@
         return;
       }
 
+      // [2-1] 오시는 길 특수 처리
+      if (pageId === '오시는길') {
+        renderDirections();
+        return;
+      }
+
+      // [2-1] 운영 시간 특수 처리
+      if (pageId === '운영시간') {
+        renderHours();
+        return;
+      }
+
       // [3-3] 시간표 특수 처리
       if (pageId === '시간표') {
         renderScheduleCalendar();
@@ -1614,7 +1854,7 @@
     </button>
   </div>
 
-  <script src="script.js?v=20261129-3"></script>
+  <script src="script.js?v=20261129-4"></script>
   <script>
     // [2-1] 본문에서 나중에 그려지는 "하나봇에게 묻기" 버튼도 화면 이동 없이 채팅창 열기
     document.addEventListener('click', function (e) {

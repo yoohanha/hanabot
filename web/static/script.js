@@ -509,6 +509,9 @@ function initializeChat() {
     // [3-3] 메시지 저장
     saveChatHistory();
 
+    // [2-1] 기다리는 동안 표시 (일반 채팅도 문서 찾기 + 모델 답변에 20~30초 걸림)
+    const thinking = window.agentBubble('🌱 하나봇이 학원 문서를 찾는 중... (20초 이상 걸릴 수 있어요)');
+
     // 서버에 메시지 전송
     try {
       const response = await fetch('/chat', {
@@ -518,6 +521,7 @@ function initializeChat() {
       });
 
       const data = await response.json();
+      thinking.remove();   // [2-1] 답이 오면 "찾는 중" 말풍선 지우기 (기록에 남기지 않음)
       const botReply = data.reply || '오류가 발생했습니다.';
       const sources = data.sources || [];
 
@@ -561,6 +565,7 @@ function initializeChat() {
       saveChatHistory();
     } catch (error) {
       console.error('채팅 오류:', error);
+      thinking.remove();   // [2-1]
       const botDiv = document.createElement('div');
       botDiv.className = 'chat-message bot';
       botDiv.innerHTML = `<div class="message-content">오류가 발생했습니다.</div>`;

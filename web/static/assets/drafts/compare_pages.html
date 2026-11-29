@@ -26,6 +26,8 @@
   <button data-old="학원소개" data-new="intro">학원소개 (과목·버튼)</button>
   <button data-old="시간표" data-new="schedule">시간표 (주간)</button>
   <button data-old="시간표" data-new="month">시간표 (달력)</button>
+  <button data-old="운영시간" data-src="mock_hours.html">운영 시간</button>
+  <button data-old="오시는길" data-src="mock_directions.html">오시는 길 (새 시안)</button>
 </div>
 <div class="row">
   <div class="col"><h2>지금</h2><iframe id="old"></iframe></div>
@@ -35,10 +37,10 @@
   const show = b => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
     document.getElementById('old').src = '../../page.html?id=' + encodeURIComponent(b.dataset.old);
-    document.getElementById('new').src = 'mock_pages.html?v=' + b.dataset.new;
+    document.getElementById('new').src = b.dataset.src || ('mock_pages.html?v=' + b.dataset.new);
   };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b));
-  show(document.querySelector('.tabs button'));
+  show(document.querySelector(location.hash === '#hours' ? '[data-src]' : location.hash === '#directions' ? '[data-old="오시는길"]' : '.tabs button'));
 </script>
 </body>
 </html>
