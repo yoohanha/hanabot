@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!-- [시안] 출석 체크 페이지 (규칙은 data/RAG_PLAN.md 수강 규정 그대로 · 홈페이지 파일은 그대로) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>출석 체크 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6;
+    --sky: #9CC8E0; --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 26px; bottom: 8px; width: 116px; }
+
+  /* 1. QR 로 출석하는 법 */
+  .how { display: grid; grid-template-columns: 220px 1fr; gap: 18px; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .qr { border-radius: 16px; background: var(--card); border: 1px dashed #D9CBB5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+  .qr svg { width: 120px; height: 120px; }
+  .qr span { font-size: 12px; color: var(--text-l); margin-top: 8px; }
+  .flow { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .flow > div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; }
+  .flow i { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .flow > div:nth-child(2) i { background: #5F8C50; } .flow > div:nth-child(3) i { background: #4F7A42; } .flow > div:nth-child(4) i { background: var(--terra); }
+  .flow b { font-size: 15px; } .flow small { display: block; color: var(--text-l); font-size: 13px; }
+
+  /* 2. 언제까지 출석? (오전 · 오후 막대) */
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .slot { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
+  .slot h3 { margin: 0 0 2px; font-size: 16px; } .slot h3 small { color: var(--text-l); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .bar { display: flex; height: 30px; border-radius: 10px; overflow: hidden; margin: 12px 0 6px; font-size: 11px; font-weight: 700; }
+  .bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+  .z-ok { background: var(--green); color: #fff; } .z-late { background: var(--terra-bg); color: var(--terra-d); }
+  .z-class { background: var(--sky-bg); color: var(--sky-d); } .z-early { background: var(--sand); color: #A8977E; }
+  .times { position: relative; height: 16px; font-size: 11px; color: var(--text-l); }
+  .times span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .times span:first-child { transform: none; } .times span:last-child { transform: translateX(-100%); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-l); margin-top: 10px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+  /* 3. 규칙 카드 */
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .rule { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+  .rule .ic { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 21px; margin-bottom: 8px; }
+  .rule h3 { margin: 0; font-size: 15px; } .rule .big { font-size: 17px; font-weight: 800; margin: 4px 0; }
+  .rule p { margin: 0; font-size: 12.5px; color: var(--text-l); line-height: 1.6; }
+
+  /* 4. 수료까지 계산기 */
+  .calc { display: grid; grid-template-columns: 1fr 260px; gap: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: start; }
+  .inputs label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+  .inputs label small { font-weight: 400; color: var(--text-l); font-size: 11px; }
+  .inputs input { font: inherit; font-size: 16px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; width: 100%; }
+  .inputs input:focus { outline: none; border-color: var(--green); }
+  .result { border-radius: 18px; background: #fff; border: 1px solid var(--border); padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .result svg { width: 84px; height: 84px; }
+  .result .pct { font-size: 34px; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .result.fail .pct { color: var(--terra-d); }
+  .result .msg { font-size: 13px; color: var(--text-l); margin-top: 4px; line-height: 1.5; }
+  .gauge { width: 100%; height: 10px; background: var(--sand); border-radius: 99px; position: relative; margin: 10px 0 4px; }
+  .gauge i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green-l), var(--green)); }
+  .result.fail .gauge i { background: linear-gradient(90deg, #EBC2AC, var(--terra)); }
+  .gauge b { position: absolute; left: 80%; top: -4px; width: 2px; height: 18px; background: var(--text); }
+  .gauge span { position: absolute; left: 80%; top: 14px; transform: translateX(-50%); font-size: 10px; color: var(--text-l); }
+  .note { font-size: 12px; color: var(--text-l); margin-top: 8px; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  @media (max-width: 760px) { .how, .calc, .slots { grid-template-columns: 1fr; } .rules { grid-template-columns: 1fr 1fr; } .hero { padding-right: 30px; } .hero .art { opacity: .3; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="seed" viewBox="0 0 48 48"><ellipse cx="24" cy="36" rx="14" ry="6" fill="#C9A882"/><path d="M24 34 V24" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 26 C18 26 15 22 15 18 C20 18 24 21 24 26 Z" fill="#A8C98A"/></symbol>
+    <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+    <symbol id="tree" viewBox="0 0 48 48"><path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/><circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+  </defs>
+</svg>
+<main>
+  <div class="label">시안 · 출석 체크 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>출석 체크</h1>
+    <p>수업 시작 때 QR 코드로 체크해요 · 출석률 80% 이상이면 수료</p>
+    <img class="art" src="mark_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. QR 출석 -->
+  <h2>📱 이렇게 출석해요</h2>
+  <div class="how">
+    <div class="qr">
+      <!-- QR 모양 그림 (실제 QR 아님) -->
+      <svg viewBox="0 0 21 21" shape-rendering="crispEdges">
+        <rect width="21" height="21" fill="#fff"/>
+        <g fill="#3E3A35">
+          <path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/>
+        </g>
+        <g fill="#fff"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/></g>
+        <g fill="#3E3A35"><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/>
+          <path d="M9 1h1v2H9zM11 2h2v1h-2zM8 4h2v2H8zM11 5h1v3h-1zM9 8h3v1H9zM1 9h2v1H1zM4 8h2v2H4zM14 9h2v1h-2zM17 8h3v2h-3zM9 10h1v3H9zM12 11h3v1h-3zM16 11h1v3h-1zM18 12h2v1h-2zM10 14h2v2h-2zM13 15h2v2h-2zM9 17h1v3H9zM11 18h3v2h-3zM15 18h2v1h-2zM18 16h2v4h-2zM8 12h1v1H8zM6 10h1v1H6z"/></g>
+        <g fill="#6B9A5B"><path d="M8 0h1v1H8zM12 9h1v1h-1zM14 13h1v1h-1zM20 10h1v1h-1z"/></g>
+      </svg>
+      <span>강의실 화면에 뜨는 QR<br>(그림은 예시예요)</span>
+    </div>
+    <div class="flow">
+      <div><i>1</i><div><b>수업 시작 때 강의실 화면을 봐요</b><small>오전 09:30 · 101 강의실 / 오후 14:00 · 102 실습실</small></div></div>
+      <div><i>2</i><div><b>휴대폰 카메라로 QR을 찍어요</b><small>출석은 수업 시작 때 QR 코드로 체크해요</small></div></div>
+      <div><i>3</i><div><b>학번을 확인해요</b><small>예: HANA-001 · 이름이나 전화번호는 받지 않아요</small></div></div>
+      <div><i>✓</i><div><b>출석 완료 🌱</b><small>시작 후 10분이 넘으면 지각으로 기록돼요</small></div></div>
+    </div>
+  </div>
+
+  <!-- 2. 언제까지 출석? -->
+  <h2>⏱️ 언제까지가 출석일까요?</h2>
+  <p class="sub">시작 후 10분까지는 출석, 그 뒤는 지각 · 끝나기 30분 전보다 일찍 나가면 조퇴예요.</p>
+  <div class="slots">
+    <div class="slot"><h3>오전 수업<small>09:30 – 12:30 · 101 강의실</small></h3>
+      <div class="bar"><div class="z-ok" style="flex: 25">출석</div><div class="z-late" style="flex: 25">지각</div><div class="z-class" style="flex: 100">수업</div><div class="z-early" style="flex: 30">조퇴 구간</div></div>
+      <div class="times"><span style="left:0">09:30</span><span style="left:13.9%">09:40</span><span style="left:83.3%">12:00</span><span style="left:100%">12:30</span></div></div>
+    <div class="slot"><h3>오후 수업<small>14:00 – 17:00 · 102 실습실</small></h3>
+      <div class="bar"><div class="z-ok" style="flex: 25">출석</div><div class="z-late" style="flex: 25">지각</div><div class="z-class" style="flex: 100">수업</div><div class="z-early" style="flex: 30">조퇴 구간</div></div>
+      <div class="times"><span style="left:0">14:00</span><span style="left:13.9%">14:10</span><span style="left:83.3%">16:30</span><span style="left:100%">17:00</span></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--green)"></i>출석 (시작~10분)</span><span><i style="background:var(--terra-bg)"></i>지각 (10분 넘어서 입실)</span><span><i style="background:var(--sand)"></i>이때 나가면 조퇴 (끝나기 30분 전보다 일찍)</span></div>
+
+  <!-- 3. 규칙 -->
+  <h2>📋 출석 규칙 한눈에</h2>
+  <div class="rules">
+    <div class="rule"><div class="ic" style="background:var(--terra-bg)">⏰</div><h3>지각</h3><div class="big">3회 = 결석 1회</div><p>수업 시작 후 10분이 넘어서 들어오면 지각이에요.</p></div>
+    <div class="rule"><div class="ic" style="background:var(--sand)">🚪</div><h3>조퇴</h3><div class="big">2회 = 결석 1회</div><p>수업이 끝나기 30분 전보다 일찍 나가면 조퇴예요.</p></div>
+    <div class="rule"><div class="ic" style="background:var(--sky-bg)">📨</div><h3>결석 연락</h3><div class="big">전날 18시까지</div><p>데스크나 이메일로 미리 알려 주세요.</p></div>
+    <div class="rule"><div class="ic" style="background:var(--green-bg)">🩺</div><h3>병결</h3><div class="big">과정당 2회까지</div><p>진단서를 내면 결석을 출석으로 인정해요.</p></div>
+  </div>
+
+  <!-- 4. 수료 계산기 -->
+  <h2>🌱 수료까지 얼마나 남았을까?</h2>
+  <p class="sub">숫자를 넣으면 지각·조퇴를 결석으로 바꿔 출석률을 계산해요. 80% 이상이면 수료증을 받아요.</p>
+  <div class="calc">
+    <div class="inputs">
+      <label>전체 수업 횟수<small>과정 전체 수업 날 수</small><input type="number" id="total" min="1" value="20"></label>
+      <label>결석<small>연락한 결석 포함</small><input type="number" id="absent" min="0" value="2"></label>
+      <label>지각<small>3회마다 결석 1회</small><input type="number" id="late" min="0" value="4"></label>
+      <label>조퇴<small>2회마다 결석 1회</small><input type="number" id="early" min="0" value="1"></label>
+      <label>병결 (진단서 낸 결석)<small>최대 2회까지 출석 인정</small><input type="number" id="sick" min="0" value="1"></label>
+    </div>
+    <div class="result" id="result">
+      <svg><use id="stage" href="#sprout"/></svg>
+      <div class="pct" id="pct">85%</div>
+      <div class="gauge"><i id="fill" style="width:85%"></i><b></b><span>80%</span></div>
+      <div class="msg" id="msg">수료 가능해요!</div>
+    </div>
+  </div>
+  <div class="note">※ 처음 숫자는 예시예요. 실제 출석 기록은 데스크에서 확인해요.</div>
+
+  <div class="btns"><a class="btn ghost" href="#">📅 수업 시간표 보기</a><a class="btn primary" href="#">💬 하나봇에게 묻기</a></div>
+</main>
+
+<script>
+  // 수료 계산: 환산 결석 = (결석 - 인정 병결) + 지각÷3(버림) + 조퇴÷2(버림)
+  const $ = id => document.getElementById(id), num = id => Math.max(0, parseInt($(id).value) || 0);
+  function calc() {
+    const total = Math.max(1, num('total'));
+    const sickOk = Math.min(2, num('sick'), num('absent'));          // 병결은 결석 중에서 최대 2회
+    const missed = (num('absent') - sickOk) + Math.floor(num('late') / 3) + Math.floor(num('early') / 2);
+    const rate = Math.max(0, Math.round((total - missed) / total * 100));
+    const ok = rate >= 80;
+    const canMiss = Math.floor(total * 0.2) - missed;                 // 80% 를 지키며 더 빠질 수 있는 횟수
+    $('pct').textContent = rate + '%';
+    $('fill').style.width = Math.min(100, rate) + '%';
+    $('result').classList.toggle('fail', !ok);
+    $('stage').setAttribute('href', rate >= 90 ? '#tree' : ok ? '#sprout' : '#seed');
+    $('msg').innerHTML = ok
+      ? `수료 가능해요! 🌱<br>결석으로 치면 ${missed}회 · 앞으로 ${Math.max(0, canMiss)}회 더 빠져도 괜찮아요`
+      : `조금 더 힘내요!<br>결석으로 치면 ${missed}회 · 80%까지 ${Math.ceil(total * 0.8) - (total - missed)}회 부족해요`;
+  }
+  document.querySelectorAll('.inputs input').forEach(i => i.addEventListener('input', calc));
+  calc();
+</script>
+</body>
+</html>

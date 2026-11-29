@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="assets/mark.png?v=20261129-1">
 
   <!-- 스타일 -->
-  <link rel="stylesheet" href="style.css?v=20261129-1">
+  <link rel="stylesheet" href="style.css?v=20261129-4">
 </head>
 <body>
   <!-- 얇은 띠 (운영 안내) -->
@@ -190,27 +190,21 @@
     </div>
   </section>
 
-  <!-- 과정 비교 띠 -->
+  <!-- [2-1] 과정 비교 띠: 질문 버튼 두 개로 바로 그 과정에 가기 (비어 있던 소개 칸 3개는 지움) -->
   <section class="course-compare" id="course-compare">
     <div class="container course-compare-content">
-      <h2>나에게 맞는 과정은?<br>기초반 vs 실무반</h2>
-      <a href="page.html?id=과정비교" class="btn btn-white">→</a>
+      <h2>나에게 맞는 과정은?</h2>
+      <a href="page.html?id=기초반" class="course-pick">
+        <span class="ic" aria-hidden="true">🌱</span>
+        <span class="txt"><small>AI가 처음이에요</small><b>기초반 · 4주</b></span>
+        <em>보기 →</em>
+      </a>
+      <a href="page.html?id=실무반" class="course-pick">
+        <span class="ic" aria-hidden="true">🌳</span>
+        <span class="txt"><small>기초반을 마쳤거나 개발해 봤어요</small><b>실무반 · 8주</b></span>
+        <em>보기 →</em>
+      </a>
     </div>
-  </section>
-
-  <!-- 학원 소개 -->
-  <section class="about" id="about">
-    <!-- 학원 소개 콘텐츠 추가 예정 -->
-  </section>
-
-  <!-- 과정 소개 -->
-  <section class="courses" id="courses">
-    <!-- 과정 카드 추가 예정 -->
-  </section>
-
-  <!-- 시간표 -->
-  <section class="schedule" id="schedule">
-    <!-- 시간표 추가 예정 -->
   </section>
 
   <!-- 시간표 + 공지/일정/FAQ 탭 -->
@@ -255,61 +249,27 @@
 
       <!-- 탭 (공지/일정/FAQ) -->
       <div class="schedule-right">
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="notice">공지</button>
-          <button class="tab-btn" data-tab="schedule">일정</button>
+        <!-- [2-1] 공지 · 일정은 공지사항 게시판(/api/notices)과 같은 글을 그대로 보여 줌 (script.js loadMainTabs) -->
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="notice">공지 <span class="tab-cnt" id="tabCntNotice"></span></button>
+          <button class="tab-btn" data-tab="schedule">일정 <span class="tab-cnt" id="tabCntSchedule"></span></button>
           <button class="tab-btn" data-tab="faq">FAQ</button>
         </div>
 
-        <!-- 공지사항 탭 -->
+        <!-- 공지 탭: 게시판 전체에서 최신 3개 -->
         <div class="tab-content active" id="notice">
-          <div class="tab-item">
-            <div class="tab-date">2026-11-18</div>
-            <div class="tab-title">11월 개강 안내</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-date">2026-11-10</div>
-            <div class="tab-title">GPU PC 점검 안내</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-date">2026-11-01</div>
-            <div class="tab-title">수강 신청 개시</div>
-          </div>
+          <div class="tab-loading">불러오는 중…</div>
         </div>
 
-        <!-- 일정 탭 -->
+        <!-- 일정 탭: 게시판의 '일정' 글만 -->
         <div class="tab-content" id="schedule">
-          <div class="tab-item">
-            <div class="tab-date">2026-12-20</div>
-            <div class="tab-title">1차 평가 시험</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-date">2026-12-27</div>
-            <div class="tab-title">1기 수료식</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-date">2027-01-10</div>
-            <div class="tab-title">2기 개강</div>
-          </div>
+          <div class="tab-loading">불러오는 중…</div>
         </div>
 
-        <!-- FAQ 탭 -->
+        <!-- FAQ 탭: 누르면 답이 펼쳐짐 (답은 자주 묻는 질문 페이지와 같은 글) -->
         <div class="tab-content" id="faq">
-          <div class="tab-item">
-            <div class="tab-title">지각 몇 번이면 결석이야?</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-title">수료하려면 출석률이 얼마나 돼야 해?</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-title">실무반 수강료는 얼마야?</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-title">GPU PC는 하루에 몇 시간 쓸 수 있어?</div>
-          </div>
-          <div class="tab-item">
-            <div class="tab-title">결석은 언제까지 알려야 해?</div>
-          </div>
+          <div class="tab-faq" id="tabFaq"></div>
+          <div class="tab-more"><a href="page.html?id=FAQ">자주 묻는 질문 전체 보기 →</a></div>
         </div>
       </div>
     </div>
@@ -326,7 +286,8 @@
         <h3>하나 AI 학원</h3>
         <p><strong>운영 시간</strong>: 평일 09:00 ~ 21:00</p>
         <p><strong>상담 시간</strong>: 평일 10:00 ~ 18:00</p>
-        <p><strong>주소</strong>: 서울시 강남구 테헤란로 123</p>
+        <!-- [2-1] 주소를 오시는 길 페이지(동국대 신공학관)와 맞춤 -->
+        <p><strong>주소</strong>: 서울 중구 필동로1길 30 (동국대학교 신공학관) · <a href="page.html?id=오시는길" style="color: inherit;">오시는 길 →</a></p>
         <p><strong>전화</strong>: 02-1234-5678 | <strong>이메일</strong>: info@hanaacademy.kr</p>
       </div>
 
@@ -404,6 +365,6 @@
   </div>
 
   <!-- 스크립트 -->
-  <script src="script.js?v=20261129-4"></script>
+  <script src="script.js?v=20261129-8"></script>
 </body>
 </html>

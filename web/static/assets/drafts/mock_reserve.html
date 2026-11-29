@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!-- [시안] GPU PC 예약 (받는 값은 지금 그대로: 가상 학번 · 날짜 · 시작 시각 · 이용 시간 · PC 번호 → /api/reserve) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>GPU PC 예약 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 규칙 세 줄 */
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .rules div { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: 13px; color: var(--text-l); }
+  .rules b { display: block; font-size: 16px; color: var(--text); }
+
+  .wrap { display: grid; grid-template-columns: 1fr 270px; gap: 18px; margin-top: 18px; align-items: start; }
+  .step { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 16px 18px; margin-bottom: 14px; }
+  .step h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .step h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--terra); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .step h2 small { font-weight: 400; color: var(--text-l); font-size: 12.5px; margin-left: auto; }
+  .step.done h2 .n { background: var(--green); }
+
+  /* ① 날짜 */
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .days button { font: inherit; border: 2px solid var(--border); background: var(--card); border-radius: 16px; padding: 8px 0; cursor: pointer; }
+  .days button small { display: block; font-size: 12px; color: var(--text-l); }
+  .days button b { font-size: 20px; }
+  .days button.on { border-color: var(--terra); background: #FFF8F3; }
+  .days button.on b { color: var(--terra-d); }
+
+  /* ② 이용 시간 */
+  .dur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dur button { font: inherit; text-align: left; border: 2px solid var(--border); background: var(--card); border-radius: 16px; padding: 10px 14px; cursor: pointer; }
+  .dur button b { font-size: 17px; } .dur button small { display: block; color: var(--text-l); font-size: 12px; }
+  .dur button.on { border-color: var(--terra); background: #FFF8F3; }
+  .dur button.on b { color: var(--terra-d); }
+
+  /* ③ 자리 판 */
+  .board { overflow-x: auto; }
+  .board table { border-collapse: separate; border-spacing: 3px; width: 100%; min-width: 560px; }
+  .board th { font-size: 11.5px; font-weight: 500; color: var(--text-l); padding: 0 0 2px; text-align: left; }
+  .board td.pc { font-size: 13px; font-weight: 700; white-space: nowrap; padding-right: 6px; }
+  .board td.pc small { display: block; font-weight: 400; font-size: 11px; color: var(--text-l); }
+  .cell { height: 34px; min-width: 34px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; padding: 0; width: 100%; }
+  .cell:hover:not(:disabled) { border-color: var(--terra); background: #FFF8F3; }
+  .cell.booked { background: repeating-linear-gradient(45deg, #EFE7DA, #EFE7DA 4px, #E6DCCB 4px, #E6DCCB 8px); border-color: #E6DCCB; cursor: not-allowed; }
+  .cell:disabled:not(.booked) { background: #F7F3EC; border-color: #F0EAE0; cursor: not-allowed; }
+  .cell.pick { background: var(--terra); border-color: var(--terra); }
+  .cell.pick.first { box-shadow: inset 3px 0 0 var(--terra-d); }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-l); margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1.5px solid var(--border); background: #fff; }
+  .legend i.b { background: repeating-linear-gradient(45deg, #EFE7DA, #EFE7DA 3px, #E6DCCB 3px, #E6DCCB 6px); border-color: #E6DCCB; }
+  .legend i.p { background: var(--terra); border-color: var(--terra); }
+  .legend i.x { background: #F7F3EC; border-color: #F0EAE0; }
+  .wait { font-size: 13px; color: var(--text-l); background: var(--sand); border-radius: 12px; padding: 12px; text-align: center; }
+
+  /* ④ 학번 */
+  .sid input { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card); text-transform: uppercase; }
+  .sid input:focus { outline: none; border-color: var(--terra); }
+  .sid input.bad { border-color: var(--red); background: #FBEDEA; }
+  .hint { font-size: 12px; color: var(--text-l); margin-top: 6px; }
+  .hint.bad { color: var(--red); }
+
+  /* 오른쪽 예약 메모 */
+  .memo { position: sticky; top: 16px; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 16px 18px; box-shadow: 0 10px 26px rgba(107,79,54,.10); }
+  .memo h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .memo h3 img { width: 30px; }
+  .memo .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; padding: 5px 0; color: var(--text-l); }
+  .memo .row b { color: var(--text); font-weight: 600; text-align: right; }
+  .memo .ticket { margin-top: 6px; border-radius: 14px; background: var(--green-bg); color: var(--green-d); text-align: center; padding: 10px; }
+  .memo .ticket b { display: block; font-size: 22px; }
+  .memo .ticket.empty { background: var(--sand); color: var(--text-l); }
+  .memo .go { width: 100%; margin-top: 12px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--terra); border: 0; border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .memo .go:disabled { background: #D9CBBB; box-shadow: none; cursor: default; }
+  .memo .left { font-size: 12px; color: var(--text-l); text-align: center; margin-top: 6px; }
+  .memo .fine { font-size: 11.5px; color: var(--text-l); margin-top: 10px; line-height: 1.6; }
+  .memo .fine a { color: var(--terra-d); }
+
+  /* 완료 */
+  .done-card { display: none; text-align: center; background: #fff; border: 1px solid #D5E6C6; border-radius: 24px; padding: 26px 22px; margin-top: 22px; }
+  .done-card svg { width: 80px; height: 80px; }
+  .done-card h2 { margin: 6px 0 4px; font-size: 22px; }
+  .done-card p { margin: 0; color: var(--text-l); font-size: 14px; }
+  .done-card .no { display: inline-block; margin: 10px 0 12px; font-size: 15px; background: var(--green-bg); color: var(--green-d); border-radius: 99px; padding: 4px 14px; font-weight: 700; }
+  .done-card table { margin: 0 auto; font-size: 14px; border-collapse: collapse; }
+  .done-card td { padding: 4px 12px; text-align: left; } .done-card td:first-child { color: var(--text-l); }
+  .done-card .next { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .lnk { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1.5px solid var(--terra); background: #fff; color: var(--terra-d); cursor: pointer; font-family: inherit; }
+  .lnk.p { background: var(--terra); color: #fff; }
+  @media (max-width: 800px) {
+    .wrap { grid-template-columns: 1fr; } .memo { position: static; } .rules { grid-template-columns: 1fr; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+</defs></svg>
+<main>
+  <div class="label">시안 · GPU PC 예약 (자리 판의 예약은 보기용 예시)</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>GPU PC 예약</h1>
+    <p>빈칸을 눌러 자리를 잡아요 · 평일 09:00–21:00</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <div class="rules">
+    <div><b>⏱️ 2시간 단위</b>2시간 또는 4시간으로 예약해요</div>
+    <div><b>🙋 하루 최대 4시간</b>한 사람이 하루에 쓸 수 있는 시간</div>
+    <div><b>🖥️ GPU PC 4대</b>GPU-1 ~ GPU-4 중에서 골라요</div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <div>
+      <div class="step" id="s1"><h2><span class="n">1</span>날짜<small>평일만 보여요</small></h2>
+        <div class="days" id="days"></div>
+      </div>
+
+      <div class="step" id="s2"><h2><span class="n">2</span>이용 시간</h2>
+        <div class="dur" id="dur">
+          <button data-h="2"><b>2시간</b><small>가볍게 실습할 때</small></button>
+          <button data-h="4"><b>4시간</b><small>하루에 쓸 수 있는 전부</small></button>
+        </div>
+      </div>
+
+      <div class="step" id="s3"><h2><span class="n">3</span>PC와 시작 시각<small>빈칸을 누르면 그 시각부터</small></h2>
+        <div class="board" id="board"><div class="wait">날짜와 이용 시간을 먼저 골라 주세요</div></div>
+        <div class="legend"><span><i></i>비어 있음</span><span><i class="b"></i>예약됨</span><span><i class="p"></i>내가 고른 자리</span><span><i class="x"></i>고를 수 없음 (시간이 모자라요)</span></div>
+      </div>
+
+      <div class="step" id="s4"><h2><span class="n">4</span>가상 학번</h2>
+        <div class="sid"><input id="sid" placeholder="예: HANA-001" maxlength="12" autocomplete="off"></div>
+        <div class="hint" id="hint">이름 · 전화번호는 받지 않아요. 학번만 넣어요.</div>
+      </div>
+    </div>
+
+    <aside class="memo">
+      <h3><img src="../mark.png" alt="">예약 메모</h3>
+      <div class="row"><span>날짜</span><b id="mDate">-</b></div>
+      <div class="row"><span>PC</span><b id="mPc">-</b></div>
+      <div class="row"><span>학번</span><b id="mSid">-</b></div>
+      <div class="ticket empty" id="mTime"><b>--:-- ~ --:--</b>시간을 골라 주세요</div>
+      <button class="go" id="go" disabled>🖥️ 예약하기</button>
+      <div class="left" id="left">날짜를 골라 주세요</div>
+      <div class="fine">실습실을 쓸 때 지킬 점은 <a href="#">실습실 이용</a>에 있어요.</div>
+    </aside>
+  </div>
+
+  <div class="done-card" id="done">
+    <svg><use href="#sprout"/></svg>
+    <h2>예약이 끝났어요! 🖥️</h2>
+    <p>예약한 시간에 실습실로 와 주세요.</p>
+    <div class="no" id="dNo"></div>
+    <table id="dTable"></table>
+    <div class="next">
+      <a class="lnk p" href="#">🏫 실습실 이용 규칙</a>
+      <button class="lnk" id="again">한 번 더 예약</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  // GPU 예약 시안: 서버(reserve_gpu) 규칙 그대로 — 평일 · 09~21시 · 2/4시간 · 같은 PC 겹침 금지
+  const $ = id => document.getElementById(id);
+  const OPEN = 9, CLOSE = 21, PCS = 4;
+  const SID = /^HANA-\d{3}$/;
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const st = { date: '', hours: 0, pc: 0, start: -1 };
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayYmd = ymd(new Date());
+
+  // 오늘부터 평일 5일
+  const days = [];
+  for (let d = new Date(); days.length < 5; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() % 6) days.push(new Date(d));
+  }
+  $('days').innerHTML = days.map(d => `<button data-d="${ymd(d)}"><small>${ymd(d) === todayYmd ? '오늘' : WEEK[d.getDay()]}</small><b>${d.getMonth() + 1}/${d.getDate()}</b></button>`).join('');
+
+  // 보기용 예약 (진짜는 GET /api/reserve?date=... 에서 받아 옴 · 학번은 보여 주지 않음)
+  const fake = { 0: [[1, 10, 4], [3, 14, 2]], 1: [[2, 9, 2], [2, 13, 4]], 2: [[4, 18, 2]] };
+  const bookedOf = date => (fake[days.findIndex(d => ymd(d) === date)] || []).map(([pc, h, dur]) => ({ pc, h, dur }));
+  const isBooked = (list, pc, h) => list.some(r => r.pc === pc && h >= r.h && h < r.h + r.dur);
+
+  function drawBoard() {
+    if (!st.date || !st.hours) return;
+    const list = bookedOf(st.date);
+    const nowH = st.date === todayYmd ? new Date().getHours() + 1 : 0;
+    let html = '<table><tr><th></th>';
+    for (let h = OPEN; h < CLOSE; h++) html += `<th>${h}시</th>`;
+    html += '</tr>';
+    for (let pc = 1; pc <= PCS; pc++) {
+      html += `<tr><td class="pc">GPU-${pc}</td>`;
+      for (let h = OPEN; h < CLOSE; h++) {
+        const booked = isBooked(list, pc, h);
+        // 여기서 시작할 수 있나? (끝이 21시를 넘지 않고, 이어지는 칸이 모두 비어 있고, 지난 시각이 아님)
+        let ok = !booked && h + st.hours <= CLOSE && h >= nowH;
+        for (let k = 0; ok && k < st.hours; k++) if (isBooked(list, pc, h + k)) ok = false;
+        const pick = st.pc === pc && h >= st.start && h < st.start + st.hours;
+        const label = booked ? `GPU-${pc} ${h}시 예약됨` : `GPU-${pc} ${h}시부터 ${st.hours}시간`;
+        html += `<td><button class="cell${booked ? ' booked' : ''}${pick ? ' pick' : ''}${pick && h === st.start ? ' first' : ''}" data-pc="${pc}" data-h="${h}" aria-label="${label}" title="${label}" ${ok || pick ? '' : 'disabled'}></button></td>`;
+      }
+      html += '</tr>';
+    }
+    $('board').innerHTML = html + '</table>';
+  }
+
+  function update() {
+    const sid = $('sid').value.trim().toUpperCase();
+    const sidOk = SID.test(sid);
+    const d = days.find(x => ymd(x) === st.date);
+    $('mDate').textContent = d ? `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]})` : '-';
+    $('mPc').textContent = st.pc ? `GPU-${st.pc}` : '-';
+    $('mSid').textContent = sid || '-';
+    const picked = st.start >= 0;
+    $('mTime').classList.toggle('empty', !picked);
+    $('mTime').innerHTML = picked
+      ? `<b>${pad(st.start)}:00 ~ ${pad(st.start + st.hours)}:00</b>${st.hours}시간`
+      : '<b>--:-- ~ --:--</b>시간을 골라 주세요';
+    $('sid').classList.toggle('bad', !!sid && !sidOk);
+    $('hint').classList.toggle('bad', !!sid && !sidOk);
+    $('hint').textContent = sid && !sidOk ? '학번은 HANA-001 처럼 써 주세요.' : '이름 · 전화번호는 받지 않아요. 학번만 넣어요.';
+    $('s1').classList.toggle('done', !!st.date);
+    $('s2').classList.toggle('done', !!st.hours);
+    $('s3').classList.toggle('done', picked);
+    $('s4').classList.toggle('done', sidOk);
+    const need = !st.date ? '날짜를 골라 주세요' : !st.hours ? '이용 시간을 골라 주세요'
+      : !picked ? '자리 판에서 빈칸을 눌러 주세요' : !sidOk ? '학번을 넣어 주세요' : '';
+    $('go').disabled = !!need;
+    $('left').textContent = need || '준비 완료! 눌러서 예약해요';
+  }
+
+  $('days').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#days button').forEach(x => x.classList.toggle('on', x === b));
+    st.date = b.dataset.d; st.pc = 0; st.start = -1;
+    drawBoard(); update();
+  });
+  $('dur').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#dur button').forEach(x => x.classList.toggle('on', x === b));
+    st.hours = +b.dataset.h; st.pc = 0; st.start = -1;
+    drawBoard(); update();
+  });
+  $('board').addEventListener('click', e => {
+    const b = e.target.closest('.cell'); if (!b || b.disabled) return;
+    st.pc = +b.dataset.pc; st.start = +b.dataset.h;
+    drawBoard(); update();
+  });
+  $('sid').addEventListener('input', update);
+  $('go').onclick = () => {
+    $('dNo').textContent = `예약 번호 R-${st.date.replace(/-/g, '')}-01 (예시)`;
+    $('dTable').innerHTML = `<tr><td>학번</td><td><b>${$('mSid').textContent}</b></td></tr>
+      <tr><td>날짜</td><td>${$('mDate').textContent}</td></tr>
+      <tr><td>자리</td><td>GPU-${st.pc} · ${pad(st.start)}:00 ~ ${pad(st.start + st.hours)}:00</td></tr>`;
+    $('wrap').style.display = 'none'; $('done').style.display = 'block';
+  };
+  $('again').onclick = () => { $('done').style.display = 'none'; $('wrap').style.display = ''; st.start = -1; st.pc = 0; drawBoard(); update(); };
+  update();
+</script>
+</body>
+</html>

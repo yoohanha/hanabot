@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- [시안] 분실물 페이지 (data/RAG_PLAN.md 그대로: 학원에서 찾은 분실물은 데스크에서 7일 동안 보관 · 데스크는 평일 09~21시, 주말·공휴일 휴원) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>분실물 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 한눈에 */
+  .big { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 20px 24px; }
+  .box7 { width: 120px; height: 120px; border-radius: 26px; background: var(--terra-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .box7 b { font-size: 46px; line-height: 1; color: var(--terra-d); } .box7 small { font-size: 13px; font-weight: 700; color: var(--terra-d); }
+  .box7::before { content: '📦'; position: absolute; top: -14px; right: -10px; font-size: 32px; }
+  .big h3 { margin: 0 0 6px; font-size: 19px; }
+  .big ul { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.9; color: var(--text-l); }
+  .big li b { color: var(--text); }
+
+  /* 2. 보관 달력 */
+  .cal { display: grid; grid-template-columns: 220px 1fr; gap: 14px; }
+  .pick { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .pick b { font-size: 14px; }
+  .pick input { font: inherit; font-size: 16px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; }
+  .pick small { font-size: 12px; color: var(--text-l); line-height: 1.5; }
+  .strip { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .d { border-radius: 12px; padding: 8px 2px; text-align: center; background: var(--green-bg); border: 1.5px solid transparent; }
+  .d small { display: block; font-size: 11px; color: var(--text-l); } .d b { font-size: 15px; }
+  .d.off { background: var(--sand); color: var(--text-l); }
+  .d.off::after { content: '데스크 휴무'; display: block; font-size: 9.5px; color: var(--text-l); }
+  .d.today { border-color: var(--sky-d); }
+  .d.last { background: var(--terra-bg); border-color: var(--terra); }
+  .d.past { opacity: .45; }
+  .msg { margin-top: 12px; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; background: var(--green-bg); color: var(--green-d); }
+  .msg.warn { background: var(--terra-bg); color: var(--terra-d); }
+  .msg.gone { background: var(--sand); color: var(--text-l); }
+  .msg b { font-size: 16px; }
+  .demo { font-size: 11px; color: var(--text-l); margin-top: 8px; }
+
+  /* 3. 이렇게 해요 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .case { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; }
+  .case h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .case h3 span { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .case ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .case li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 6px 0; font-size: 14px; line-height: 1.6; }
+  .case li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--sand); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--text-l); }
+  .case small { color: var(--text-l); font-size: 12.5px; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .cal, .two { grid-template-columns: 1fr; } .big { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 분실물 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>분실물</h1>
+    <p>학원에서 찾은 물건은 데스크에서 7일 동안 보관해요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 한눈에 -->
+  <h2>📦 분실물은 데스크에 있어요</h2>
+  <div class="big">
+    <div class="box7"><b>7</b><small>일 보관</small></div>
+    <div>
+      <h3>잃어버렸다면 데스크로 오세요</h3>
+      <ul>
+        <li>📍 보관 장소 · <b>학원 데스크</b></li>
+        <li>🗓️ 보관 기간 · <b>찾은 날부터 7일</b></li>
+        <li>🕘 데스크 · <b>평일 09:00 ~ 21:00</b> (주말·공휴일 휴원)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. 보관 달력 -->
+  <h2>🗓️ 언제까지 찾으러 가야 할까요?</h2>
+  <p class="sub">물건을 잃어버린 날을 고르면 7일 보관 기간을 달력으로 보여 줘요.</p>
+  <div class="cal">
+    <div class="pick">
+      <b>잃어버린 날</b>
+      <input type="date" id="lostDay">
+      <small>학원에서 그날 찾았다고 보고 계산해요.<br>회색 칸은 데스크가 쉬는 주말이에요.</small>
+    </div>
+    <div class="strip">
+      <div class="days" id="days"></div>
+      <div class="msg" id="msg"></div>
+      <div class="demo">계산 예시예요. 물건이 있는지는 데스크에서 꼭 확인해 주세요.</div>
+    </div>
+  </div>
+
+  <!-- 3. 이렇게 해요 -->
+  <h2>🧭 이럴 땐 이렇게</h2>
+  <div class="two">
+    <div class="case"><h3><span style="background: var(--terra-bg);">😢</span>물건을 잃어버렸어요</h3>
+      <ol>
+        <li><div>데스크에 와서 물어보세요<br><small>평일 09:00 ~ 21:00</small></div></li>
+        <li><div>내 물건이 맞는지 확인해요</div></li>
+        <li><div>7일 안에 찾아가요<br><small>보관 기간이 지나기 전에 와 주세요</small></div></li>
+      </ol></div>
+    <div class="case"><h3><span style="background: var(--green-bg);">🙌</span>물건을 주웠어요</h3>
+      <ol>
+        <li><div>학원 데스크에 맡겨 주세요</div></li>
+        <li><div>데스크에서 7일 동안 보관해요<br><small>주인이 찾아갈 수 있어요</small></div></li>
+      </ol></div>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn primary">🕘 운영 시간</a>
+    <a href="#" class="btn ghost">📍 오시는 길</a>
+    <a href="#" class="btn green">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 분실물 시안: 잃어버린 날부터 7일 보관 달력 (주말은 데스크 휴무)
+  const $ = id => document.getElementById(id);
+  const names = ['일', '월', '화', '수', '목', '금', '토'];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmt = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${names[d.getDay()]})`;
+  const weekend = d => d.getDay() === 0 || d.getDay() === 6;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  $('lostDay').value = iso(add(today, -2));
+
+  function update() {
+    const [y, m, dd] = $('lostDay').value.split('-').map(Number);
+    const start = new Date(y, m - 1, dd);
+    const end = add(start, 6);                       // 찾은 날 포함 7일
+    // 마지막으로 데스크가 여는 날 (보관 기간 안의 마지막 평일)
+    let lastOpen = new Date(end);
+    while (weekend(lastOpen) && lastOpen >= start) lastOpen = add(lastOpen, -1);
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const d = add(start, i);
+      const cls = ['d', weekend(d) ? 'off' : '', +d === +today ? 'today' : '', +d === +lastOpen ? 'last' : '', d < today ? 'past' : ''].join(' ');
+      html += `<div class="${cls}"><small>${names[d.getDay()]}</small><b>${d.getMonth() + 1}/${d.getDate()}</b></div>`;
+    }
+    $('days').innerHTML = html;
+    const left = Math.round((lastOpen - today) / 86400000);
+    const msg = $('msg');
+    if (today > end) {
+      msg.className = 'msg gone';
+      msg.innerHTML = `보관 기간 7일이 지났어요.<br>그래도 데스크에 한번 물어보세요.`;
+    } else if (left < 0 || lastOpen < start) {
+      // 보관 기간은 남았지만 남은 날이 모두 주말 (데스크 휴무)
+      msg.className = 'msg warn';
+      msg.innerHTML = `보관 기간은 <b>${fmt(end)}</b>까지인데, 남은 날이 주말이라 데스크가 쉬어요.<br>다음 평일에 데스크에 바로 물어보세요.`;
+    } else {
+      msg.className = 'msg' + (left <= 1 ? ' warn' : '');
+      msg.innerHTML = `<b>${fmt(lastOpen)}</b>까지 데스크에 와 주세요` +
+        (left === 0 ? ' · 오늘이 마지막이에요!' : ` · ${left}일 남았어요`) +
+        (+lastOpen !== +end ? '<br>보관 마지막 날이 주말이라 그 전 평일까지 와야 해요.' : '');
+    }
+  }
+  $('lostDay').addEventListener('change', update);
+  update();
+</script>
+</body>
+</html>

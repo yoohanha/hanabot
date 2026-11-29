@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- [시안] 공지사항 게시판 (누구나 보기 · 관리자만 글쓰기/삭제 · 저장은 web/data/notices.json 예정) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>공지사항 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .switch button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 7px 16px; cursor: pointer; }
+  .switch button.on { background: var(--terra); border-color: var(--terra); color: #fff; font-weight: 700; }
+  h2 { font-size: 19px; margin: 30px 0 12px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 도구 줄 */
+  .tools { display: flex; align-items: center; gap: 8px; margin: 22px 0 12px; flex-wrap: wrap; }
+  .cats { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cats button { font: inherit; font-size: 13.5px; border: 1.5px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+  .cats button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .search { margin-left: auto; position: relative; }
+  .search input { font: inherit; font-size: 14px; padding: 8px 12px 8px 32px; border: 1.5px solid var(--border); border-radius: 99px; background: #fff; width: 200px; }
+  .search::before { content: '🔍'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; }
+  .write { font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 99px; padding: 8px 16px; background: var(--terra); color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .write[hidden] { display: none; }
+  .adminbar { display: flex; align-items: center; gap: 8px; font-size: 13px; background: var(--green-bg); color: var(--green-d); border: 1px solid #D5E6C6; border-radius: 14px; padding: 8px 12px; margin-top: 14px; }
+  .adminbar[hidden] { display: none; }
+
+  /* 글쓰기 */
+  .form { background: #fff; border: 1.5px solid #EFCDBB; border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; display: grid; gap: 10px; }
+  .form[hidden] { display: none; }
+  .form .row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; }
+  .form label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+  .form input, .form select, .form textarea { font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); }
+  .form textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+  .form .pin { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; }
+  .form .acts { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  .form .acts small { margin-right: auto; color: var(--text-l); font-size: 12px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 700; border-radius: 99px; padding: 8px 16px; cursor: pointer; border: 1.5px solid var(--terra); }
+  .btn.p { background: var(--terra); color: #fff; } .btn.g { background: #fff; color: var(--terra-d); }
+
+  /* 목록 */
+  .list { background: #fff; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+  .item { display: grid; grid-template-columns: 64px 1fr 96px; gap: 12px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--border); cursor: pointer; }
+  .item:first-child { border-top: 0; }
+  .item:hover { background: var(--card); }
+  .item.pinned { background: #FFF9F4; }
+  .tag { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 0; text-align: center; }
+  .tag.공지 { background: var(--terra-bg); color: var(--terra-d); } .tag.일정 { background: var(--sky-bg); color: var(--sky-d); } .tag.안내 { background: var(--green-bg); color: var(--green-d); }
+  .item .ttl { font-size: 15px; font-weight: 700; } .item .ttl .pinmark { color: var(--terra); margin-right: 4px; }
+  .item .ttl .new { font-size: 10px; font-weight: 800; background: var(--green); color: #fff; border-radius: 99px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  .item .prev { font-size: 13px; color: var(--text-l); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .date { font-size: 13px; color: var(--text-l); text-align: right; }
+  .item .del { display: none; margin-top: 4px; font: inherit; font-size: 12px; border: 1px solid #E4B3AA; color: var(--red); background: #fff; border-radius: 99px; padding: 2px 9px; cursor: pointer; }
+  .admin .item .del { display: inline-block; }
+  .open .body { display: block; }
+  .body { display: none; grid-column: 1 / -1; background: var(--card); border-radius: 14px; padding: 14px 16px; font-size: 14.5px; line-height: 1.8; white-space: pre-wrap; }
+  .empty { padding: 30px; text-align: center; color: var(--text-l); font-size: 14px; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .lnk { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); background: #fff; color: var(--terra-d); }
+  .lnk.green { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .nt { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; font-size: 13px; line-height: 1.8; }
+  .nt h3 { margin: 0 0 4px; font-size: 14.5px; }
+  @media (max-width: 760px) { .item { grid-template-columns: 54px 1fr; } .item .date { grid-column: 2; text-align: left; } .form .row, .notes { grid-template-columns: 1fr; } .hero { padding-right: 30px; } .hero .art { opacity: .3; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 공지사항 게시판</div>
+  <div class="switch">
+    <button class="on" data-s="guest">① 학생이 볼 때</button>
+    <button data-s="admin">② 관리자로 로그인했을 때</button>
+  </div>
+
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>공지사항</h1>
+    <p>하나 AI 학원의 새 소식과 일정을 알려 드려요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <div class="adminbar" id="adminbar" hidden>● 관리자로 로그인됨 · 글쓰기와 삭제를 할 수 있어요</div>
+
+  <div class="tools">
+    <div class="cats" id="cats"><button class="on">전체</button><button>공지</button><button>일정</button><button>안내</button></div>
+    <div class="search"><input id="q" placeholder="제목 · 내용 찾기"></div>
+    <button class="write" id="writeBtn" hidden>✏️ 글쓰기</button>
+  </div>
+
+  <form class="form" id="form" hidden>
+    <div class="row">
+      <label>분류<select id="fCat"><option>공지</option><option>일정</option><option>안내</option></select></label>
+      <label>제목<input id="fTitle" maxlength="60" placeholder="예: 12월 휴원 안내"></label>
+    </div>
+    <label>내용<textarea id="fBody" maxlength="2000" placeholder="학생들에게 알릴 내용을 써 주세요"></textarea></label>
+    <label class="pin"><input type="checkbox" id="fPin"> 📌 맨 위에 고정</label>
+    <div class="acts"><small>이름 · 전화번호 같은 개인정보는 쓰지 않아요</small>
+      <button type="button" class="btn g" id="cancel">취소</button><button type="submit" class="btn p">올리기</button></div>
+  </form>
+
+  <div class="list" id="list"></div>
+
+  <div class="btns">
+    <a href="#" class="lnk">🏠 홈으로</a>
+    <a href="#" class="lnk green">💬 하나봇에게 묻기</a>
+  </div>
+
+  <h2>📝 이렇게 동작해요</h2>
+  <div class="notes">
+    <div class="nt"><h3>🌱 누구나</h3>목록 보기 · 분류별 보기 · 찾기<br>제목을 누르면 내용이 펼쳐져요<br>📌 고정 글은 맨 위, 7일 안 글은 NEW</div>
+    <div class="nt"><h3>🔑 관리자만</h3>✏️ 글쓰기 · 🗑️ 삭제 버튼이 보여요<br>삭제는 한 번 더 물어봐요<br>서버도 로그인 쿠키가 있을 때만 받아 줘요</div>
+    <div class="nt"><h3>🏠 메인 화면</h3>메인의 "공지" 탭도 이 게시판에서<br>최신 글 3개를 가져와요<br>(지금은 HTML에 적힌 고정 글)</div>
+  </div>
+</main>
+
+<script>
+  // 공지 게시판 시안: 화면 안에서만 쓰기/삭제 흉내 (실제는 서버 API + notices.json)
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let notices = [
+    { id: 4, cat: '공지', title: '12월 휴원 안내', body: '12월 25일(금)은 성탄절로 휴원합니다.\n그날 수업은 시간표 달력에서 확인해 주세요.', date: '2026-11-27', pin: true },
+    { id: 3, cat: '공지', title: '11월 개강 안내', body: '11월 과정이 개강했어요. 첫날은 개인 노트북을 꼭 가져와 주세요.', date: '2026-11-18', pin: false },
+    { id: 2, cat: '안내', title: 'GPU PC 점검 안내', body: '102 실습실 GPU PC 점검이 있어요. 점검 중에는 예약할 수 없어요.', date: '2026-11-10', pin: false },
+    { id: 1, cat: '일정', title: '수강 신청 개시', body: '기초반 · 실무반 수강 신청을 받아요. 홈페이지에서 가상 학번으로 신청해요.', date: '2026-11-01', pin: false },
+  ];
+  let mode = 'guest', cat = '전체', openId = null;
+  const today = new Date('2026-11-29');
+
+  function render() {
+    const q = $('q').value.trim();
+    const rows = notices
+      .filter(n => (cat === '전체' || n.cat === cat) && (!q || (n.title + n.body).includes(q)))
+      .sort((a, b) => (b.pin - a.pin) || b.date.localeCompare(a.date) || b.id - a.id);
+    $('list').className = 'list' + (mode === 'admin' ? ' admin' : '');
+    $('list').innerHTML = rows.length ? rows.map(n => {
+      const isNew = (today - new Date(n.date)) / 86400000 <= 7;
+      return `<div class="item${n.pin ? ' pinned' : ''}${openId === n.id ? ' open' : ''}" data-id="${n.id}">
+        <span class="tag ${n.cat}">${n.cat}</span>
+        <div><div class="ttl">${n.pin ? '<span class="pinmark">📌</span>' : ''}${esc(n.title)}${isNew ? '<span class="new">NEW</span>' : ''}</div>
+          <div class="prev">${esc(n.body.split('\n')[0])}</div></div>
+        <div class="date">${n.date}<br><button class="del" data-del="${n.id}">🗑️ 삭제</button></div>
+        <div class="body">${esc(n.body)}</div>
+      </div>`;
+    }).join('') : '<div class="empty">찾는 공지가 없어요</div>';
+  }
+
+  function show(s) {
+    mode = s;
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    $('writeBtn').hidden = s !== 'admin';
+    $('adminbar').hidden = s !== 'admin';
+    if (s !== 'admin') $('form').hidden = true;
+    render();
+  }
+  document.querySelectorAll('.switch button').forEach(b => b.onclick = () => show(b.dataset.s));
+  document.querySelectorAll('#cats button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#cats button').forEach(x => x.classList.toggle('on', x === b));
+    cat = b.textContent; render();
+  });
+  $('q').addEventListener('input', render);
+  $('list').addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      e.stopPropagation();
+      const n = notices.find(x => x.id === +del.dataset.del);
+      if (confirm(`"${n.title}" 공지를 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) { notices = notices.filter(x => x !== n); render(); }
+      return;
+    }
+    const item = e.target.closest('.item');
+    if (item) { openId = openId === +item.dataset.id ? null : +item.dataset.id; render(); }
+  });
+  $('writeBtn').onclick = () => { $('form').hidden = false; $('fTitle').focus(); };
+  $('cancel').onclick = () => { $('form').hidden = true; };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const title = $('fTitle').value.trim(), body = $('fBody').value.trim();
+    if (!title || !body) { alert('제목과 내용을 써 주세요.'); return; }
+    const id = Math.max(0, ...notices.map(n => n.id)) + 1;
+    notices.push({ id, cat: $('fCat').value, title, body, date: '2026-11-29', pin: $('fPin').checked });
+    $('form').reset(); $('form').hidden = true; openId = id; render();
+  };
+  render();
+</script>
+</body>
+</html>

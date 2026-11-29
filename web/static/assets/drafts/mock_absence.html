@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<!-- [시안] 결석 연락 페이지 (규칙은 data/RAG_PLAN.md 그대로: 전날 18시까지 데스크나 이메일 · 병결은 진단서, 과정당 2회) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>결석 연락 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 마감 시계 */
+  .clock { display: grid; grid-template-columns: 230px 1fr; gap: 14px; }
+  .pick { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .pick b { font-size: 14px; }
+  .pick input { font: inherit; font-size: 16px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick button { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--card); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+  .quick button:hover { border-color: var(--terra); color: var(--terra-d); }
+  .due { border-radius: 20px; padding: 20px 22px; border: 1px solid #D5E6C6; background: var(--green-bg); }
+  .due.late { background: var(--terra-bg); border-color: #EFCDBB; }
+  .due.off { background: var(--sand); border-color: var(--border); }
+  .due small { color: var(--text-l); font-size: 13px; }
+  .due .when { font-size: 22px; font-weight: 800; margin: 2px 0 4px; }
+  .due .left { font-size: 15px; font-weight: 700; color: var(--green); }
+  .due.late .left { color: var(--terra-d); }
+  .due .hint { font-size: 13px; color: var(--text-l); margin-top: 6px; line-height: 1.6; }
+  /* 전날 → 당일 띠 */
+  .line { position: relative; height: 46px; margin-top: 14px; }
+  .line .bar { position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 8px;
+               background: linear-gradient(90deg, var(--green-l) 0 50%, #EFCDBB 50% 100%); }
+  .line .mark { position: absolute; top: 4px; transform: translateX(-50%); text-align: center; font-size: 11px; color: var(--text-l); white-space: nowrap; }
+  .line .mark i { display: block; width: 4px; height: 26px; margin: 0 auto 2px; border-radius: 4px; background: var(--text-l); }
+  .line .mark.dl i { background: var(--terra); } .line .mark.dl { color: var(--terra-d); font-weight: 700; }
+  .line .now { position: absolute; top: 8px; width: 20px; height: 20px; transform: translateX(-50%); border-radius: 50%; background: #fff;
+               border: 3px solid var(--sky-d); box-shadow: 0 2px 6px rgba(63,111,140,.3); }
+
+  /* 2. 알리는 방법 두 가지 */
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .way { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; }
+  .way .ic { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .way b { font-size: 16px; } .way p { margin: 3px 0 0; font-size: 13.5px; color: var(--text-l); line-height: 1.6; }
+  .way code { font-family: inherit; color: var(--sky-d); font-weight: 700; }
+
+  /* 3. 이메일 쓰기 도우미 */
+  .mail { display: grid; grid-template-columns: 250px 1fr; gap: 14px; align-items: start; }
+  .form { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .form label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+  .form input, .form select { font: inherit; font-size: 15px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { font: inherit; font-size: 13px; border: 1.5px solid var(--border); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+  .chips button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .form small { font-size: 11px; color: var(--text-l); font-weight: 400; line-height: 1.5; }
+  .letter { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(107,79,54,.08); }
+  .letter .head { padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-l); display: grid; grid-template-columns: 54px 1fr; gap: 4px; background: var(--card); }
+  .letter .head b { color: var(--text); font-weight: 600; }
+  .letter pre { margin: 0; padding: 16px 18px; font-family: inherit; font-size: 14px; line-height: 1.8; white-space: pre-wrap; min-height: 180px; }
+  .letter .acts { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px dashed var(--border); flex-wrap: wrap; align-items: center; }
+  .letter .acts span { font-size: 12px; color: var(--green); }
+
+  /* 4. 아파서 결석했다면 */
+  .sick { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; display: grid; grid-template-columns: repeat(3, 1fr) 1.1fr; gap: 10px; align-items: stretch; }
+  .step { position: relative; text-align: center; padding: 6px 4px; }
+  .step .n { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--sand); }
+  .step b { display: block; font-size: 14px; } .step small { display: block; font-size: 12px; color: var(--text-l); margin-top: 2px; line-height: 1.5; }
+  .step:not(:nth-child(3))::after { content: '→'; position: absolute; right: -10px; top: 16px; color: var(--green-l); font-weight: 700; }
+  .step:nth-child(3)::after { content: ''; }
+  .ok { background: var(--green-bg); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .ok svg { width: 46px; height: 46px; flex: none; }
+  .ok b { font-size: 15px; color: #4F7A42; } .ok small { display: block; font-size: 12px; color: var(--text-l); margin-top: 2px; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); cursor: pointer; font-family: inherit; }
+  .btn.sm { padding: 7px 16px; font-size: 13.5px; }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .clock, .ways, .mail { grid-template-columns: 1fr; }
+    .sick { grid-template-columns: 1fr 1fr 1fr; } .ok { grid-column: 1 / -1; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="tree" viewBox="0 0 48 48"><path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/><circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+  </defs>
+</svg>
+<main>
+  <div class="label">시안 · 결석 연락 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>결석 연락</h1>
+    <p>결석할 때는 전날 18시까지 데스크나 이메일로 알려 주세요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 마감 시계 -->
+  <h2>⏰ 언제까지 알려야 할까요?</h2>
+  <p class="sub">결석할 날을 고르면 연락 마감 시각과 남은 시간을 보여 줘요.</p>
+  <div class="clock">
+    <div class="pick">
+      <b>결석할 날</b>
+      <input type="date" id="day">
+      <div class="quick">
+        <button data-add="1">내일</button><button data-add="2">모레</button><button data-next="1">다음 월요일</button>
+      </div>
+    </div>
+    <div class="due" id="due">
+      <small id="dueFor"></small>
+      <div class="when" id="dueWhen"></div>
+      <div class="left" id="dueLeft"></div>
+      <div class="hint" id="dueHint"></div>
+      <div class="line">
+        <div class="bar"></div>
+        <div class="mark" style="left: 4%"><i></i>전날 00시</div>
+        <div class="mark dl" style="left: 50%"><i></i>전날 18:00 마감</div>
+        <div class="mark" style="left: 96%"><i></i>결석하는 날</div>
+        <div class="now" id="nowDot" title="지금"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 알리는 방법 -->
+  <h2>📨 이렇게 알려 주세요</h2>
+  <div class="ways">
+    <div class="way"><div class="ic" style="background: var(--terra-bg)">🏫</div>
+      <div><b>데스크에 직접</b><p>평일 09:00 ~ 21:00 학원이 열려 있을 때<br>데스크에 말해 주세요.</p></div></div>
+    <div class="way"><div class="ic" style="background: var(--sky-bg)">✉️</div>
+      <div><b>이메일로</b><p><code>info@hanaacademy.kr</code><br>주말·밤에도 보낼 수 있어요. 아래 도우미로 쉽게 써요.</p></div></div>
+  </div>
+
+  <!-- 3. 이메일 쓰기 도우미 -->
+  <h2>✍️ 결석 메일 쓰기 도우미</h2>
+  <p class="sub">고르기만 하면 메일 내용이 만들어져요. 이름·전화번호는 적지 않고 학번으로만 알려요.</p>
+  <div class="mail">
+    <div class="form">
+      <label>학번<input id="sid" value="HANA-001" maxlength="12"></label>
+      <label>과정<select id="course"><option>기초반</option><option>실무반</option></select></label>
+      <label>사유
+        <div class="chips" id="why">
+          <button class="on">몸이 아파요</button><button>집안 일</button><button>개인 사정</button>
+        </div>
+      </label>
+      <small>이 화면에서만 만들고 저장하지 않아요.<br>아파서 빠지면 진단서를 내야 병결로 인정돼요.</small>
+    </div>
+    <div class="letter">
+      <div class="head"><span>받는 곳</span><b>info@hanaacademy.kr</b><span>제목</span><b id="subj"></b></div>
+      <pre id="body"></pre>
+      <div class="acts">
+        <a class="btn primary sm" id="send" href="#">✉️ 메일 앱에서 열기</a>
+        <button class="btn ghost sm" id="copy">📋 내용 복사</button>
+        <span id="copied"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 아파서 결석했다면 -->
+  <h2>🩺 아파서 결석했다면</h2>
+  <div class="sick">
+    <div class="step"><div class="n">📨</div><b>미리 알리기</b><small>전날 18시까지<br>데스크나 이메일로</small></div>
+    <div class="step"><div class="n">🏥</div><b>진단서 받기</b><small>병원에서<br>진단서를 받아요</small></div>
+    <div class="step"><div class="n">📄</div><b>진단서 내기</b><small>학원에<br>진단서를 내요</small></div>
+    <div class="ok"><svg><use href="#tree"/></svg><div><b>출석으로 인정</b><small>병결은 한 과정에 2회까지예요</small></div></div>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn green">🌱 내 출석률 계산하기</a>
+    <a href="#" class="btn ghost">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 결석 연락 시안: 마감(전날 18:00) 계산 · 결석 메일 만들기 (저장 안 함)
+  const MAIL = 'info@hanaacademy.kr';
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  const $ = id => document.getElementById(id);
+  const fmt = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+  // 처음 값: 다음 평일
+  let first = addDays(new Date(), 1);
+  while (first.getDay() === 0 || first.getDay() === 6) first = addDays(first, 1);
+  $('day').value = iso(first);
+
+  function pickedDay() {
+    const [y, m, d] = $('day').value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function updateDue() {
+    const day = pickedDay();
+    const deadline = addDays(day, -1); deadline.setHours(18, 0, 0, 0);
+    const start = addDays(day, -1); start.setHours(0, 0, 0, 0);
+    const now = new Date();
+    const box = $('due');
+    box.className = 'due';
+    $('dueFor').textContent = `${fmt(day)}에 결석한다면`;
+    $('dueWhen').textContent = `${fmt(deadline)} 18:00까지`;
+
+    if (day.getDay() === 0 || day.getDay() === 6) {
+      box.classList.add('off');
+      $('dueLeft').textContent = '주말은 수업이 없어요';
+      $('dueHint').textContent = '평일 날짜를 골라 주세요.';
+    } else if (now < deadline) {
+      const mins = Math.floor((deadline - now) / 60000);
+      const h = Math.floor(mins / 60), m = mins % 60;
+      $('dueLeft').textContent = h >= 24
+        ? `마감까지 ${Math.floor(h / 24)}일 ${h % 24}시간 남았어요`
+        : `마감까지 ${h}시간 ${m}분 남았어요`;
+      $('dueHint').textContent = (deadline.getDay() === 0 || deadline.getDay() === 6)
+        ? '전날이 주말이에요. 데스크는 평일만 열어서 이메일로 알려 주세요.'
+        : '데스크에 직접 말하거나 이메일을 보내면 돼요.';
+    } else {
+      box.classList.add('late');
+      $('dueLeft').textContent = '연락 마감이 지났어요';
+      $('dueHint').textContent = '규정은 전날 18시까지예요. 그래도 지금 바로 데스크나 이메일로 알려 주세요.';
+    }
+
+    // 띠 위의 "지금" 점: 전날 00시(4%) ~ 18시(50%) ~ 당일 00시(96%)
+    let pos;
+    if (now < start) pos = 0;
+    else if (now < deadline) pos = 4 + (now - start) / (deadline - start) * 46;
+    else pos = Math.min(100, 50 + (now - deadline) / (day - deadline) * 46);
+    $('nowDot').style.left = pos + '%';
+    $('nowDot').style.display = (day.getDay() === 0 || day.getDay() === 6) ? 'none' : '';
+    updateMail();
+  }
+
+  // 결석 메일 내용 만들기
+  let reason = '몸이 아파요';
+  function updateMail() {
+    const sid = ($('sid').value.trim() || 'HANA-001').toUpperCase();
+    const course = $('course').value;
+    const day = fmt(pickedDay());
+    const why = { '몸이 아파요': '몸이 아파서', '집안 일': '집안 일로', '개인 사정': '개인 사정으로' }[reason];
+    const subj = `[결석 연락] ${sid} · ${day}`;
+    const extra = reason === '몸이 아파요' ? '\n진단서는 받아서 학원에 내겠습니다.' : '';
+    const body = `안녕하세요, ${course} ${sid}입니다.\n\n${day} 수업에 ${why} 결석합니다.${extra}\n\n감사합니다.\n${sid} 드림`;
+    $('subj').textContent = subj;
+    $('body').textContent = body;
+    $('send').href = `mailto:${MAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  }
+
+  $('day').addEventListener('change', updateDue);
+  $('sid').addEventListener('input', updateMail);
+  $('course').addEventListener('change', updateMail);
+  document.querySelectorAll('#why button').forEach(b => b.onclick = e => {
+    e.preventDefault();
+    document.querySelectorAll('#why button').forEach(x => x.classList.toggle('on', x === b));
+    reason = b.textContent; updateMail();
+  });
+  document.querySelectorAll('.quick button').forEach(b => b.onclick = () => {
+    let d = new Date();
+    if (b.dataset.add) d = addDays(d, Number(b.dataset.add));
+    else { d = addDays(d, 1); while (d.getDay() !== 1) d = addDays(d, 1); }
+    $('day').value = iso(d); updateDue();
+  });
+  $('copy').onclick = () => {
+    const text = `받는 곳: ${MAIL}\n제목: ${$('subj').textContent}\n\n${$('body').textContent}`;
+    navigator.clipboard.writeText(text).then(() => $('copied').textContent = '복사했어요 ✓',
+                                             () => $('copied').textContent = '복사가 안 되면 내용을 직접 골라 복사해 주세요');
+  };
+
+  updateDue();
+  setInterval(updateDue, 30000);   // 남은 시간 30초마다 새로 계산
+</script>
+</body>
+</html>

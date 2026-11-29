@@ -27,7 +27,28 @@
   <button data-old="시간표" data-new="schedule">시간표 (주간)</button>
   <button data-old="시간표" data-new="month">시간표 (달력)</button>
   <button data-old="운영시간" data-src="mock_hours.html">운영 시간</button>
-  <button data-old="오시는길" data-src="mock_directions.html">오시는 길 (새 시안)</button>
+  <button data-old="오시는길" data-src="mock_directions.html">오시는 길</button>
+  <button data-old="출석" data-src="mock_attendance.html">출석 체크</button>
+  <button data-old="수료규정" data-src="mock_completion.html">수료</button>
+  <button data-old="결석" data-src="mock_absence.html">결석 연락</button>
+  <button data-old="병결" data-src="mock_sick.html">병결</button>
+  <button data-old="수강료" data-src="mock_fee.html">수강료</button>
+  <button data-old="할인" data-src="mock_discount.html">할인</button>
+  <button data-old="환불규정" data-src="mock_refund.html">환불 규정</button>
+  <button data-old="실습실이용" data-src="mock_lab.html">실습실 이용</button>
+  <button data-old="보안" data-src="mock_security.html">보안</button>
+  <button data-old="AI사용규칙" data-src="mock_airules.html">AI 사용 규칙</button>
+  <button data-old="분실물" data-src="mock_lost.html">분실물</button>
+  <button data-old="관리자" data-oldsrc="../../admin.html" data-src="mock_admin_login.html">관리자 로그인</button>
+  <button data-old="로그인버튼" data-oldsrc="../../index.html" data-src="mock_login_button.html">로그인 버튼</button>
+  <button data-old="공지사항" data-src="mock_notice.html">공지사항</button>
+  <button data-old="FAQ" data-src="mock_faq.html">자주 묻는 질문</button>
+  <button data-old="수강신청" data-src="mock_enroll.html">수강 신청 (새 시안)</button>
+  <button data-old="상담신청" data-src="mock_consult.html">수강 상담 신청 (새 시안)</button>
+  <button data-old="GPU예약" data-src="mock_reserve.html">GPU PC 예약 (새 시안)</button>
+  <button data-old="단체교육" data-src="mock_group.html">단체 교육 문의</button>
+  <button data-old="과정비교띠" data-oldsrc="../../index.html#course-compare" data-src="mock_compare_band.html">메인 과정 비교 띠</button>
+  <button data-old="메인탭" data-oldsrc="../../index.html#schedule-section" data-src="mock_main_tabs.html">메인 공지·일정·FAQ 탭</button>
 </div>
 <div class="row">
   <div class="col"><h2>지금</h2><iframe id="old"></iframe></div>
@@ -36,11 +57,20 @@
 <script>
   const show = b => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.getElementById('old').src = '../../page.html?id=' + encodeURIComponent(b.dataset.old);
+    document.getElementById('old').src = b.dataset.oldsrc || ('../../page.html?id=' + encodeURIComponent(b.dataset.old));
     document.getElementById('new').src = b.dataset.src || ('mock_pages.html?v=' + b.dataset.new);
   };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b));
-  show(document.querySelector(location.hash === '#hours' ? '[data-src]' : location.hash === '#directions' ? '[data-old="오시는길"]' : '.tabs button'));
+  // 주소 끝의 #이름 으로 바로 그 탭 열기 (예: compare_pages.html#tabs)
+  const HASH = {
+    '#directions': '오시는길', '#attendance': '출석', '#completion': '수료규정', '#absence': '결석', '#sick': '병결',
+    '#fee': '수강료', '#discount': '할인', '#refund': '환불규정', '#lab': '실습실이용', '#security': '보안',
+    '#airules': 'AI사용규칙', '#lost': '분실물', '#admin': '관리자', '#loginbtn': '로그인버튼', '#notice': '공지사항',
+    '#faq': 'FAQ', '#enroll': '수강신청', '#consult': '상담신청', '#reserve': 'GPU예약', '#group': '단체교육',
+    '#band': '과정비교띠', '#tabs': '메인탭'
+  };
+  show(document.querySelector(location.hash === '#hours' ? '[data-src]'
+    : HASH[location.hash] ? `[data-old="${HASH[location.hash]}"]` : '.tabs button'));
 </script>
 </body>
 </html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- [시안] AI 사용 규칙 페이지 (data/RAG_PLAN.md '보안과 AI 사용' + 기초반 '생성형 AI 활용' 내용으로 구성 · 새 규칙은 만들지 않음) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>AI 사용 규칙 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 두 가지 AI */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ai { border-radius: 22px; padding: 18px 20px; position: relative; }
+  .ai.local { background: var(--green-bg); border: 1.5px solid #D5E6C6; }
+  .ai.ext { background: #fff; border: 1.5px dashed #E4B3AA; }
+  .ai .top { display: flex; align-items: center; gap: 12px; }
+  .ai .ic { width: 52px; height: 52px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none; }
+  .ai.ext .ic { background: #FBEDEA; }
+  .ai h3 { margin: 0; font-size: 17px; } .ai .top small { display: block; font-size: 12.5px; color: var(--text-l); }
+  .ai ul { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; }
+  .ai li { padding-left: 22px; position: relative; }
+  .ai li::before { position: absolute; left: 0; font-weight: 800; }
+  .ai li.o::before { content: '✓'; color: var(--green-d); } .ai li.x::before { content: '✕'; color: var(--red); } .ai li.i::before { content: '•'; color: var(--text-l); }
+
+  /* 2. 5원칙 */
+  .rules { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 6px 18px; }
+  .rule { display: grid; grid-template-columns: 40px 44px 1fr; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+  .rule:last-child { border-bottom: none; }
+  .rule .no { font-size: 22px; font-weight: 800; color: var(--terra); text-align: center; }
+  .rule .ic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .rule b { display: block; font-size: 15px; } .rule small { font-size: 12.5px; color: var(--text-l); }
+
+  /* 3. 넣기 전 3초 체크 */
+  .check { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .boxes { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 10px 16px; }
+  .boxes label { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--border); cursor: pointer; font-size: 14.5px; }
+  .boxes label:last-child { border-bottom: none; }
+  .boxes input { appearance: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border); background: #fff; flex: none; display: grid; place-content: center; cursor: pointer; }
+  .boxes input:checked { background: var(--green); border-color: var(--green); }
+  .boxes input:checked::after { content: '✓'; color: #fff; font-weight: 800; font-size: 14px; }
+  .boxes small { display: block; font-size: 12px; color: var(--text-l); }
+  .light { border-radius: 20px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; background: #fff; border: 1px solid var(--border); }
+  .lamp { display: flex; gap: 8px; background: #3E3A35; padding: 8px 12px; border-radius: 99px; }
+  .lamp i { width: 22px; height: 22px; border-radius: 50%; background: #5a544c; }
+  .light.r .lamp i:nth-child(1) { background: #E06A5A; box-shadow: 0 0 10px #E06A5A; }
+  .light.y .lamp i:nth-child(2) { background: #E9B949; box-shadow: 0 0 10px #E9B949; }
+  .light.g .lamp i:nth-child(3) { background: #7DBA6A; box-shadow: 0 0 10px #7DBA6A; }
+  .light b { font-size: 17px; margin-top: 6px; } .light p { margin: 0; font-size: 13px; color: var(--text-l); line-height: 1.6; }
+
+  .note { margin-top: 10px; font-size: 13px; color: var(--sky-d); background: var(--sky-bg); border-radius: 12px; padding: 9px 14px; }
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .two, .check { grid-template-columns: 1fr; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · AI 사용 규칙 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>AI 사용 규칙</h1>
+    <p>어떤 AI를 쓰든, 학원 자료와 개인정보는 꼭 지켜요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 두 가지 AI -->
+  <h2>🧭 학원에서 만나는 두 가지 AI</h2>
+  <div class="two">
+    <div class="ai local">
+      <div class="top"><div class="ic">💻</div><div><h3>내 PC의 AI</h3><small>Ollama · llama3.1</small></div></div>
+      <ul>
+        <li class="o">실습은 각자 PC의 Ollama 모델로 해요</li>
+        <li class="o">학원 문서로 답하는 챗봇을 직접 만들어요</li>
+        <li class="o">자료가 내 PC 밖으로 나가지 않아요</li>
+      </ul>
+    </div>
+    <div class="ai ext">
+      <div class="top"><div class="ic">☁️</div><div><h3>외부 AI 서비스</h3><small>ChatGPT · Claude · Gemini 등</small></div></div>
+      <ul>
+        <li class="i">기초반 '생성형 AI 활용'에서 업무에 쓰는 법을 배워요</li>
+        <li class="x">학원 자료는 올리지 않아요</li>
+        <li class="x">수강생 정보도 올리지 않아요</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. 5원칙 -->
+  <h2>📜 꼭 지키는 다섯 가지</h2>
+  <div class="rules">
+    <div class="rule"><span class="no">1</span><span class="ic" style="background: var(--green-bg);">💻</span><div><b>실습은 내 PC의 Ollama로</b><small>실습 모델은 llama3.1이에요</small></div></div>
+    <div class="rule"><span class="no">2</span><span class="ic" style="background: #FBEDEA;">📚</span><div><b>학원 자료는 외부 AI에 올리지 않기</b><small>ChatGPT 같은 외부 AI 서비스에 올리지 않아요</small></div></div>
+    <div class="rule"><span class="no">3</span><span class="ic" style="background: #FBEDEA;">🧑‍🎓</span><div><b>수강생 정보도 외부 AI에 올리지 않기</b><small>다른 수강생의 정보도 마찬가지예요</small></div></div>
+    <div class="rule"><span class="no">4</span><span class="ic" style="background: var(--sand);">🔒</span><div><b>실습 데이터엔 진짜 개인정보 넣지 않기</b><small>실제 이름 · 전화번호 · 주민번호는 넣지 않아요</small></div></div>
+    <div class="rule"><span class="no">5</span><span class="ic" style="background: #FFF4DA;">⚠️</span><div><b>어기면 경고, 두 번이면 수강 제한</b><small>처음엔 경고 · 두 번 어기면 해당 과정의 수강이 제한돼요</small></div></div>
+  </div>
+
+  <!-- 3. 3초 체크 -->
+  <h2>🚦 외부 AI에 넣기 전, 3초 체크</h2>
+  <p class="sub">세 가지를 확인하고 체크해 보세요. 하나라도 걸리면 외부 AI에 넣지 않아요.</p>
+  <div class="check">
+    <div class="boxes">
+      <label><input type="checkbox"><div>학원 자료가 아니에요<small>학원 규정 · 수업 자료 · 학원 문서</small></div></label>
+      <label><input type="checkbox"><div>수강생 정보가 아니에요<small>수강생 명단 같은 다른 수강생의 정보</small></div></label>
+      <label><input type="checkbox"><div>실제 이름 · 전화번호 · 주민번호가 없어요<small>진짜 사람의 개인정보</small></div></label>
+    </div>
+    <div class="light r" id="light">
+      <div class="lamp"><i></i><i></i><i></i></div>
+      <b id="lTitle"></b>
+      <p id="lText"></p>
+    </div>
+  </div>
+  <div class="note">💡 퀴즈로 연습하고 싶다면 보안 페이지의 "이건 괜찮을까요?"를 풀어 보세요.</div>
+
+  <div class="btns">
+    <a href="#" class="btn ghost">🛡️ 보안 페이지</a>
+    <a href="#" class="btn green">📚 기초반 커리큘럼</a>
+    <a href="#" class="btn primary">🌱 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // AI 사용 규칙 시안: 3초 체크 (체크한 개수에 따라 신호등)
+  const boxes = document.querySelectorAll('.boxes input');
+  function update() {
+    const n = [...boxes].filter(b => b.checked).length;
+    const light = document.getElementById('light');
+    light.className = 'light ' + (n === 3 ? 'g' : n === 0 ? 'r' : 'y');
+    document.getElementById('lTitle').textContent = n === 3 ? '규정에 걸리는 내용이 없어요' : n === 0 ? '아직 확인 전이에요' : `${3 - n}가지 더 확인해요`;
+    document.getElementById('lText').textContent = n === 3
+      ? '학원 자료 · 수강생 정보 · 개인정보가 없는지 확인했어요 🌱'
+      : '하나라도 걸리면 외부 AI에 넣지 않아요. 학원 자료 실습은 내 PC의 Ollama로 해요.';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+  update();
+</script>
+</body>
+</html>

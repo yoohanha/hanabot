@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- [시안] 환불 규정 페이지 (규칙은 data/RAG_PLAN.md 그대로: 개강 전 전액 · 1/3 전 2/3 · 1/2 전 1/2 · 그 뒤 없음 · 데스크 신청서 · 7일 안 처리) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>환불 규정 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 네 단계 계단 */
+  .stairs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px 18px 16px; }
+  .stair { text-align: center; }
+  .stair .col { border-radius: 14px 14px 6px 6px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 10px 4px; margin-bottom: 8px; }
+  .stair .col b { font-size: 22px; line-height: 1.1; } .stair .col small { font-size: 12px; font-weight: 700; }
+  .stair.s1 .col { height: 150px; background: #CFE3BE; color: var(--green-d); }
+  .stair.s2 .col { height: 110px; background: var(--green-bg); color: var(--green-d); }
+  .stair.s3 .col { height: 84px; background: var(--terra-bg); color: var(--terra-d); }
+  .stair.s4 .col { height: 46px; background: var(--sand); color: var(--text-l); }
+  .stair strong { display: block; font-size: 14px; } .stair span { display: block; font-size: 12px; color: var(--text-l); line-height: 1.5; }
+
+  /* 2. 환불 계산 */
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .opts { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .opts b { display: block; font-size: 13px; margin-bottom: 6px; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { font: inherit; font-size: 14px; border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 7px 14px; cursor: pointer; }
+  .seg button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .opts input[type=number] { font: inherit; font-size: 15px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; width: 100%; }
+  .opts input[type=range] { width: 100%; accent-color: var(--terra); }
+  .opts .now { font-size: 14px; font-weight: 700; color: var(--terra-d); }
+  .opts small { font-size: 11.5px; color: var(--text-l); line-height: 1.5; }
+  .out { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 24px rgba(107,79,54,.07); }
+  .out .badge { align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 12px; color: #fff; background: var(--green); }
+  .out.c .badge { background: var(--terra); } .out.d .badge { background: #B5AB9C; }
+  .out .big { font-size: 32px; font-weight: 800; color: var(--green-d); }
+  .out.c .big { color: var(--terra-d); } .out.d .big { color: var(--text-l); }
+  .out p { margin: 0; font-size: 13.5px; color: var(--text-l); line-height: 1.6; }
+  .track { position: relative; margin-top: 8px; }
+  .track .bar { display: grid; grid-template-columns: 0.12fr 1fr 0.5fr 1.5fr; height: 10px; border-radius: 10px; overflow: hidden; }
+  .track .bar i:nth-child(1) { background: #CFE3BE; } .track .bar i:nth-child(2) { background: var(--green-l); }
+  .track .bar i:nth-child(3) { background: #EFCDBB; } .track .bar i:nth-child(4) { background: #E3DACB; }
+  .track .dot { position: absolute; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--sky-d); transform: translateX(-50%); transition: left .15s; }
+  .track .lab { position: relative; height: 16px; font-size: 11px; color: var(--text-l); margin-top: 6px; }
+  .track .lab span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .out .demo { font-size: 11px; }
+
+  /* 3. 신청 방법 */
+  .apply { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px 10px 16px; position: relative; }
+  .apply::before { content: ''; position: absolute; left: 17%; right: 17%; top: 46px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--terra), var(--green-l), var(--green)); }
+  .astep { text-align: center; position: relative; padding: 0 8px; }
+  .astep .n { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 8px; background: #fff; border: 2px solid var(--border); position: relative; z-index: 1;
+              display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .astep:last-child .n { border-color: var(--green); background: var(--green-bg); }
+  .astep b { display: block; font-size: 15px; } .astep small { display: block; font-size: 12.5px; color: var(--text-l); margin-top: 2px; line-height: 1.5; }
+  .note { margin-top: 10px; font-size: 13px; color: var(--sky-d); background: var(--sky-bg); border-radius: 12px; padding: 9px 14px; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; } .stairs { grid-template-columns: 1fr 1fr; }
+    .apply { grid-template-columns: 1fr; row-gap: 14px; } .apply::before { display: none; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 환불 규정 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>환불 기준</h1>
+    <p>빨리 알릴수록 많이 돌려받아요 · 개강 전이면 전액 환불</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 네 단계 -->
+  <h2>📏 언제 그만두면 얼마나 돌려받나요?</h2>
+  <div class="stairs">
+    <div class="stair s1"><div class="col"><b>전액</b><small>100%</small></div><strong>개강 전</strong><span>수업 시작 전에 취소</span></div>
+    <div class="stair s2"><div class="col"><b>2/3</b><small>환불</small></div><strong>1/3 지나기 전</strong><span>수업 기간의<br>1/3이 지나기 전</span></div>
+    <div class="stair s3"><div class="col"><b>1/2</b><small>환불</small></div><strong>1/2 지나기 전</strong><span>수업 기간의<br>1/2이 지나기 전</span></div>
+    <div class="stair s4"><div class="col"><b>없음</b><small>0원</small></div><strong>1/2 지난 뒤</strong><span>환불하지 않아요</span></div>
+  </div>
+
+  <!-- 2. 계산 -->
+  <h2>🧮 내 환불 금액 알아보기</h2>
+  <p class="sub">과정과 낸 수강료를 넣고, 수업이 며칠 지났는지 옮겨 보세요.</p>
+  <div class="calc">
+    <div class="opts">
+      <div><b>과정</b><div class="seg" id="course"><button class="on" data-days="28" data-fee="300000">기초반 (4주)</button><button data-days="56" data-fee="500000">실무반 (8주)</button></div></div>
+      <div><b>낸 수강료 (원)</b><input type="number" id="paid" min="0" step="10000" value="300000"><small>예: 기초반 한 달 수강료 300,000원</small></div>
+      <div><b>수업이 얼마나 지났나요?</b><input type="range" id="day" min="-1" max="28" value="-1"><div class="now" id="dayText"></div></div>
+    </div>
+    <div class="out" id="out">
+      <span class="badge" id="oBadge"></span>
+      <div class="big" id="oWon"></div>
+      <p id="oText"></p>
+      <div class="track">
+        <div class="bar"><i></i><i></i><i></i><i></i></div>
+        <div class="dot" id="oDot"></div>
+        <div class="lab"><span style="left: 6%">개강 전</span><span style="left: 36%">1/3</span><span style="left: 52%">1/2</span><span style="left: 96%">끝</span></div>
+      </div>
+      <p class="demo">계산 예시예요. 정확한 금액은 데스크에서 확인해 주세요.</p>
+    </div>
+  </div>
+
+  <!-- 3. 신청 방법 -->
+  <h2>📝 환불 신청은 이렇게</h2>
+  <div class="apply">
+    <div class="astep"><div class="n">🏫</div><b>데스크 방문</b><small>평일 09:00 ~ 21:00</small></div>
+    <div class="astep"><div class="n">📄</div><b>환불 신청서 내기</b><small>데스크에서 신청서를 써서 내요</small></div>
+    <div class="astep"><div class="n">💸</div><b>7일 안에 처리</b><small>신청한 날부터 7일 안에<br>환불해 드려요</small></div>
+  </div>
+  <div class="note">💡 수업 기간이 지날수록 돌려받는 금액이 줄어요. 그만두기로 했다면 빨리 데스크에 알려 주세요.</div>
+
+  <div class="btns">
+    <a href="#" class="btn ghost">💰 수강료 보기</a>
+    <a href="#" class="btn green">💬 상담 신청</a>
+    <a href="#" class="btn primary">🌱 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 환불 시안: 지난 날수로 환불 비율 정하기 (개강 전 전액 · 1/3 전 2/3 · 1/2 전 1/2 · 그 뒤 0)
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const $ = id => document.getElementById(id);
+  const course = () => document.querySelector('#course .on').dataset;
+
+  function update() {
+    const total = Number(course().days);
+    const d = Number($('day').value);
+    const paid = Math.max(0, Number($('paid').value) || 0);
+    let rate, name, cls;
+    if (d < 0) { rate = 1; name = '전액 환불'; cls = 'a'; }
+    else if (d < total / 3) { rate = 2 / 3; name = '2/3 환불'; cls = 'b'; }
+    else if (d < total / 2) { rate = 1 / 2; name = '1/2 환불'; cls = 'c'; }
+    else { rate = 0; name = '환불 없음'; cls = 'd'; }
+    $('dayText').textContent = d < 0 ? '개강 전 (아직 수업 시작 안 함)' : `개강 후 ${d}일 지남 (전체 ${total}일)`;
+    $('out').className = 'out ' + cls;
+    $('oBadge').textContent = name;
+    $('oWon').textContent = won(paid * rate);
+    $('oText').textContent = d < 0 ? '수업 시작 전이라 낸 수강료를 모두 돌려받아요.'
+      : rate ? `수업 기간의 ${rate === 2 / 3 ? '1/3' : '1/2'}이 지나기 전이라 ${name}을 받아요.`
+      : '수업 기간의 1/2이 지나서 환불받을 수 없어요.';
+    // 띠 위 점 위치: 개강 전 칸(약 4%) + 수업 기간(나머지)
+    const pos = d < 0 ? 2 : 4 + (d / total) * 96;
+    $('oDot').style.left = Math.min(100, pos) + '%';
+  }
+  document.querySelectorAll('#course button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#course button').forEach(x => x.classList.toggle('on', x === b));
+    $('day').max = b.dataset.days;
+    $('paid').value = b.dataset.fee;
+    if (Number($('day').value) > Number(b.dataset.days)) $('day').value = b.dataset.days;
+    update();
+  });
+  $('day').addEventListener('input', update);
+  $('paid').addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>

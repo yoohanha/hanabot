@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- [시안] 관리자 로그인 (비밀번호 하나 · .env 의 ADMIN_PASSWORD 와 비교 · 로그인하면 관리자 화면과 공지 쓰기/삭제가 열림) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>관리자 로그인 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC; --red: #C0574A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 14px; }
+  .switch button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 7px 16px; cursor: pointer; }
+  .switch button.on { background: var(--terra); border-color: var(--terra); color: #fff; font-weight: 700; }
+
+  /* 화면 틀 (브라우저 모양) */
+  .frame { border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--bg); box-shadow: 0 10px 30px rgba(107,79,54,.10); }
+  .frame .bar { display: flex; align-items: center; gap: 6px; padding: 9px 14px; background: #F1EADF; border-bottom: 1px solid var(--border); }
+  .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #DCCFBD; }
+  .frame .bar span { margin-left: 10px; font-size: 12px; color: var(--text-l); background: #fff; border-radius: 99px; padding: 2px 12px; }
+  .screen { display: none; min-height: 470px; }
+  .screen.on { display: block; }
+
+  /* A. 로그인 화면 */
+  .login { min-height: 470px; display: flex; align-items: center; justify-content: center; padding: 30px;
+           background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+           background-size: 26px 26px; background-color: var(--card); }
+  .card { width: 360px; background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 26px 26px 22px; text-align: center; box-shadow: 0 14px 34px rgba(107,79,54,.12); }
+  .card .mark { width: 78px; height: 78px; margin: 0 auto 6px; border-radius: 50%; background: var(--terra-bg); display: flex; align-items: center; justify-content: center; position: relative; }
+  .card .mark img { width: 56px; }
+  .card .mark::after { content: '🔒'; position: absolute; right: -4px; bottom: -2px; font-size: 22px; }
+  .card .brand { height: 16px; margin: 6px auto 2px; display: block; }
+  .card h1 { margin: 2px 0 2px; font-size: 22px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: var(--text-l); }
+  .field { text-align: left; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+  .pw { position: relative; }
+  .pw input { width: 100%; font: inherit; font-size: 16px; padding: 11px 44px 11px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card); outline: none; }
+  .pw input:focus { border-color: var(--terra); background: #fff; }
+  .pw.bad input { border-color: var(--red); background: #FBEDEA; animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 18px; cursor: pointer; }
+  .err { min-height: 20px; font-size: 12.5px; color: var(--red); text-align: left; margin-top: 6px; }
+  .go { width: 100%; margin-top: 4px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--terra); border: 0; border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .go:hover { filter: brightness(.96); }
+  .card .foot { margin-top: 14px; display: flex; justify-content: space-between; font-size: 12.5px; }
+  .card .foot a { color: var(--terra-d); text-decoration: none; }
+  .card .foot span { color: var(--text-l); }
+  .demo { display: inline-block; margin-top: 12px; font-size: 11px; color: var(--terra-d); background: var(--terra-bg); border-radius: 99px; padding: 2px 10px; }
+
+  /* B. 로그인 후 관리자 화면 */
+  .admin { padding: 20px 24px 26px; }
+  .top { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; }
+  .top img { width: 40px; }
+  .top b { font-size: 17px; } .top small { display: block; font-size: 12px; color: var(--text-l); }
+  .top .me { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .top .me .ok { background: var(--green-bg); color: var(--green-d); border-radius: 99px; padding: 3px 10px; font-weight: 700; }
+  .top .me button { font: inherit; font-size: 13px; border: 1.5px solid var(--border); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; margin: 16px 0 12px; flex-wrap: wrap; }
+  .tabs span { font-size: 14px; border-radius: 12px; padding: 8px 14px; background: #fff; border: 1px solid var(--border); }
+  .tabs span.on { background: var(--terra); border-color: var(--terra); color: #fff; font-weight: 700; }
+  .tabs span.new { position: relative; }
+  .tabs span.new::after { content: 'NEW'; position: absolute; top: -8px; right: -6px; font-size: 9px; font-weight: 800; background: var(--green); color: #fff; border-radius: 99px; padding: 1px 6px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .tile small { font-size: 12px; color: var(--text-l); } .tile b { display: block; font-size: 26px; margin-top: 2px; }
+  .tile.n b { color: var(--terra-d); }
+  .table { margin-top: 12px; background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; font-size: 13px; }
+  .table div { display: grid; grid-template-columns: 90px 110px 1fr 100px; padding: 10px 14px; border-top: 1px solid var(--border); }
+  .table div:first-child { border-top: 0; background: var(--sand); font-weight: 700; color: var(--text-l); }
+
+  /* C. 어떻게 동작하나요 */
+  .how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px 10px 16px; position: relative; }
+  .how::before { content: ''; position: absolute; left: 12%; right: 12%; top: 46px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--terra), #9CC3D8, var(--green-l), var(--green)); }
+  .hs { text-align: center; position: relative; padding: 0 8px; }
+  .hs .n { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 8px; background: #fff; border: 2px solid var(--border); position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .hs b { display: block; font-size: 14px; } .hs small { display: block; font-size: 12px; color: var(--text-l); margin-top: 2px; line-height: 1.5; }
+  .hs code { font-size: 11.5px; background: var(--sand); border-radius: 6px; padding: 0 5px; }
+  .locks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .lk { border-radius: 18px; padding: 14px 16px; font-size: 13.5px; line-height: 1.8; }
+  .lk.open { background: var(--green-bg); border: 1px solid #D5E6C6; } .lk.close { background: var(--terra-bg); border: 1px solid #EFCDBB; }
+  .lk h3 { margin: 0 0 4px; font-size: 15px; }
+  .lk code { font-size: 12px; background: rgba(255,255,255,.7); border-radius: 6px; padding: 0 5px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 관리자 로그인</div>
+
+  <div class="switch">
+    <button class="on" data-s="login">① 로그인 화면</button>
+    <button data-s="admin">② 로그인한 뒤 관리자 화면</button>
+  </div>
+
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span id="url">localhost:8080/admin.html</span></div>
+
+    <!-- A. 로그인 화면 -->
+    <div class="screen on" id="login">
+      <div class="login">
+        <form class="card" id="form">
+          <div class="mark"><img src="../mark.png" alt=""></div>
+          <img class="brand" src="_title_cutout.png" alt="HANA AI College">
+          <h1>관리자 로그인</h1>
+          <p>공지 쓰기 · 신청 목록은 관리자만 볼 수 있어요</p>
+          <label class="field">관리자 비밀번호
+            <div class="pw" id="pwBox"><input type="password" id="pw" placeholder="비밀번호를 넣어 주세요" autocomplete="current-password">
+              <button type="button" id="eye" title="비밀번호 보기">👁️</button></div>
+          </label>
+          <div class="err" id="err"></div>
+          <button class="go" type="submit">🔓 들어가기</button>
+          <div class="foot"><a href="#">← 홈으로</a><span>비밀번호는 학원 데스크에 문의</span></div>
+          <span class="demo">시안: "hana" 를 넣으면 들어가요 · 다른 글자는 틀린 화면</span>
+        </form>
+      </div>
+    </div>
+
+    <!-- B. 로그인 후 -->
+    <div class="screen" id="admin">
+      <div class="admin">
+        <div class="top">
+          <img src="../mark.png" alt="">
+          <div><b>하나 AI 학원 관리자</b><small>수업용 데모 · 실제 운영 데이터가 아니에요</small></div>
+          <div class="me"><span class="ok">● 관리자로 로그인됨</span><button id="logout">로그아웃</button></div>
+        </div>
+        <div class="tabs"><span class="on new">📢 공지사항</span><span>상담 신청</span><span>GPU PC 예약</span><span>수강 신청</span></div>
+        <div class="tiles">
+          <div class="tile n"><small>공지사항</small><b>3</b></div>
+          <div class="tile"><small>상담 신청</small><b>4</b></div>
+          <div class="tile"><small>GPU 예약</small><b>6</b></div>
+          <div class="tile"><small>수강 신청</small><b>2</b></div>
+        </div>
+        <div class="table">
+          <div><span>번호</span><span>날짜</span><span>제목</span><span>관리</span></div>
+          <div><span>3</span><span>2026-11-18</span><span>11월 개강 안내</span><span>🗑️ 삭제</span></div>
+          <div><span>2</span><span>2026-11-10</span><span>GPU PC 점검 안내</span><span>🗑️ 삭제</span></div>
+          <div><span>1</span><span>2026-11-01</span><span>수강 신청 개시</span><span>🗑️ 삭제</span></div>
+        </div>
+        <p class="sub" style="margin: 10px 0 0;">※ 공지 쓰기 화면은 다음 단계(공지 게시판)에서 시안을 따로 보여 드릴게요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- C. 동작 원리 -->
+  <h2>🔐 이렇게 동작해요</h2>
+  <div class="how">
+    <div class="hs"><div class="n">⌨️</div><b>비밀번호 입력</b><small>관리자 로그인 화면에서</small></div>
+    <div class="hs"><div class="n">🖥️</div><b>서버가 비교</b><small><code>.env</code>의<br><code>ADMIN_PASSWORD</code>와 비교</small></div>
+    <div class="hs"><div class="n">🎫</div><b>로그인 표시 받기</b><small>맞으면 브라우저에<br>로그인 쿠키를 줘요</small></div>
+    <div class="hs"><div class="n">🔓</div><b>관리자 기능 열림</b><small>쿠키가 있을 때만<br>서버가 받아 줘요</small></div>
+  </div>
+  <div class="locks">
+    <div class="lk open"><h3>🌱 누구나 볼 수 있어요</h3>공지사항 목록과 내용 · 홈페이지 모든 안내 페이지<br>상담 · 수강 · 예약 <b>신청하기</b></div>
+    <div class="lk close"><h3>🔒 관리자만 할 수 있어요</h3>공지 쓰기 · 삭제<br>상담 · 수강 · 예약 <b>목록 보기</b> (지금은 누구나 볼 수 있어서 잠가요)</div>
+  </div>
+</main>
+
+<script>
+  // 관리자 로그인 시안: 화면 전환 + 비밀번호 확인 흉내 (실제로는 서버가 .env 와 비교)
+  const $ = id => document.getElementById(id);
+  function show(name) {
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === name));
+    $('url').textContent = name === 'login' ? 'localhost:8080/admin.html' : 'localhost:8080/admin.html  · 로그인됨';
+  }
+  document.querySelectorAll('.switch button').forEach(b => b.onclick = () => show(b.dataset.s));
+  $('eye').onclick = () => { $('pw').type = $('pw').type === 'password' ? 'text' : 'password'; };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const box = $('pwBox');
+    box.classList.remove('bad');
+    if (!$('pw').value) { $('err').textContent = '비밀번호를 넣어 주세요.'; return; }
+    if ($('pw').value === 'hana') { $('err').textContent = ''; $('pw').value = ''; show('admin'); return; }
+    void box.offsetWidth; box.classList.add('bad');
+    $('err').textContent = '비밀번호가 맞지 않아요. 다시 넣어 주세요.';
+  };
+  $('logout').onclick = () => show('login');
+</script>
+</body>
+</html>

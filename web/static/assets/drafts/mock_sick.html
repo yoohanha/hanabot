@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- [시안] 병결 페이지 (규칙은 data/RAG_PLAN.md 그대로: 진단서를 내면 결석을 출석으로 인정 · 한 과정에 2회까지) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>병결 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 병결 한 줄 공식 */
+  .eq { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 22px 18px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .tile { width: 150px; text-align: center; border-radius: 18px; padding: 14px 10px; border: 1.5px solid var(--border); background: var(--card); }
+  .tile .ic { font-size: 34px; line-height: 1.2; }
+  .tile b { display: block; font-size: 15px; margin-top: 4px; } .tile small { display: block; font-size: 12px; color: var(--text-l); margin-top: 2px; }
+  .tile.absent { background: var(--terra-bg); border-color: #EFCDBB; }
+  .tile.paper { background: var(--sky-bg); border-color: #C9E1EE; }
+  .tile.ok { background: var(--green-bg); border-color: #D5E6C6; }
+  .tile.ok b { color: var(--green-d); }
+  .op { font-size: 28px; font-weight: 800; color: var(--text-l); }
+
+  /* 2. 병결 두 번 */
+  .count { display: grid; grid-template-columns: 1fr 1.1fr; gap: 14px; }
+  .slots { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; }
+  .slots .row { display: flex; gap: 14px; justify-content: center; margin: 6px 0 12px; }
+  .slot { width: 110px; height: 128px; border-radius: 18px; border: 2px dashed var(--green-l); background: var(--green-bg); cursor: pointer;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; color: var(--green-d); transition: .15s; }
+  .slot svg { width: 56px; height: 56px; }
+  .slot b { font-size: 13px; }
+  .slot.used { border-style: solid; border-color: var(--border); background: var(--sand); color: var(--text-l); }
+  .slot.used svg { opacity: .35; filter: grayscale(1); }
+  .slots p { margin: 0; text-align: center; font-size: 13px; color: var(--text-l); }
+  .state { border-radius: 20px; padding: 20px 22px; border: 1px solid #D5E6C6; background: var(--green-bg); display: flex; flex-direction: column; justify-content: center; }
+  .state.warn { background: var(--terra-bg); border-color: #EFCDBB; }
+  .state small { font-size: 13px; color: var(--text-l); }
+  .state .big { font-size: 26px; font-weight: 800; margin: 2px 0 6px; color: var(--green-d); }
+  .state.warn .big { color: var(--terra-d); }
+  .state p { margin: 0; font-size: 14px; line-height: 1.7; }
+
+  /* 3. 순서 */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px 10px 16px; position: relative; }
+  .steps::before { content: ''; position: absolute; left: 12%; right: 12%; top: 46px; height: 4px; border-radius: 4px;
+                   background: linear-gradient(90deg, var(--terra), #9CC3D8, var(--green-l), var(--green)); }
+  .step { text-align: center; position: relative; padding: 0 6px; }
+  .step .n { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 8px; background: #fff; border: 2px solid var(--border); position: relative; z-index: 1;
+             display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .step:last-child .n { border-color: var(--green); background: var(--green-bg); }
+  .step b { display: block; font-size: 14px; } .step small { display: block; font-size: 12px; color: var(--text-l); margin-top: 2px; line-height: 1.5; }
+  .step em { font-style: normal; font-size: 11px; color: var(--terra-d); background: var(--terra-bg); border-radius: 99px; padding: 0 7px; }
+
+  /* 4. 자주 묻는 것 */
+  .faq { display: grid; gap: 8px; }
+  details { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 0 18px; }
+  summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--terra); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: '−'; }
+  details p { margin: 0 0 14px; font-size: 14px; color: var(--text-l); line-height: 1.7; }
+  details p b { color: var(--text); }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .count { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 16px; } .steps::before { display: none; }
+    .op { width: 100%; text-align: center; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+  </defs>
+</svg>
+<main>
+  <div class="label">시안 · 병결 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>병결</h1>
+    <p>아파서 빠진 날, 진단서를 내면 출석으로 인정해요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 한 줄 공식 -->
+  <h2>🩺 병결이 뭐예요?</h2>
+  <div class="eq">
+    <div class="tile absent"><div class="ic">🤒</div><b>아파서 결석</b><small>몸이 아파 못 온 날</small></div>
+    <div class="op">+</div>
+    <div class="tile paper"><div class="ic">📄</div><b>진단서</b><small>병원에서 받아 내요</small></div>
+    <div class="op">=</div>
+    <div class="tile ok"><div class="ic">✅</div><b>출석으로 인정</b><small>출석률이 깎이지 않아요</small></div>
+  </div>
+
+  <!-- 2. 두 번까지 -->
+  <h2>🌱 한 과정에 2번까지</h2>
+  <p class="sub">새싹을 눌러 이미 쓴 병결을 표시해 보세요. 남은 횟수를 알려 줘요. (저장하지 않아요)</p>
+  <div class="count">
+    <div class="slots">
+      <div class="row">
+        <button class="slot" data-i="0"><svg><use href="#sprout"/></svg><b>병결 1</b></button>
+        <button class="slot" data-i="1"><svg><use href="#sprout"/></svg><b>병결 2</b></button>
+      </div>
+      <p>기초반(4주)도 실무반(8주)도 한 과정에 2번이에요.</p>
+    </div>
+    <div class="state" id="state">
+      <small id="stUsed"></small>
+      <div class="big" id="stBig"></div>
+      <p id="stText"></p>
+    </div>
+  </div>
+
+  <!-- 3. 순서 -->
+  <h2>📋 병결 인정받는 순서</h2>
+  <div class="steps">
+    <div class="step"><div class="n">📨</div><b>결석 연락</b><small>데스크나 이메일로</small><em>전날 18시까지</em></div>
+    <div class="step"><div class="n">🏥</div><b>진단서 받기</b><small>병원에서<br>진단서를 받아요</small></div>
+    <div class="step"><div class="n">📄</div><b>진단서 내기</b><small>학원에<br>진단서를 내요</small></div>
+    <div class="step"><div class="n">✅</div><b>출석 인정</b><small>그날은 출석으로<br>계산돼요</small></div>
+  </div>
+
+  <!-- 4. 자주 묻는 것 -->
+  <h2>❓ 자주 묻는 것</h2>
+  <div class="faq">
+    <details open><summary>진단서가 없으면요?</summary>
+      <p>병결은 <b>진단서를 냈을 때만</b> 인정돼요. 진단서가 없으면 그날은 결석으로 계산해요.</p></details>
+    <details><summary>세 번째로 아프면요?</summary>
+      <p>병결은 <b>한 과정에 2회까지</b>예요. 세 번째부터는 진단서가 있어도 결석으로 계산해요.</p></details>
+    <details><summary>결석이 많아지면 어떻게 돼요?</summary>
+      <p>수료하려면 <b>출석률 80% 이상</b>이 필요해요. 출석 체크 페이지에서 내 출석률을 계산해 볼 수 있어요.</p></details>
+    <details><summary>결석은 언제까지 알려야 해요?</summary>
+      <p>아파서 빠질 때도 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.</p></details>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn primary">📨 결석 연락하기</a>
+    <a href="#" class="btn green">🌱 내 출석률 계산하기</a>
+    <a href="#" class="btn ghost">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 병결 시안: 새싹 두 개로 남은 병결 횟수 보여 주기 (저장 안 함)
+  const used = [false, false];
+  const $ = id => document.getElementById(id);
+  function update() {
+    const n = used.filter(Boolean).length;
+    document.querySelectorAll('.slot').forEach((s, i) => {
+      s.classList.toggle('used', used[i]);
+      s.querySelector('b').textContent = used[i] ? '썼어요' : `병결 ${i + 1}`;
+    });
+    $('state').classList.toggle('warn', n === 2);
+    $('stUsed').textContent = `이 과정에서 쓴 병결 ${n}회`;
+    $('stBig').textContent = n === 2 ? '다 썼어요' : `${2 - n}번 남았어요`;
+    $('stText').textContent = n === 2
+      ? '이제부터는 진단서가 있어도 결석으로 계산해요. 출석률을 한번 확인해 보세요.'
+      : '아파서 빠지면 진단서를 내 주세요. 그날은 출석으로 인정돼요.';
+  }
+  document.querySelectorAll('.slot').forEach(s => s.onclick = () => { used[s.dataset.i] = !used[s.dataset.i]; update(); });
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- [시안] 수강료 페이지 (금액은 data/RAG_PLAN.md 그대로: 기초반 월 30만 원 · 실무반 월 50만 원 · 할인 · 환불 기준) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>수강료 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 가격표 */
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .price { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 22px 22px 18px; overflow: hidden; }
+  .price.pro { border-color: #EFCDBB; background: linear-gradient(180deg, #FFF8F3, #fff 60%); }
+  .price .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; background: var(--green-bg); color: var(--green-d); }
+  .price.pro .tag { background: var(--terra-bg); color: var(--terra-d); }
+  .price h3 { margin: 10px 0 2px; font-size: 22px; }
+  .price .weeks { font-size: 13px; color: var(--text-l); }
+  .price .won { margin: 14px 0 4px; display: flex; align-items: baseline; gap: 4px; }
+  .price .won small { font-size: 15px; color: var(--text-l); }
+  .price .won b { font-size: 40px; letter-spacing: -.02em; color: var(--green-d); }
+  .price.pro .won b { color: var(--terra-d); }
+  .price .won span { font-size: 17px; font-weight: 700; }
+  .price ul { margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px dashed var(--border); font-size: 13.5px; color: var(--text-l); }
+  .price li { padding: 2px 0 2px 20px; position: relative; } .price li::before { content: '🌱'; position: absolute; left: 0; font-size: 12px; }
+  .price svg { position: absolute; right: 16px; top: 16px; width: 64px; height: 64px; }
+
+  /* 2. 할인 */
+  .discounts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; position: relative; }
+  .disc { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; }
+  .disc .pct { width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; font-weight: 800; font-size: 22px; line-height: 1; }
+  .disc .pct small { font-size: 11px; font-weight: 700; margin-top: 3px; }
+  .disc b { font-size: 16px; } .disc p { margin: 3px 0 0; font-size: 13.5px; color: var(--text-l); line-height: 1.6; }
+  .or { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--bg); border: 1px solid var(--border); border-radius: 99px;
+        padding: 3px 10px; font-size: 12px; font-weight: 700; color: var(--text-l); }
+  .note { margin-top: 10px; font-size: 13px; color: var(--sky-d); background: var(--sky-bg); border-radius: 12px; padding: 9px 14px; }
+
+  /* 3. 계산기 */
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .opts { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .opts b { font-size: 13px; display: block; margin-bottom: 6px; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { font: inherit; font-size: 14px; border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+  .seg button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .opts small { font-size: 11.5px; color: var(--text-l); line-height: 1.5; }
+  .bill { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; box-shadow: 0 8px 24px rgba(107,79,54,.07); }
+  .bill .row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; color: var(--text-l); }
+  .bill .row.minus b { color: var(--terra-d); }
+  .bill .row b { color: var(--text); }
+  .bill hr { border: 0; border-top: 1px dashed var(--border); margin: 8px 0; }
+  .bill .total { display: flex; justify-content: space-between; align-items: baseline; }
+  .bill .total span { font-weight: 700; } .bill .total b { font-size: 30px; color: var(--green-d); }
+  .bill .save { margin-top: 6px; font-size: 13px; color: var(--green); text-align: right; min-height: 18px; }
+  .bill .demo { font-size: 11px; color: var(--text-l); margin-top: 8px; }
+
+  /* 4. 환불 요약 */
+  .refund { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; }
+  .rbar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border-radius: 14px; overflow: hidden; text-align: center; font-size: 13px; }
+  .rbar div { padding: 12px 6px; } .rbar b { display: block; font-size: 18px; }
+  .rbar .a { background: #DCEBCF; color: var(--green-d); } .rbar .b { background: var(--green-bg); color: var(--green-d); }
+  .rbar .c { background: var(--terra-bg); color: var(--terra-d); } .rbar .d { background: var(--sand); color: var(--text-l); }
+  .rlab { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; text-align: center; font-size: 12px; color: var(--text-l); margin-top: 6px; }
+  .refund p { margin: 12px 0 0; font-size: 13px; color: var(--text-l); }
+  .refund a { color: var(--terra-d); font-weight: 700; text-decoration: none; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .prices, .discounts, .calc { grid-template-columns: 1fr; } .or { position: static; transform: none; justify-self: center; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+    <symbol id="tree" viewBox="0 0 48 48"><path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/><circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+  </defs>
+</svg>
+<main>
+  <div class="label">시안 · 수강료 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>수강료</h1>
+    <p>기초반은 월 30만 원, 실무반은 월 50만 원이에요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 가격표 -->
+  <h2>💰 과정별 수강료</h2>
+  <div class="prices">
+    <div class="price">
+      <svg><use href="#sprout"/></svg>
+      <span class="tag">처음 시작</span>
+      <h3>기초반</h3><div class="weeks">4주 과정</div>
+      <div class="won"><small>월</small><b>30</b><span>만 원</span></div>
+      <ul><li>AI 기본 소양 · 생성형 AI 활용</li><li>프롬프트 엔지니어링 · 바이브 코딩</li><li>업무 자동화 · ERP</li></ul>
+    </div>
+    <div class="price pro">
+      <svg><use href="#tree"/></svg>
+      <span class="tag">직접 만들기</span>
+      <h3>실무반</h3><div class="weeks">8주 과정</div>
+      <div class="won"><small>월</small><b>50</b><span>만 원</span></div>
+      <ul><li>Private LLM · RAG · 파인튜닝</li><li>AI 에이전트 · MCP</li><li>에이전틱 AI · AI 윤리와 보안</li></ul>
+    </div>
+  </div>
+
+  <!-- 2. 할인 -->
+  <h2>🏷️ 할인 받는 방법</h2>
+  <div class="discounts">
+    <div class="disc"><div class="pct" style="background: var(--terra-bg); color: var(--terra-d);">50%<small>할인</small></div>
+      <div><b>같은 과정 다시 듣기</b><p>들었던 과정을 한 번 더 들으면<br>수강료를 반값으로 해 드려요.</p></div></div>
+    <div class="or">또는</div>
+    <div class="disc"><div class="pct" style="background: var(--green-bg); color: var(--green-d);">10%<small>할인</small></div>
+      <div><b>친구와 함께 등록</b><p>친구와 같이 등록하면<br>두 사람 모두 10% 할인해요.</p></div></div>
+  </div>
+  <div class="note">💡 할인은 겹쳐서 받을 수 없어요. 둘 중 하나만 골라 받아요.</div>
+
+  <!-- 3. 계산기 -->
+  <h2>🧮 내 수강료 계산해 보기</h2>
+  <p class="sub">과정과 할인을 고르면 한 달에 낼 금액을 보여 줘요.</p>
+  <div class="calc">
+    <div class="opts">
+      <div><b>과정</b><div class="seg" id="course"><button class="on" data-fee="300000">기초반</button><button data-fee="500000">실무반</button></div></div>
+      <div><b>할인</b><div class="seg" id="disc"><button class="on" data-rate="0">할인 없음</button><button data-rate="0.5">다시 듣기 50%</button><button data-rate="0.1">친구와 함께 10%</button></div></div>
+      <small>할인은 하나만 고를 수 있어요. (겹쳐 받을 수 없음)</small>
+    </div>
+    <div class="bill">
+      <div class="row"><span>월 수강료</span><b id="bFee"></b></div>
+      <div class="row minus"><span id="bDiscName">할인</span><b id="bDisc"></b></div>
+      <hr>
+      <div class="total"><span>한 달에 낼 금액</span><b id="bTotal"></b></div>
+      <div class="save" id="bSave"></div>
+      <div class="demo">계산 예시예요. 정확한 금액은 상담이나 데스크에서 확인해 주세요.</div>
+    </div>
+  </div>
+
+  <!-- 4. 환불 요약 -->
+  <h2>↩️ 그만두게 되면 (환불)</h2>
+  <div class="refund">
+    <div class="rbar">
+      <div class="a"><b>전액</b>환불</div>
+      <div class="b"><b>2/3</b>환불</div>
+      <div class="c"><b>1/2</b>환불</div>
+      <div class="d"><b>없음</b>환불 안 됨</div>
+    </div>
+    <div class="rlab"><span>개강 전</span><span>수업 기간 1/3 전</span><span>수업 기간 1/2 전</span><span>1/2 지난 뒤</span></div>
+    <p>데스크에 환불 신청서를 내면 신청한 날부터 7일 안에 처리해요. <a href="#">환불 규정 자세히 →</a></p>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn primary">🎓 수강 신청</a>
+    <a href="#" class="btn green">💬 상담 신청</a>
+    <a href="#" class="btn ghost">🌱 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 수강료 시안: 과정 · 할인(하나만)을 고르면 한 달 금액 계산
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const pick = id => document.querySelector(`#${id} .on`);
+  function update() {
+    const fee = Number(pick('course').dataset.fee);
+    const rate = Number(pick('disc').dataset.rate);
+    const off = Math.round(fee * rate);
+    document.getElementById('bFee').textContent = won(fee);
+    document.getElementById('bDiscName').textContent = rate ? `할인 (${pick('disc').textContent})` : '할인';
+    document.getElementById('bDisc').textContent = off ? '− ' + won(off) : '0원';
+    document.getElementById('bTotal').textContent = won(fee - off);
+    document.getElementById('bSave').textContent = off ? `한 달에 ${won(off)} 아껴요 🌱` : '';
+  }
+  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    update();
+  }));
+  update();
+</script>
+</body>
+</html>

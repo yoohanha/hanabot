@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- [시안] 메인 '나에게 맞는 과정은?' 띠 (내용은 web/data/pages.md 기초반 vs 실무반 표 · 수강료는 RAG_PLAN.md) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>과정 비교 띠 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .opt-title { max-width: 1100px; margin: 34px auto 10px; padding: 0 24px; display: flex; align-items: baseline; gap: 10px; }
+  .opt-title b { font-size: 18px; } .opt-title span { color: var(--text-l); font-size: 13px; }
+  .opt-title .tag { font-size: 12px; font-weight: 700; background: var(--terra); color: #fff; border-radius: 99px; padding: 2px 10px; }
+
+  /* 위아래 맥락 (메인의 빠른 메뉴 · 시간표 자리) */
+  .ctx { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .ctx .wrap { display: flex; gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  .ctx i { flex: 1; height: 38px; border-radius: 12px; background: #F3ECE1; font-style: normal; font-size: 12px; color: var(--text-l); display: flex; align-items: center; justify-content: center; }
+  .ctx.bottom i { height: 54px; }
+  .gap-note { text-align: center; font-size: 11.5px; color: var(--text-l); padding: 4px 0; }
+
+  /* A: 얇은 띠 */
+  .bandA { background: linear-gradient(120deg, #D6906E, #6B9A5B); }
+  .bandA .wrap { display: flex; align-items: center; gap: 16px; height: 72px; }
+  .bandA h2 { margin: 0; color: #fff; font-size: 19px; font-weight: 700; }
+  .bandA h2 small { font-weight: 400; opacity: .9; font-size: 14px; margin-left: 8px; }
+  .bandA a { margin-left: auto; background: #fff; color: var(--terra-d); font-weight: 700; font-size: 14px; text-decoration: none; border-radius: 99px; padding: 8px 18px; white-space: nowrap; }
+
+  /* B: 미니 비교 카드 */
+  .bandB { padding: 22px 0; background: var(--card);
+           background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 26px 26px;
+           border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .bandB .wrap { display: grid; grid-template-columns: 220px 1fr auto 1fr; gap: 14px; align-items: stretch; }
+  .bandB .q { display: flex; flex-direction: column; justify-content: center; }
+  .bandB .q h2 { margin: 0; font-size: 21px; line-height: 1.35; }
+  .bandB .q p { margin: 6px 0 0; font-size: 13px; color: var(--text-l); }
+  .bandB .q p b { color: var(--green-d); }
+  .card { position: relative; display: block; text-decoration: none; color: inherit; background: #fff; border: 2px solid var(--border); border-radius: 20px; padding: 14px 16px 32px 74px; transition: .15s; }
+  .card:hover { border-color: var(--terra); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(107,79,54,.10); }
+  .card svg { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; }
+  .card .tag { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; background: var(--green-bg); color: var(--green-d); }
+  .card.pro .tag { background: var(--terra-bg); color: var(--terra-d); }
+  .card b { display: block; font-size: 18px; margin-top: 4px; }
+  .card .meta { font-size: 12.5px; color: var(--text-l); margin-top: 2px; }
+  .card .who { font-size: 13px; margin-top: 6px; }
+  .card .go { position: absolute; right: 14px; bottom: 12px; font-size: 13px; font-weight: 700; color: var(--terra-d); }
+  .vs { align-self: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+
+  /* C: 질문 버튼 띠 */
+  .bandC { background: linear-gradient(120deg, #D6906E, #6B9A5B); }
+  .bandC .wrap { display: flex; align-items: center; gap: 12px; height: 84px; }
+  .bandC h2 { margin: 0 8px 0 0; color: #fff; font-size: 19px; white-space: nowrap; }
+  .bandC a { flex: 1; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.95); color: var(--text); text-decoration: none; border-radius: 16px; padding: 10px 14px; }
+  .bandC a:hover { background: #fff; }
+  .bandC a span { font-size: 22px; }
+  .bandC a small { display: block; color: var(--text-l); font-size: 12px; }
+  .bandC a b { font-size: 14.5px; }
+  .bandC a em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--terra-d); font-size: 13px; white-space: nowrap; }
+
+  @media (max-width: 800px) {
+    .bandB .wrap { grid-template-columns: 1fr; } .vs { display: none; }
+    .bandA .wrap, .bandC .wrap { height: auto; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    .bandC a { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="sprout" viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="15" ry="5" fill="#D6906E" opacity=".7"/><path d="M24 39 V18" stroke="#6B9A5B" stroke-width="3" stroke-linecap="round"/><path d="M24 22 C15 22 10 16 10 10 C18 10 24 15 24 22 Z" fill="#A8C98A"/><path d="M24 25 C33 25 38 19 38 13 C30 13 24 18 24 25 Z" fill="#8DB878"/></symbol>
+  <symbol id="tree" viewBox="0 0 48 48"><path d="M24 44 V22" stroke="#7A5A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="17" r="12" fill="#8DB878"/><circle cx="15" cy="23" r="8" fill="#A8C98A"/><circle cx="33" cy="23" r="8" fill="#6B9A5B"/><circle cx="20" cy="13" r="2" fill="#F2B09C"/><circle cx="30" cy="19" r="2" fill="#F2B09C"/></symbol>
+</defs></svg>
+
+<!-- A -->
+<div class="opt-title"><b>A. 얇은 띠</b><span>높이만 줄여요 · 200px → 72px</span></div>
+<div class="ctx"><div class="wrap"><i>빠른 메뉴</i><i></i><i></i><i></i><i></i><i></i></div></div>
+<section class="bandA"><div class="wrap">
+  <h2>나에게 맞는 과정은?<small>기초반 vs 실무반</small></h2>
+  <a href="#">비교해 보기 →</a>
+</div></section>
+<div class="ctx bottom"><div class="wrap"><i>이번 주 시간표</i><i>공지 · 일정 · FAQ</i></div></div>
+
+<!-- B -->
+<div class="opt-title"><span class="tag">추천</span><b>B. 미니 비교 카드</b><span>높이는 비슷하게, 띠 안에서 바로 비교해요</span></div>
+<div class="ctx"><div class="wrap"><i>빠른 메뉴</i><i></i><i></i><i></i><i></i><i></i></div></div>
+<section class="bandB"><div class="wrap">
+  <div class="q">
+    <h2>나에게 맞는<br>과정은?</h2>
+    <p>💡 기초반 → 실무반으로 <b>이어 듣는 길</b>이 가장 인기예요</p>
+  </div>
+  <a class="card" href="#">
+    <svg><use href="#sprout"/></svg>
+    <span class="tag">AI 완전 초보</span>
+    <b>기초반</b>
+    <div class="meta">4주 · 월·화 오전 · 월 30만 원</div>
+    <div class="who">AI 개념을 빠르게 익히고 싶은 분</div>
+    <span class="go">자세히 →</span>
+  </a>
+  <div class="vs">VS</div>
+  <a class="card pro" href="#">
+    <svg><use href="#tree"/></svg>
+    <span class="tag">기초반 완료 · 개발 경험</span>
+    <b>실무반</b>
+    <div class="meta">8주 · 월~금 · 월 50만 원</div>
+    <div class="who">로컬 LLM으로 실무 프로젝트를 해보고 싶은 분</div>
+    <span class="go">자세히 →</span>
+  </a>
+</div></section>
+<div class="ctx bottom"><div class="wrap"><i>이번 주 시간표</i><i>공지 · 일정 · FAQ</i></div></div>
+
+<!-- C -->
+<div class="opt-title"><b>C. 질문 버튼 띠</b><span>"나는 어떤 사람?"을 눌러 바로 그 과정으로</span></div>
+<div class="ctx"><div class="wrap"><i>빠른 메뉴</i><i></i><i></i><i></i><i></i><i></i></div></div>
+<section class="bandC"><div class="wrap">
+  <h2>나에게 맞는 과정은?</h2>
+  <a href="#"><span>🌱</span><div><small>AI가 처음이에요</small><b>기초반 · 4주</b></div><em>보기 →</em></a>
+  <a href="#"><span>🌳</span><div><small>기초반을 마쳤거나 개발해 봤어요</small><b>실무반 · 8주</b></div><em>보기 →</em></a>
+</div></section>
+<div class="ctx bottom"><div class="wrap"><i>이번 주 시간표</i><i>공지 · 일정 · FAQ</i></div></div>
+<div style="height: 40px;"></div>
+</body>
+</html>

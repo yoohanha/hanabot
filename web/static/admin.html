@@ -13,24 +13,52 @@
       padding: var(--spacing-2xl);
     }
 
-    .admin-header {
-      background-color: #fee2e2;
-      border-left: 4px solid var(--color-rose);
-      padding: var(--spacing-lg);
-      border-radius: 4px;
-      margin-bottom: var(--spacing-2xl);
-    }
+    /* [2-1] 관리자 상단 바 (브랜드) */
+    .admin-header { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--color-border);
+                    border-radius: 18px; padding: 12px 16px; margin-bottom: var(--spacing-lg); }
+    .admin-header img { width: 42px; }
+    .admin-header h1 { font-size: 18px; margin: 0; color: var(--color-text); }
+    .admin-header p { margin: 0; font-size: 12.5px; color: var(--color-text-light); }
+    .admin-me { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; justify-content: flex-end; }
+    .admin-me .ok { background: var(--color-green-bg); color: #4F7A42; border-radius: 99px; padding: 3px 10px; font-weight: 700; }
+    .admin-me button { font: inherit; font-size: 13px; border: 1.5px solid var(--color-border); background: #fff; border-radius: 99px;
+                       padding: 5px 12px; cursor: pointer; color: var(--color-text); }
+    .admin-me button:hover { border-color: var(--color-wood); color: var(--color-wood-dark); }
+    .admin-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: var(--spacing-lg); }
+    .admin-tile { background: #fff; border: 1px solid var(--color-border); border-radius: 16px; padding: 12px 14px; }
+    .admin-tile small { font-size: 12px; color: var(--color-text-light); }
+    .admin-tile b { display: block; font-size: 26px; color: var(--color-text); }
 
-    .admin-header h1 {
-      color: var(--color-rose);
-      margin: 0 0 var(--spacing-sm) 0;
-    }
-
-    .admin-header p {
-      color: #7f1d1d;
-      margin: 0;
-      font-size: 14px;
-    }
+    /* [2-1] 관리자 로그인 화면 */
+    .admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 30px; box-sizing: border-box;
+                   background-color: var(--color-card);
+                   background-image: linear-gradient(#EADFCC 1px, transparent 1px), linear-gradient(90deg, #EADFCC 1px, transparent 1px);
+                   background-size: 26px 26px; }
+    .admin-login[hidden], .admin-container[hidden] { display: none; }
+    .login-card { width: 360px; max-width: 100%; background: #fff; border: 1px solid var(--color-border); border-radius: 24px;
+                  padding: 26px 26px 22px; text-align: center; box-shadow: 0 14px 34px rgba(107, 79, 54, 0.12); }
+    .login-card .mark { width: 78px; height: 78px; margin: 0 auto 6px; border-radius: 50%; background: #FBECE3; display: flex;
+                        align-items: center; justify-content: center; position: relative; }
+    .login-card .mark img { width: 56px; }
+    .login-card .mark::after { content: '🔒'; position: absolute; right: -4px; bottom: -2px; font-size: 22px; }
+    .login-card .brand { height: 16px; margin: 6px auto 2px; display: block; }
+    .login-card h1 { margin: 2px 0; font-size: 22px; color: var(--color-text); }
+    .login-card p { margin: 0 0 16px; font-size: 13px; color: var(--color-text-light); }
+    .login-field { text-align: left; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+    .login-pw { position: relative; }
+    .login-pw input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 11px 44px 11px 14px;
+                      border: 1.5px solid var(--color-border); border-radius: 14px; background: var(--color-card); outline: none; }
+    .login-pw input:focus { border-color: var(--color-wood); background: #fff; }
+    .login-pw.bad input { border-color: #C0574A; background: #FBEDEA; animation: login-shake 0.3s; }
+    @keyframes login-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .login-pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 18px; cursor: pointer; }
+    .login-err { min-height: 20px; font-size: 12.5px; color: #C0574A; text-align: left; margin-top: 6px; }
+    .login-go { width: 100%; margin-top: 4px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--color-wood);
+                border: 0; border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(214, 144, 110, 0.28); }
+    .login-go:disabled { opacity: 0.6; cursor: default; }
+    .login-foot { margin-top: 14px; display: flex; justify-content: space-between; font-size: 12.5px; }
+    .login-foot a { color: var(--color-wood-dark); text-decoration: none; }
+    .login-foot span { color: var(--color-text-light); }
 
     .admin-tabs {
       display: flex;
@@ -114,12 +142,41 @@
   </style>
 </head>
 <body>
-  <div class="admin-container">
+  <!-- [2-1] 관리자 로그인 화면 (로그인 전에만 보임) -->
+  <div class="admin-login" id="loginView" hidden>
+    <form class="login-card" id="loginForm">
+      <div class="mark"><img src="assets/mark.png?v=20261129-1" alt=""></div>
+      <img class="brand" src="assets/brand_title.png" alt="HANA AI College">
+      <h1>관리자 로그인</h1>
+      <p>공지 쓰기 · 신청 목록은 관리자만 볼 수 있어요</p>
+      <label class="login-field">관리자 비밀번호
+        <div class="login-pw" id="pwBox">
+          <input type="password" id="pw" placeholder="비밀번호를 넣어 주세요" autocomplete="current-password">
+          <button type="button" id="eye" title="비밀번호 보기">👁️</button>
+        </div>
+      </label>
+      <div class="login-err" id="loginErr"></div>
+      <button class="login-go" type="submit" id="loginGo">🔓 들어가기</button>
+      <div class="login-foot"><a href="index.html">← 홈으로</a><span>비밀번호는 학원 데스크에 문의</span></div>
+    </form>
+  </div>
+
+  <div class="admin-container" id="adminView" hidden>
     <a href="index.html" class="back-link">← 메인으로</a>
 
     <div class="admin-header">
-      <h1>⚙️ 수업용 관리자 화면</h1>
-      <p>수업 목적으로만 사용하는 데모 사이트입니다. 실제 운영 데이터가 아닙니다.</p>
+      <img src="assets/mark.png?v=20261129-1" alt="">
+      <div>
+        <h1>하나 AI 학원 관리자</h1>
+        <p>수업용 데모 · 실제 운영 데이터가 아니에요</p>
+      </div>
+      <div class="admin-me"><span class="ok">● 관리자로 로그인됨</span><button id="logout">로그아웃</button></div>
+    </div>
+
+    <div class="admin-tiles">
+      <div class="admin-tile"><small>상담 신청</small><b id="cntConsult">-</b></div>
+      <div class="admin-tile"><small>GPU PC 예약</small><b id="cntReserve">-</b></div>
+      <div class="admin-tile"><small>수강 신청</small><b id="cntEnroll">-</b></div>
     </div>
 
     <div class="admin-tabs">
@@ -212,12 +269,23 @@
       });
     });
 
+    // [2-1] 신청 내용은 사용자가 쓴 글이라 HTML 로 해석되지 않게 바꿔서 넣음
+    const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+
+    // [2-1] 관리자 API 부르기 (로그인이 풀렸으면 로그인 화면으로)
+    async function adminFetch(url) {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (response.status === 401) { showLogin('로그인이 풀렸어요. 다시 들어와 주세요.'); throw new Error('login'); }
+      return response.json();
+    }
+
     // 상담 신청 로드
     async function loadConsults() {
       try {
-        const response = await fetch('/api/consult');
-        const data = await response.json();
+        const data = await adminFetch('/api/consult');
         const consults = data.consults || [];
+        document.getElementById('cntConsult').textContent = consults.length;
 
         let html = '';
         if (consults.length === 0) {
@@ -226,12 +294,12 @@
           consults.forEach(c => {
             const date = new Date(c.created_at).toLocaleDateString('ko-KR');
             html += `<tr>
-              <td><strong>${c.consult_id}</strong></td>
-              <td>${c.student_id}</td>
-              <td>${c.course}</td>
-              <td>${c.desired_time}</td>
+              <td><strong>${esc(c.consult_id)}</strong></td>
+              <td>${esc(c.student_id)}</td>
+              <td>${esc(c.course)}</td>
+              <td>${esc(c.desired_time)}</td>
               <td>${date}</td>
-              <td>${c.inquiry.substring(0, 30)}...</td>
+              <td>${esc(String(c.inquiry || '').substring(0, 30))}...</td>
             </tr>`;
           });
         }
@@ -244,9 +312,9 @@
     // GPU PC 예약 로드
     async function loadReserves() {
       try {
-        const response = await fetch('/api/reserves');
-        const data = await response.json();
+        const data = await adminFetch('/api/reserves');
         const reserves = data.reserves || [];
+        document.getElementById('cntReserve').textContent = reserves.length;
 
         let html = '';
         if (reserves.length === 0) {
@@ -254,12 +322,12 @@
         } else {
           reserves.forEach(r => {
             html += `<tr>
-              <td><strong>${r.reserve_id}</strong></td>
-              <td>${r.student_id}</td>
-              <td>${r.date}</td>
-              <td>${r.start_time}</td>
-              <td>${r.duration}시간</td>
-              <td>GPU-${r.pc_number}</td>
+              <td><strong>${esc(r.reserve_id)}</strong></td>
+              <td>${esc(r.student_id)}</td>
+              <td>${esc(r.date)}</td>
+              <td>${esc(r.start_time)}</td>
+              <td>${esc(r.duration)}시간</td>
+              <td>GPU-${esc(r.pc_number)}</td>
             </tr>`;
           });
         }
@@ -272,9 +340,9 @@
     // 수강 신청 로드
     async function loadEnrolls() {
       try {
-        const response = await fetch('/api/enroll');
-        const data = await response.json();
+        const data = await adminFetch('/api/enroll');
         const enrolls = data.enrolls || [];
+        document.getElementById('cntEnroll').textContent = enrolls.length;
 
         let html = '';
         if (enrolls.length === 0) {
@@ -283,12 +351,12 @@
           enrolls.forEach(e => {
             const date = new Date(e.created_at).toLocaleDateString('ko-KR');
             html += `<tr>
-              <td><strong>${e.enroll_id}</strong></td>
-              <td>${e.student_id}</td>
-              <td>${e.course}</td>
-              <td>${e.months}개월</td>
-              <td>${e.discount_type}</td>
-              <td>${e.final_fee.toLocaleString()}원</td>
+              <td><strong>${esc(e.enroll_id)}</strong></td>
+              <td>${esc(e.student_id)}</td>
+              <td>${esc(e.course)}</td>
+              <td>${esc(e.months)}개월</td>
+              <td>${esc(e.discount_type)}</td>
+              <td>${Number(e.final_fee || 0).toLocaleString()}원</td>
               <td>${date}</td>
             </tr>`;
           });
@@ -299,8 +367,61 @@
       }
     }
 
-    // 초기 로드
-    loadConsults();
+    // [2-1] 로그인 화면 / 관리자 화면 전환
+    function showLogin(message = '') {
+      document.getElementById('adminView').hidden = true;
+      document.getElementById('loginView').hidden = false;
+      document.getElementById('loginErr').textContent = message;
+      document.getElementById('pw').focus();
+    }
+    function showAdmin() {
+      document.getElementById('loginView').hidden = true;
+      document.getElementById('adminView').hidden = false;
+      loadConsults(); loadReserves(); loadEnrolls();   // 개수 카드를 채우려고 세 목록을 모두 불러옴
+    }
+
+    // [2-1] 비밀번호 보기 / 로그인 / 로그아웃
+    document.getElementById('eye').onclick = () => {
+      const pw = document.getElementById('pw');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    };
+    document.getElementById('loginForm').onsubmit = async e => {
+      e.preventDefault();
+      const box = document.getElementById('pwBox'), go = document.getElementById('loginGo');
+      const password = document.getElementById('pw').value;
+      box.classList.remove('bad');
+      if (!password) { document.getElementById('loginErr').textContent = '비밀번호를 넣어 주세요.'; return; }
+      go.disabled = true;
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin', body: JSON.stringify({ password })
+        });
+        const data = await response.json();
+        if (data.ok) { document.getElementById('pw').value = ''; showAdmin(); return; }
+        void box.offsetWidth; box.classList.add('bad');
+        document.getElementById('loginErr').textContent = data.message || '로그인하지 못했어요.';
+      } catch (err) {
+        document.getElementById('loginErr').textContent = '서버에 연결하지 못했어요.';
+      } finally {
+        go.disabled = false;
+      }
+    };
+    document.getElementById('logout').onclick = async () => {
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+      showLogin('로그아웃했어요.');
+    };
+
+    // [2-1] 처음: 이미 로그인되어 있으면 관리자 화면, 아니면 로그인 화면
+    (async () => {
+      try {
+        const me = await (await fetch('/api/admin/me', { credentials: 'same-origin' })).json();
+        if (me.admin) showAdmin();
+        else showLogin(me.ready ? '' : '관리자 비밀번호가 아직 정해지지 않았어요. .env 에 ADMIN_PASSWORD 를 넣어 주세요.');
+      } catch (err) {
+        showLogin('서버에 연결하지 못했어요.');
+      }
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- [시안] 할인 페이지 (규칙은 data/RAG_PLAN.md 그대로: 다시 듣기 50% · 친구와 함께 두 사람 모두 10% · 중복 안 됨) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>할인 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 쿠폰 두 장 */
+  .coupons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .coupon { position: relative; display: grid; grid-template-columns: 112px 1fr; border-radius: 18px; overflow: hidden; background: #fff;
+            border: 1.5px solid var(--border); box-shadow: 0 6px 18px rgba(107,79,54,.07); }
+  .coupon .left { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 6px; border-right: 2px dashed rgba(255,255,255,.8); }
+  .coupon .left b { font-size: 36px; line-height: 1; letter-spacing: -.03em; }
+  .coupon .left small { font-size: 12px; font-weight: 700; margin-top: 4px; }
+  .coupon.re .left { background: var(--terra); color: #fff; }
+  .coupon.fr .left { background: var(--green); color: #fff; }
+  .coupon .right { padding: 16px 18px; }
+  .coupon .right h3 { margin: 0; font-size: 17px; }
+  .coupon .right p { margin: 4px 0 8px; font-size: 13.5px; color: var(--text-l); line-height: 1.6; }
+  .coupon .right .who { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; }
+  .coupon.re .who { background: var(--terra-bg); color: var(--terra-d); }
+  .coupon.fr .who { background: var(--green-bg); color: var(--green-d); }
+  /* 쿠폰 구멍 */
+  .coupon::before, .coupon::after { content: ''; position: absolute; left: 103px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border); }
+  .coupon::before { top: -10px; } .coupon::after { bottom: -10px; }
+
+  /* 2. 나는 어떤 할인? */
+  .quiz { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .qs { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .q b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { font: inherit; font-size: 14px; border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 7px 14px; cursor: pointer; }
+  .seg button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .res { border-radius: 20px; padding: 18px 20px; background: #fff; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .res .badge { align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 12px; background: var(--sand); color: var(--text-l); }
+  .res.re .badge { background: var(--terra); color: #fff; } .res.fr .badge { background: var(--green); color: #fff; }
+  .res h3 { margin: 0; font-size: 20px; }
+  .res .price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .res .price s { color: var(--text-l); font-size: 15px; }
+  .res .price b { font-size: 30px; color: var(--green-d); }
+  .res.re .price b { color: var(--terra-d); }
+  .res p { margin: 0; font-size: 13.5px; color: var(--text-l); line-height: 1.6; }
+  .res .demo { font-size: 11px; }
+
+  /* 3. 친구 할인 그림 */
+  .friends { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+  .pal { text-align: center; }
+  .pal .face { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%; background: var(--green-bg); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .pal b { display: block; font-size: 14px; } .pal small { display: block; font-size: 12.5px; color: var(--text-l); }
+  .pal em { font-style: normal; font-weight: 800; color: var(--green-d); }
+  .plus { font-size: 26px; color: var(--green-l); font-weight: 800; }
+
+  /* 4. 중복 안 됨 */
+  .nodup { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .nd { border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.6; }
+  .nd .mk { width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+  .nd.x { background: var(--sand); } .nd.x .mk { background: #fff; color: #C0574A; }
+  .nd.o { background: var(--green-bg); } .nd.o .mk { background: #fff; color: var(--green-d); }
+  .nd s { color: var(--text-l); }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .coupons, .quiz, .nodup { grid-template-columns: 1fr; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 할인 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>할인</h1>
+    <p>다시 들으면 50%, 친구와 함께면 두 사람 모두 10% 할인해요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 쿠폰 두 장 -->
+  <h2>🏷️ 이런 할인이 있어요</h2>
+  <div class="coupons">
+    <div class="coupon re">
+      <div class="left"><b>50%</b><small>할인</small></div>
+      <div class="right"><h3>같은 과정 다시 듣기</h3><p>들었던 과정을 한 번 더 들으면<br>수강료를 반값으로 해 드려요.</p><span class="who">이미 들은 과정을 다시 들을 때</span></div>
+    </div>
+    <div class="coupon fr">
+      <div class="left"><b>10%</b><small>할인</small></div>
+      <div class="right"><h3>친구와 함께 등록</h3><p>친구와 같이 등록하면<br>두 사람 모두 할인해요.</p><span class="who">두 사람 다 받아요</span></div>
+    </div>
+  </div>
+
+  <!-- 2. 나는 어떤 할인? -->
+  <h2>🤔 나는 어떤 할인을 받을까요?</h2>
+  <p class="sub">질문 두 개에 답하면 받을 수 있는 할인과 한 달 금액을 알려 줘요.</p>
+  <div class="quiz">
+    <div class="qs">
+      <div class="q"><b>어떤 과정을 들어요?</b><div class="seg" id="qCourse"><button class="on" data-fee="300000">기초반 (월 30만 원)</button><button data-fee="500000">실무반 (월 50만 원)</button></div></div>
+      <div class="q"><b>이 과정을 전에 들은 적 있어요?</b><div class="seg" id="qRe"><button data-v="1">네</button><button class="on" data-v="0">아니요</button></div></div>
+      <div class="q"><b>친구와 함께 등록해요?</b><div class="seg" id="qFr"><button data-v="1">네</button><button class="on" data-v="0">아니요</button></div></div>
+    </div>
+    <div class="res" id="res">
+      <span class="badge" id="rBadge"></span>
+      <h3 id="rTitle"></h3>
+      <div class="price"><s id="rOld"></s><b id="rNew"></b></div>
+      <p id="rText"></p>
+      <p class="demo">계산 예시예요. 정확한 금액은 상담이나 데스크에서 확인해 주세요.</p>
+    </div>
+  </div>
+
+  <!-- 3. 친구 할인 -->
+  <h2>👫 친구 할인은 두 사람 모두</h2>
+  <div class="friends">
+    <div class="pal"><div class="face">🙂</div><b>나</b><small>기초반 월 30만 원 → <em>27만 원</em></small></div>
+    <div class="plus">+</div>
+    <div class="pal"><div class="face">😊</div><b>친구</b><small>기초반 월 30만 원 → <em>27만 원</em></small></div>
+  </div>
+
+  <!-- 4. 중복 안 됨 -->
+  <h2>❗ 할인은 하나만</h2>
+  <p class="sub">다시 듣기와 친구 할인을 함께 받을 수는 없어요. 둘 중 하나만 받아요.</p>
+  <div class="nodup">
+    <div class="nd x"><span class="mk">✕</span><div><s>50% + 10% = 60% 할인</s><br>두 할인을 더할 수는 없어요.</div></div>
+    <div class="nd o"><span class="mk">✓</span><div><b>50% 또는 10%</b><br>둘 다 해당되면 더 많이 깎이는 50%가 이득이에요.</div></div>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn ghost">💰 수강료 보기</a>
+    <a href="#" class="btn primary">🎓 수강 신청</a>
+    <a href="#" class="btn green">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 할인 시안: 질문 답에 따라 받을 할인 고르기 (중복 안 됨 → 둘 다면 50%)
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const val = id => document.querySelector(`#${id} .on`).dataset;
+  function update() {
+    const fee = Number(val('qCourse').fee);
+    const re = val('qRe').v === '1', fr = val('qFr').v === '1';
+    const rate = re ? 0.5 : fr ? 0.1 : 0;
+    const box = document.getElementById('res');
+    box.className = 'res' + (re ? ' re' : fr ? ' fr' : '');
+    document.getElementById('rBadge').textContent = re ? '다시 듣기 50%' : fr ? '친구와 함께 10%' : '할인 없음';
+    document.getElementById('rTitle').textContent = rate ? '이 할인을 받을 수 있어요' : '해당하는 할인이 없어요';
+    document.getElementById('rOld').textContent = rate ? won(fee) : '';
+    document.getElementById('rNew').textContent = '월 ' + won(fee * (1 - rate));
+    document.getElementById('rText').textContent =
+      re && fr ? '둘 다 해당되지만 할인은 하나만 받아요. 더 많이 깎이는 다시 듣기 50%를 받아요.'
+      : re ? '같은 과정을 다시 들어서 수강료가 반값이에요.'
+      : fr ? '친구도 똑같이 10% 할인을 받아요.'
+      : '친구와 함께 등록하면 두 사람 모두 10% 할인을 받을 수 있어요.';
+  }
+  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    update();
+  }));
+  update();
+</script>
+</body>
+</html>

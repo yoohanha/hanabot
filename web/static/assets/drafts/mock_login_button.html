@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- [시안] 머리글 로그인 버튼 (알림창 대신 "누구신가요?" 창 · 수강생은 로그인 없이 학번 · 관리자는 관리자 로그인으로) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>로그인 버튼 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 30px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .switch button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 7px 16px; cursor: pointer; }
+  .switch button.on { background: var(--terra); border-color: var(--terra); color: #fff; font-weight: 700; }
+
+  /* 홈페이지 틀 */
+  .frame { position: relative; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--bg); box-shadow: 0 10px 30px rgba(107,79,54,.10); min-height: 580px; }
+  .topline { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-l); padding: 7px 20px; background: #fff; border-bottom: 1px solid var(--border); }
+  .head { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--border); }
+  .head img { height: 34px; }
+  .head nav { display: flex; gap: 18px; font-size: 14px; font-weight: 700; margin-left: 10px; }
+  .head .right { margin-left: auto; display: flex; gap: 10px; }
+  .hbtn { font: inherit; font-size: 14px; font-weight: 700; border-radius: 12px; padding: 9px 16px; cursor: pointer; border: 1.5px solid var(--terra); }
+  .hbtn.bot { background: var(--terra); color: #fff; }
+  .hbtn.login { background: #fff; color: var(--terra-d); }
+  .hbtn.admin { background: var(--green-bg); color: var(--green-d); border-color: #BFD8AE; }
+  .hbtn.admin::before { content: '● '; color: var(--green); }
+  .hero { margin: 24px 20px; height: 300px; border-radius: 20px; background: linear-gradient(135deg, #F6EEE2, #EEF5E6); display: flex; align-items: center; justify-content: center; color: var(--text-l); font-size: 14px; }
+
+  /* 누구신가요? 창 */
+  .dim { position: absolute; inset: 0; background: rgba(62,58,53,.38); display: flex; align-items: flex-start; justify-content: flex-end; padding: 76px 20px 20px; }
+  .dim[hidden] { display: none; }
+  .who { width: 420px; background: #fff; border-radius: 22px; padding: 18px 18px 14px; box-shadow: 0 18px 44px rgba(62,58,53,.25); position: relative; }
+  .who::before { content: ''; position: absolute; top: -8px; right: 46px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+  .who .t { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .who .t img { width: 38px; }
+  .who .t b { font-size: 17px; } .who .t small { display: block; font-size: 12.5px; color: var(--text-l); }
+  .who .x { margin-left: auto; border: 0; background: none; font-size: 20px; color: var(--text-l); cursor: pointer; align-self: flex-start; }
+  .opt { border-radius: 18px; padding: 14px; margin-top: 10px; display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; }
+  .opt.st { background: var(--green-bg); border: 1px solid #D5E6C6; }
+  .opt.ad { background: var(--card); border: 1px solid var(--border); }
+  .opt .ic { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 23px; }
+  .opt b { font-size: 15px; display: block; } .opt p { margin: 3px 0 10px; font-size: 13px; color: var(--text-l); line-height: 1.6; }
+  .opt code { font-family: inherit; font-weight: 700; color: var(--green-d); background: #fff; border-radius: 6px; padding: 0 6px; }
+  .opt .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sbtn { font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 6px 12px; text-decoration: none; display: inline-block; }
+  .sbtn.g { background: var(--green); color: #fff; } .sbtn.gl { background: #fff; color: var(--green-d); border: 1.5px solid #BFD8AE; }
+  .sbtn.t { background: var(--terra); color: #fff; }
+  .who .note { margin-top: 10px; font-size: 11.5px; color: var(--text-l); text-align: center; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .nt { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; font-size: 13.5px; line-height: 1.8; }
+  .nt h3 { margin: 0 0 4px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 머리글 로그인 버튼</div>
+  <div class="switch">
+    <button class="on" data-s="open">① 로그인 버튼을 누르면</button>
+    <button data-s="admin">② 관리자로 로그인했을 때</button>
+  </div>
+
+  <div class="frame">
+    <div class="topline"><span>평일 09:00-21:00 | 상담 10:00-18:00 | 주말·공휴일 휴원</span><span>수강 상담 신청 · 오시는 길 · 단체 교육 문의</span></div>
+    <div class="head">
+      <img src="../logo.png" alt="하나 AI 학원">
+      <nav><span>교육 과정</span><span>학원 안내</span><span>수강 안내</span></nav>
+      <div class="right">
+        <button class="hbtn bot">하나봇에게 묻기</button>
+        <button class="hbtn login" id="loginBtn">로그인</button>
+      </div>
+    </div>
+    <div class="hero">(메인 화면)</div>
+
+    <!-- 누구신가요? 창 -->
+    <div class="dim" id="dim">
+      <div class="who" role="dialog" aria-label="로그인 안내">
+        <div class="t"><img src="../mark.png" alt=""><div><b>누구신가요?</b><small>하나 AI 학원은 수업용 데모 사이트예요</small></div><button class="x" id="close" aria-label="닫기">×</button></div>
+        <div class="opt st"><div class="ic">🎓</div>
+          <div><b>수강생이에요</b><p>로그인 없이 바로 쓸 수 있어요.<br>신청할 때 가상 학번 <code>HANA-001</code> 처럼 학번만 넣어요.</p>
+            <div class="row"><a class="sbtn g" href="#">🎓 수강 신청</a><a class="sbtn gl" href="#">💬 상담 신청</a><a class="sbtn gl" href="#">🖥️ GPU 예약</a></div></div></div>
+        <div class="opt ad"><div class="ic">🔑</div>
+          <div><b>관리자예요</b><p>공지 쓰기 · 신청 목록 보기는<br>관리자 비밀번호로 들어가요.</p>
+            <div class="row"><a class="sbtn t" href="#">🔓 관리자 로그인</a></div></div></div>
+        <div class="note">이름 · 전화번호는 받지 않아요 · 학번과 이메일만 써요</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>📝 이렇게 바뀌어요</h2>
+  <div class="notes">
+    <div class="nt"><h3>① 로그인 버튼을 누르면</h3>알림창 대신 버튼 아래로 <b>"누구신가요?"</b> 창이 떠요.<br>수강생은 신청 버튼으로 바로 가고, 관리자는 관리자 로그인 화면으로 가요.<br>바깥을 누르거나 × · Esc 로 닫아요.</div>
+    <div class="nt"><h3>② 관리자로 로그인했을 때</h3>버튼이 초록 <b>"● 관리자"</b> 로 바뀌어요.<br>누르면 바로 관리자 화면으로 가요.<br>(서버에 "지금 관리자인가?"를 물어서 정해요)</div>
+  </div>
+</main>
+
+<script>
+  // 로그인 버튼 시안: ① 누구신가요? 창 열고 닫기 ② 관리자 상태 버튼
+  const $ = id => document.getElementById(id);
+  function show(s) {
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    const btn = $('loginBtn');
+    if (s === 'admin') { btn.className = 'hbtn admin'; btn.textContent = '관리자'; $('dim').hidden = true; }
+    else { btn.className = 'hbtn login'; btn.textContent = '로그인'; $('dim').hidden = false; }
+  }
+  document.querySelectorAll('.switch button').forEach(b => b.onclick = () => show(b.dataset.s));
+  $('loginBtn').onclick = () => { if (btn().textContent === '로그인') $('dim').hidden = !$('dim').hidden; };
+  const btn = () => $('loginBtn');
+  $('close').onclick = () => { $('dim').hidden = true; };
+  $('dim').onclick = e => { if (e.target === $('dim')) $('dim').hidden = true; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('dim').hidden = true; });
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- [시안] 메인 공지 · 일정 · FAQ 탭 (공지 · 일정은 게시판과 같은 /api/notices 를 그대로 읽음 · FAQ 답은 자주 묻는 질문 페이지와 같은 글) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>메인 공지·일정·FAQ 탭 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  .label { max-width: 1100px; margin: 24px auto 10px; padding: 0 24px; font-size: 12px; color: var(--text-l); letter-spacing: .1em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .label button { font: inherit; font-size: 12px; letter-spacing: 0; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 3px 12px; cursor: pointer; }
+  .label .src { margin-left: auto; letter-spacing: 0; }
+  section { background: #fff; padding: 40px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .grid { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .ph h2 { margin: 0 0 16px; font-size: 28px; }
+  .ph div { height: 210px; border-radius: 12px; background: #F7F3EC; display: flex; align-items: center; justify-content: center; color: var(--text-l); font-size: 13px; }
+
+  /* 탭 (지금 메인과 같은 모양 + 숫자) */
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .tab-btn { background: none; border: 0; padding: 12px 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--text-l); cursor: pointer; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; }
+  .tab-btn.active { color: var(--terra); border-bottom-color: var(--terra); }
+  .tab-btn .cnt { font-size: 11px; font-weight: 700; background: var(--sand); color: var(--text-l); border-radius: 99px; padding: 1px 7px; }
+  .tab-btn.active .cnt { background: var(--terra-bg); color: var(--terra-d); }
+  .pane { display: none; } .pane.active { display: block; }
+
+  /* 공지 · 일정 줄 (게시판과 같은 분류 색) */
+  .row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 13px 4px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; border-radius: 10px; }
+  .row:hover { background: #FFFBF6; }
+  .row:hover b { color: var(--terra-d); }
+  .tag { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+  .tag.c공지 { background: var(--terra-bg); color: var(--terra-d); }
+  .tag.c안내 { background: var(--green-bg); color: var(--green-d); }
+  .tag.c일정 { background: var(--sky-bg); color: var(--sky-d); }
+  .row b { display: block; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row small { display: block; font-size: 12.5px; color: var(--text-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .row .date { font-size: 12.5px; color: var(--text-l); white-space: nowrap; }
+  .row.pin { background: #FFFDF5; }
+  /* 일정은 날짜를 달력 모양으로 */
+  .cal { width: 46px; text-align: center; border: 1.5px solid #C9E1EE; border-radius: 10px; overflow: hidden; line-height: 1.2; }
+  .cal i { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; background: var(--sky-bg); color: var(--sky-d); padding: 2px 0; }
+  .cal span { display: block; font-size: 17px; font-weight: 800; padding: 2px 0 3px; }
+  .empty { text-align: center; color: var(--text-l); font-size: 14px; padding: 26px 0; border-bottom: 1px solid var(--border); }
+  .empty span { display: block; font-size: 26px; margin-bottom: 4px; }
+
+  /* FAQ: 누르면 답이 펼쳐짐 */
+  .faq { border-bottom: 1px solid var(--border); }
+  .faq button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 13px 4px; cursor: pointer; }
+  .faq button .q { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--terra-bg); color: var(--terra-d); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .faq button .arr { margin-left: auto; color: var(--text-l); transition: transform .2s; }
+  .faq.open button .arr { transform: rotate(180deg); }
+  .faq .a { display: none; margin: 0 4px 12px 38px; font-size: 14px; line-height: 1.6; background: var(--sand); border-radius: 12px; padding: 10px 12px; }
+  .faq .a a { color: var(--terra-d); font-weight: 700; text-decoration: none; font-size: 13px; margin-left: 6px; white-space: nowrap; }
+  .faq.open .a { display: block; }
+
+  .more { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .more a { font-size: 13.5px; font-weight: 700; color: var(--terra-d); text-decoration: none; }
+  .loading { color: var(--text-l); font-size: 14px; padding: 26px 0; text-align: center; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; gap: 24px; } .ph { display: none; } .row small { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="label">시안 · 메인 공지 · 일정 · FAQ 탭
+  <button id="demoAdd">시안에서만: 게시판에 '일정' 글 하나 써 본 것처럼 보기</button>
+  <span class="src" id="src">게시판 글을 불러오는 중...</span>
+</div>
+<section>
+  <div class="grid">
+    <div class="ph"><h2>이번 주 시간표</h2><div>(시간표는 지금 그대로)</div></div>
+    <div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="notice">공지 <span class="cnt" id="cNotice">-</span></button>
+        <button class="tab-btn" data-tab="schedule">일정 <span class="cnt" id="cSchedule">-</span></button>
+        <button class="tab-btn" data-tab="faq">FAQ</button>
+      </div>
+      <div class="pane active" id="notice"><div class="loading">불러오는 중…</div></div>
+      <div class="pane" id="schedule"><div class="loading">불러오는 중…</div></div>
+      <div class="pane" id="faq"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 메인 탭 시안: 공지 · 일정은 게시판(/api/notices)과 같은 글을 그대로 씀 → 게시판에 쓰면 메인도 바뀜
+  const $ = id => document.getElementById(id);
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+  let notices = [];
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  // FAQ: 자주 묻는 질문 페이지와 같은 글 (지금 메인에 있던 5개 질문)
+  const FAQ = [
+    ['지각 몇 번이면 결석이야?', '수업 시작 후 10분이 넘어서 들어오면 지각이에요. <b>지각 3회는 결석 1회</b>로 처리해요.'],
+    ['수료하려면 출석률이 얼마나 돼야 해?', '출석률이 <b>80% 이상</b>이면 과정이 끝날 때 수료증을 받아요.'],
+    ['수강료는 얼마야?', '기초반은 <b>월 30만 원</b>, 실무반은 <b>월 50만 원</b>이에요.'],
+    ['GPU PC는 하루에 몇 시간 쓸 수 있어?', '2시간 단위로 예약하고, 한 사람이 하루 <b>최대 4시간</b>까지 써요.'],
+    ['결석은 언제까지 알려야 해?', '결석할 때는 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.']
+  ];
+
+  const row = n => `<a class="row${n.pin ? ' pin' : ''}" href="#" title="공지사항에서 이 글 열기">
+      <span class="tag c${esc(n.cat)}">${esc(n.cat)}</span>
+      <span style="min-width:0"><b>${n.pin ? '📌 ' : ''}${esc(n.title)}</b><small>${esc(n.body)}</small></span>
+      <span class="date">${esc(n.date)}</span></a>`;
+  const calRow = n => {
+    const d = new Date(n.date + 'T00:00');
+    return `<a class="row" href="#" title="공지사항에서 이 글 열기">
+      <span class="cal"><i>${d.getMonth() + 1}월</i><span>${d.getDate()}</span></span>
+      <span style="min-width:0"><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span>
+      <span class="date">${WEEK[d.getDay()]}요일</span></a>`;
+  };
+
+  function draw() {
+    // 게시판과 같은 순서: 고정 글 먼저 → 날짜 → 번호 (최신이 위)
+    const sorted = [...notices].sort((a, b) => (b.pin - a.pin) || b.date.localeCompare(a.date) || b.id - a.id);
+    const top = sorted.slice(0, 3);
+    const sch = sorted.filter(n => n.cat === '일정').slice(0, 3);
+    $('cNotice').textContent = notices.length;
+    $('cSchedule').textContent = sch.length;
+    $('notice').innerHTML = (top.length ? top.map(row).join('') : '<div class="empty"><span>📭</span>아직 공지가 없어요</div>')
+      + '<div class="more"><a href="#">공지사항 전체 보기 →</a></div>';
+    $('schedule').innerHTML = (sch.length ? sch.map(calRow).join('') : '<div class="empty"><span>🗓️</span>등록된 일정이 없어요</div>')
+      + '<div class="more"><a href="#">일정 전체 보기 →</a></div>';
+  }
+
+  $('faq').innerHTML = FAQ.map(([q, a]) => `<div class="faq"><button type="button"><span class="q">Q</span>${q}<span class="arr">▾</span></button>
+      <div class="a">${a}<a href="#">자세히 →</a></div></div>`).join('')
+    + '<div class="more"><a href="#">자주 묻는 질문 전체 보기 →</a></div>';
+  $('faq').addEventListener('click', e => {
+    const b = e.target.closest('.faq > button'); if (!b) return;
+    const f = b.parentElement, was = f.classList.contains('open');
+    document.querySelectorAll('.faq').forEach(x => x.classList.remove('open'));
+    if (!was) f.classList.add('open');
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
+  });
+  $('demoAdd').onclick = () => {
+    notices.push({ id: 999, cat: '일정', title: '1기 수료식 (예시 글)', body: '관리자가 게시판에 일정 글을 쓰면 메인 일정 탭에도 바로 나와요.', date: '2026-12-26', pin: false });
+    $('demoAdd').disabled = true; $('demoAdd').textContent = '✅ 일정 글을 더했어요 (일정 탭을 눌러 보세요)';
+    draw();
+  };
+
+  fetch('/api/notices').then(r => r.json()).then(d => {
+    notices = d.notices || [];
+    $('src').textContent = `✅ 지금 게시판 글 ${notices.length}개를 그대로 읽었어요`;
+    draw();
+  }).catch(() => { $('src').textContent = '⚠️ 게시판 글을 읽지 못했어요'; draw(); });
+</script>
+</body>
+</html>

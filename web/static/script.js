@@ -157,6 +157,71 @@ async function loadScheduleData() {
 }
 
 // 초기화
+// [2-1] 머리글 로그인 버튼
+//       수강생은 로그인 없이 학번으로 신청 → 바로 가는 버튼 · 관리자는 관리자 로그인 화면(admin.html)으로
+function initializeLoginButton() {
+  const loginBtn = document.querySelector('.btn-login');
+  if (!loginBtn) return;
+
+  // 누구신가요? 창 (처음 누를 때 한 번만 만듦)
+  let dim = null;
+  const close = () => { if (dim) dim.hidden = true; };
+  const open = () => {
+    if (!dim) {
+      dim = document.createElement('div');
+      dim.className = 'who-dim';
+      dim.innerHTML = `
+        <div class="who-pop" role="dialog" aria-label="로그인 안내">
+          <div class="who-head">
+            <img src="assets/mark.png?v=20261129-1" alt="">
+            <div><b>누구신가요?</b><small>하나 AI 학원은 수업용 데모 사이트예요</small></div>
+            <button class="who-x" aria-label="닫기">×</button>
+          </div>
+          <div class="who-opt student"><div class="ic">🎓</div>
+            <div><b>수강생이에요</b>
+              <p>로그인 없이 바로 쓸 수 있어요.<br>신청할 때 가상 학번 <code>HANA-001</code> 처럼 학번만 넣어요.</p>
+              <div class="row">
+                <a class="who-btn green" href="page.html?id=수강신청">🎓 수강 신청</a>
+                <a class="who-btn light" href="page.html?id=상담신청">💬 상담 신청</a>
+                <a class="who-btn light" href="page.html?id=GPU예약">🖥️ GPU 예약</a>
+              </div></div></div>
+          <div class="who-opt admin"><div class="ic">🔑</div>
+            <div><b>관리자예요</b>
+              <p>공지 쓰기 · 신청 목록 보기는<br>관리자 비밀번호로 들어가요.</p>
+              <div class="row"><a class="who-btn terra" href="admin.html">🔓 관리자 로그인</a></div></div></div>
+          <div class="who-note">이름 · 전화번호는 받지 않아요 · 학번과 이메일만 써요</div>
+        </div>`;
+      document.body.appendChild(dim);
+      dim.addEventListener('click', e => { if (e.target === dim) close(); });
+      dim.querySelector('.who-x').addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    }
+    // 버튼 바로 아래 오른쪽에 맞춰 띄움
+    const r = loginBtn.getBoundingClientRect();
+    const pop = dim.querySelector('.who-pop');
+    pop.style.top = `${r.bottom + 12}px`;
+    pop.style.right = `${Math.max(12, window.innerWidth - r.right)}px`;
+    dim.hidden = false;
+  };
+
+  loginBtn.addEventListener('click', () => {
+    if (loginBtn.classList.contains('is-admin')) { location.href = 'admin.html'; return; }
+    if (dim && !dim.hidden) close(); else open();
+  });
+  window.addEventListener('resize', close);
+
+  // 관리자로 로그인되어 있으면 버튼을 "● 관리자"로 (서버에 물어봄)
+  fetch('/api/admin/me', { credentials: 'same-origin' })
+    .then(r => r.json())
+    .then(me => {
+      if (!me.admin) return;
+      loginBtn.classList.add('is-admin');
+      loginBtn.textContent = '관리자';
+      loginBtn.setAttribute('aria-label', '관리자 화면으로');
+    })
+    .catch(() => {});
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   console.log('하나 AI 학원 웹사이트 로드됨');
 
@@ -167,13 +232,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // 메뉴 초기화
   safe(initializeMenu);
 
-  // [3-6] 로그인 버튼
-  const loginBtn = document.querySelector('.btn-login');
-  if (loginBtn) {
-    loginBtn.addEventListener('click', function() {
-      alert('수업용 데모 사이트라 로그인이 없어요.\n신청은 가상 학번으로 해요.\n예: HANA-001');
-    });
-  }
+  // [3-6] 로그인 버튼  ([2-1] 알림창 대신 "누구신가요?" 창 · 관리자로 로그인했으면 "● 관리자")
+  safe(initializeLoginButton);
+
+  // [2-1] 메인 공지 탭을 공지 게시판 글로
+  safe(loadMainTabs);   // [2-1] 공지 · 일정 · FAQ 탭
 
   // [3-6] 관리자 화면 접근
   const adminLink = document.createElement('a');
@@ -369,6 +432,81 @@ function initializeTabs() {
       document.getElementById(tabName).classList.add('active');
     });
   });
+}
+
+// [2-1] 메인 공지 · 일정 · FAQ 탭
+//   공지 · 일정은 공지사항 게시판(/api/notices)과 같은 글 → 게시판에 쓰면 메인도 같이 바뀜
+//   FAQ 답은 자주 묻는 질문 페이지와 같은 글
+const MAIN_FAQ = [
+  ['지각 몇 번이면 결석이야?', '수업 시작 후 10분이 넘어서 들어오면 지각이에요. <b>지각 3회는 결석 1회</b>로 처리해요.'],
+  ['수료하려면 출석률이 얼마나 돼야 해?', '출석률이 <b>80% 이상</b>이면 과정이 끝날 때 수료증을 받아요.'],
+  ['수강료는 얼마야?', '기초반은 <b>월 30만 원</b>, 실무반은 <b>월 50만 원</b>이에요.'],
+  ['GPU PC는 하루에 몇 시간 쓸 수 있어?', '2시간 단위로 예약하고, 한 사람이 하루 <b>최대 4시간</b>까지 써요.'],
+  ['결석은 언제까지 알려야 해?', '결석할 때는 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.']
+];
+
+function loadMainTabs() {
+  const noticeBox = document.getElementById('notice');
+  const scheduleBox = document.getElementById('schedule');
+  const faqBox = document.getElementById('tabFaq');
+  if (!noticeBox || !scheduleBox) return;
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const link = n => `page.html?id=공지사항&open=${encodeURIComponent(n.id)}`;
+  const more = (href, text) => `<div class="tab-more"><a href="${href}">${text}</a></div>`;
+
+  // 공지 줄: 분류 표시 + 제목 + 한 줄 미리보기 + 날짜
+  const row = n => `<a class="tab-row${n.pin ? ' pin' : ''}" href="${link(n)}">
+      <span class="tab-tag c${esc(n.cat)}">${esc(n.cat)}</span>
+      <span class="tab-main"><b>${n.pin ? '📌 ' : ''}${esc(n.title)}</b><small>${esc(String(n.body).split('\n')[0])}</small></span>
+      <span class="tab-when">${esc(n.date)}</span></a>`;
+  // 일정 줄: 날짜를 작은 달력 모양으로
+  const calRow = n => {
+    const [y, m, d] = String(n.date).split('-').map(Number);
+    const day = new Date(y, m - 1, d).getDay();
+    return `<a class="tab-row" href="${link(n)}">
+      <span class="tab-cal"><i>${m}월</i><span>${d}</span></span>
+      <span class="tab-main"><b>${esc(n.title)}</b><small>${esc(String(n.body).split('\n')[0])}</small></span>
+      <span class="tab-when">${WEEK[day]}요일</span></a>`;
+  };
+
+  // FAQ: 누르면 답이 펼쳐짐 (하나만 열림)
+  if (faqBox) {
+    faqBox.innerHTML = MAIN_FAQ.map(([q, a]) => `<div class="tab-qa">
+        <button type="button" aria-expanded="false"><span class="q">Q</span><span>${q}</span><span class="arr">▾</span></button>
+        <div class="tab-ans">${a}<a href="page.html?id=FAQ&q=${encodeURIComponent(q)}">자세히 →</a></div></div>`).join('');
+    faqBox.addEventListener('click', e => {
+      const b = e.target.closest('.tab-qa > button');
+      if (!b) return;
+      const qa = b.parentElement;
+      const was = qa.classList.contains('open');
+      faqBox.querySelectorAll('.tab-qa').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+      if (!was) { qa.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+    });
+  }
+
+  fetch('/api/notices')
+    .then(r => r.json())
+    .then(data => {
+      // 서버가 이미 게시판 순서(고정 글 → 최신)로 줌
+      const all = data.notices || [];
+      const top = all.slice(0, 3);
+      const sch = all.filter(n => n.cat === '일정').slice(0, 3);
+      const cntN = document.getElementById('tabCntNotice');
+      const cntS = document.getElementById('tabCntSchedule');
+      if (cntN) cntN.textContent = all.length;
+      if (cntS) cntS.textContent = all.filter(n => n.cat === '일정').length;
+      noticeBox.innerHTML = (top.length ? top.map(row).join('') : '<div class="tab-empty"><span>📭</span>아직 공지가 없어요</div>')
+        + more('page.html?id=공지사항', '공지사항 전체 보기 →');
+      scheduleBox.innerHTML = (sch.length ? sch.map(calRow).join('') : '<div class="tab-empty"><span>🗓️</span>등록된 일정이 없어요</div>')
+        + more('page.html?id=공지사항&cat=일정', '일정 전체 보기 →');
+    })
+    .catch(() => {
+      const fail = '<div class="tab-empty"><span>🌧️</span>글을 불러오지 못했어요</div>';
+      noticeBox.innerHTML = fail + more('page.html?id=공지사항', '공지사항 보기 →');
+      scheduleBox.innerHTML = fail + more('page.html?id=공지사항', '공지사항 보기 →');
+    });
 }
 
 // [2-1] 떠 있는 버튼
@@ -754,6 +892,9 @@ async function sendAgentMessage(question, studentId) {
   const studentIdInput = document.getElementById('studentIdInput');
   const studentId = document.getElementById('studentId');
   const approvalCard = document.getElementById('approvalCard');
+
+  // [2-1] 채팅창이 없는 페이지(기초반·실무반)는 건너뜀 → 아래 코드(스크롤 감지 등)가 멈추지 않게
+  if (!agentModeBar || !agentModeToggle) return;
 
   // [5-5] 모든 페이지에서 에이전트 모드 바 표시
   agentModeBar.style.display = 'block';

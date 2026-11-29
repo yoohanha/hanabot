@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!-- [시안] 실습실 이용 시간 페이지 (data/RAG_PLAN.md 그대로: 102 실습실 평일 09~21시 · 수업 없는 시간 자습 · 오후 수업 14~17시는 102 · GPU 2시간 단위 하루 4시간 · 음식 금지, 뚜껑 있는 물 OK) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>실습실 이용 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 1. 지금 실습실 */
+  .now { display: grid; grid-template-columns: 220px 1fr; gap: 14px; }
+  .door { border-radius: 20px; padding: 18px; text-align: center; background: var(--green-bg); border: 1px solid #D5E6C6; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+  .door.class { background: var(--terra-bg); border-color: #EFCDBB; }
+  .door.closed { background: var(--sand); border-color: var(--border); }
+  .door .room { width: 70px; height: 82px; border-radius: 10px 10px 4px 4px; background: #fff; border: 2px solid var(--green); position: relative; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--green-d); font-size: 18px; margin-bottom: 6px; }
+  .door.class .room { border-color: var(--terra); color: var(--terra-d); }
+  .door.closed .room { border-color: #B5AB9C; color: var(--text-l); }
+  .door .room::after { content: ''; position: absolute; right: 9px; top: 44px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .door small { font-size: 12.5px; color: var(--text-l); }
+  .door b { font-size: 18px; }
+  .door span { font-size: 13px; color: var(--text-l); }
+  .day { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; }
+  .day .head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-l); margin-bottom: 10px; }
+  .day .head b { color: var(--text); font-size: 15px; }
+  .tl { position: relative; height: 54px; }
+  .tl .seg { position: absolute; top: 0; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; }
+  .tl .free { background: var(--green-bg); color: var(--green-d); border: 1px solid #D5E6C6; }
+  .tl .busy { background: var(--terra-bg); color: var(--terra-d); border: 1px solid #EFCDBB; }
+  .tl .hr { position: absolute; top: 38px; font-size: 11px; color: var(--text-l); transform: translateX(-50%); }
+  .tl .nowline { position: absolute; top: -6px; width: 3px; height: 46px; background: var(--sky-d); border-radius: 3px; transform: translateX(-50%); }
+  .tl .nowline::before { content: '지금'; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--sky-d); white-space: nowrap; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-l); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+  /* 2. 강의실 두 곳 */
+  .rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rm { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; }
+  .rm .t { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .rm .no { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
+  .rm.r101 .no { background: var(--sky-bg); color: var(--sky-d); } .rm.r102 .no { background: var(--green-bg); color: var(--green-d); }
+  .rm .t b { font-size: 16px; } .rm .t small { display: block; font-size: 12.5px; color: var(--text-l); }
+  .rm ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+  .rm li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed var(--border); }
+  .rm li span { color: var(--text-l); }
+  .rm li b.free { color: var(--green-d); } .rm li b.busy { color: var(--terra-d); }
+
+  /* 3. 실습실 약속 */
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .rule { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 12px; text-align: center; }
+  .rule .ic { width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; position: relative; }
+  .rule .ic.no::after { content: ''; position: absolute; inset: 6px; border: 3px solid #C0574A; border-radius: 50%; background: linear-gradient(45deg, transparent 45%, #C0574A 45%, #C0574A 55%, transparent 55%); opacity: .8; }
+  .rule b { display: block; font-size: 14px; } .rule small { display: block; font-size: 12px; color: var(--text-l); margin-top: 3px; line-height: 1.5; }
+
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--terra); }
+  .btn.primary { background: var(--terra); color: #fff; box-shadow: 0 4px 12px rgba(214,144,110,.28); }
+  .btn.ghost { background: #fff; color: var(--terra-d); }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (max-width: 760px) {
+    .now, .rooms { grid-template-columns: 1fr; } .rules { grid-template-columns: 1fr 1fr; }
+    .hero { padding-right: 30px; } .hero .art { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 실습실 이용 시간 페이지</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>실습실 이용</h1>
+    <p>102 실습실은 평일 09:00 ~ 21:00 · 수업 없는 시간엔 자습해요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <!-- 1. 지금 실습실 -->
+  <h2>🚪 지금 102 실습실은?</h2>
+  <div class="now">
+    <div class="door" id="door">
+      <div class="room">102</div>
+      <small id="dWhen"></small>
+      <b id="dState"></b>
+      <span id="dNext"></span>
+    </div>
+    <div class="day">
+      <div class="head"><b>평일 하루</b><span>09:00 ~ 21:00</span></div>
+      <div class="tl" id="tl">
+        <div class="seg free" style="left: 0%; width: calc(41.67% - 3px);">자습 가능</div>
+        <div class="seg busy" style="left: 41.67%; width: calc(25% - 3px);">오후 수업</div>
+        <div class="seg free" style="left: 66.67%; width: 33.33%;">자습 가능</div>
+        <div class="hr" style="left: 0%">09</div><div class="hr" style="left: 41.67%">14</div>
+        <div class="hr" style="left: 66.67%">17</div><div class="hr" style="left: 100%">21</div>
+        <div class="nowline" id="nowLine"></div>
+      </div>
+      <div class="legend"><span><i style="background: var(--green-bg); border: 1px solid #D5E6C6;"></i>자습할 수 있어요</span><span><i style="background: var(--terra-bg); border: 1px solid #EFCDBB;"></i>수업 중 (14:00 ~ 17:00)</span></div>
+    </div>
+  </div>
+
+  <!-- 2. 강의실 두 곳 -->
+  <h2>🏫 수업은 어디서 하나요?</h2>
+  <p class="sub">오전 수업은 101 강의실에서 해서, 오전에도 102 실습실에서 자습할 수 있어요.</p>
+  <div class="rooms">
+    <div class="rm r101">
+      <div class="t"><div class="no">101</div><div><b>101 강의실</b><small>오전 수업</small></div></div>
+      <ul><li><span>오전 수업</span><b>09:30 ~ 12:30</b></li></ul>
+    </div>
+    <div class="rm r102">
+      <div class="t"><div class="no">102</div><div><b>102 실습실</b><small>오후 수업 · 자습 · GPU PC</small></div></div>
+      <ul>
+        <li><span>09:00 ~ 14:00</span><b class="free">자습 가능</b></li>
+        <li><span>14:00 ~ 17:00</span><b class="busy">오후 수업</b></li>
+        <li><span>17:00 ~ 21:00</span><b class="free">자습 가능</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. 실습실 약속 -->
+  <h2>🤝 실습실 약속</h2>
+  <div class="rules">
+    <div class="rule"><div class="ic no" style="background: var(--terra-bg);">🍔</div><b>음식은 안 돼요</b><small>실습실에는 음식을<br>가져올 수 없어요</small></div>
+    <div class="rule"><div class="ic" style="background: var(--sky-bg);">🥤</div><b>뚜껑 있는 물은 OK</b><small>뚜껑이 있는 물은<br>가져와도 돼요</small></div>
+    <div class="rule"><div class="ic" style="background: var(--green-bg);">🖥️</div><b>GPU PC는 예약</b><small>2시간 단위로 예약<br>하루 최대 4시간</small></div>
+    <div class="rule"><div class="ic" style="background: var(--sand);">💻</div><b>개인 노트북</b><small>RAM 16GB 이상<br>노트북을 권장해요</small></div>
+  </div>
+
+  <div class="btns">
+    <a href="#" class="btn primary">🖥️ GPU PC 예약</a>
+    <a href="#" class="btn ghost">🕘 학원 운영 시간</a>
+    <a href="#" class="btn green">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 실습실 시안: 지금 시각으로 102 실습실 상태 보여 주기 (09~14 자습 · 14~17 오후 수업 · 17~21 자습 · 주말 휴원)
+  const $ = id => document.getElementById(id);
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  function update() {
+    const d = new Date();
+    const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    $('dWhen').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[wd]}) ${hhmm}`;
+    let cls = '', state, next;
+    if (wd === 0 || wd === 6) { cls = 'closed'; state = '주말은 쉬어요'; next = '평일 09:00에 열어요'; }
+    else if (m < 540) { cls = 'closed'; state = '아직 문 열기 전'; next = '09:00에 열어요'; }
+    else if (m < 840) { state = '자습할 수 있어요'; next = '14:00부터 오후 수업'; }
+    else if (m < 1020) { cls = 'class'; state = '오후 수업 중이에요'; next = '17:00부터 다시 자습'; }
+    else if (m < 1260) { state = '자습할 수 있어요'; next = '21:00에 문 닫아요'; }
+    else { cls = 'closed'; state = '오늘은 문 닫았어요'; next = '내일 09:00에 열어요'; }
+    $('door').className = 'door ' + cls;
+    $('dState').textContent = state;
+    $('dNext').textContent = next;
+    const line = $('nowLine');
+    const open = wd !== 0 && wd !== 6 && m >= 540 && m < 1260;
+    line.style.display = open ? '' : 'none';
+    line.style.left = ((m - 540) / 720 * 100) + '%';
+  }
+  update();
+  setInterval(update, 30000);
+</script>
+</body>
+</html>

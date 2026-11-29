@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- [시안] 자주 묻는 질문 (답은 data/RAG_PLAN.md 그대로 · 헷갈리는 질문은 RAG_PLAN 의 CHECK '함정 질문'에서) -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>자주 묻는 질문 시안</title>
+<style>
+  :root {
+    --bg: #FBF7EF; --card: #FFFDF8; --border: #E8DFD0; --text: #3E3A35; --text-l: #7A7368;
+    --terra: #D6906E; --terra-d: #BF7A58; --terra-bg: #FBECE3;
+    --green: #6B9A5B; --green-l: #A8C98A; --green-bg: #EEF5E6; --green-d: #4F7A42;
+    --sky-bg: #E6F2F8; --sky-d: #3F6F8C; --sand: #F3ECE1; --grid: #EADFCC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+  .label { font-size: 12px; color: var(--text-l); letter-spacing: .1em; margin-bottom: 10px; }
+  h2 { font-size: 19px; margin: 32px 0 12px; }
+  .sub { color: var(--text-l); font-size: 14px; margin: -6px 0 14px; }
+
+  .hero { position: relative; border-radius: 22px; padding: 26px 180px 24px 30px; overflow: hidden; border: 1px solid var(--border);
+          background-color: var(--card);
+          background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 26px 26px; }
+  .hero a { font-size: 14px; color: var(--terra); text-decoration: none; }
+  .hero .over { display: block; height: 22px; margin: 12px 0 6px; }
+  .hero h1 { margin: 0; font-size: 38px; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; color: var(--green); }
+  .hero .art { position: absolute; right: 30px; bottom: 6px; width: 130px; }
+
+  /* 찾기 */
+  .find { margin-top: 18px; position: relative; }
+  .find input { width: 100%; font: inherit; font-size: 16px; padding: 13px 16px 13px 44px; border: 1.5px solid var(--border); border-radius: 16px; background: #fff; outline: none; }
+  .find input:focus { border-color: var(--terra); }
+  .find::before { content: '🔍'; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+  .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .cats button { font: inherit; font-size: 13.5px; border: 1.5px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+  .cats button.on { border-color: var(--terra); background: var(--terra-bg); color: var(--terra-d); font-weight: 700; }
+  .cats .all { margin-left: auto; border: 0; background: none; color: var(--terra-d); font-size: 13px; cursor: pointer; font-family: inherit; }
+
+  /* 헷갈리는 질문 */
+  .traps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .trap { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; }
+  .trap b { font-size: 15px; display: block; margin-bottom: 8px; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; font-size: 13px; text-align: center; }
+  .vs .ok { background: var(--green-bg); color: var(--green-d); border-radius: 12px; padding: 8px 6px; font-weight: 700; }
+  .vs .no { background: var(--sand); color: var(--text-l); border-radius: 12px; padding: 8px 6px; text-decoration: line-through; }
+  .vs small { display: block; font-size: 11px; font-weight: 400; text-decoration: none; }
+  .vs i { font-style: normal; color: var(--text-l); font-size: 12px; }
+
+  /* 질문 목록 */
+  .group { margin-top: 18px; }
+  .group h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .group h3 span { font-size: 12px; color: var(--text-l); font-weight: 400; }
+  .qa { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 8px; overflow: hidden; }
+  .qa summary { list-style: none; cursor: pointer; padding: 13px 16px; display: grid; grid-template-columns: 26px 1fr 20px; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary .q { width: 26px; height: 26px; border-radius: 50%; background: var(--terra-bg); color: var(--terra-d); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+  .qa summary::after { content: '+'; color: var(--terra); font-size: 20px; text-align: center; }
+  .qa[open] summary::after { content: '−'; }
+  .qa[open] { border-color: #EFCDBB; }
+  .ans { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 0 16px 14px; font-size: 14.5px; line-height: 1.75; }
+  .ans .a { width: 26px; height: 26px; border-radius: 50%; background: var(--green-bg); color: var(--green-d); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+  .ans b { color: var(--green-d); }
+  .ans a { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--terra-d); font-weight: 700; text-decoration: none; }
+  mark { background: #FFF1B8; border-radius: 3px; padding: 0 1px; }
+  .none { text-align: center; padding: 26px; background: #fff; border: 1px dashed var(--border); border-radius: 18px; color: var(--text-l); font-size: 14px; display: none; }
+
+  /* 하나봇 */
+  .ask { margin-top: 26px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; background: var(--green-bg); border: 1px solid #D5E6C6; border-radius: 22px; padding: 16px 20px; }
+  .ask img { width: 56px; }
+  .ask b { font-size: 16px; display: block; } .ask small { font-size: 13px; color: var(--text-l); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid var(--green); background: var(--green); color: #fff; }
+  @media (max-width: 760px) { .traps { grid-template-columns: 1fr; } .ask { grid-template-columns: 1fr; text-align: center; justify-items: center; } .hero { padding-right: 30px; } .hero .art { opacity: .3; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">시안 · 자주 묻는 질문</div>
+  <div class="hero">
+    <a href="#">← 목록</a>
+    <img class="over" src="_title_cutout.png" alt="HANA AI College">
+    <h1>자주 묻는 질문</h1>
+    <p>궁금한 걸 찾아보세요 · 없으면 하나봇에게 물어봐요</p>
+    <img class="art" src="pot_soft_3d.png" alt="">
+  </div>
+
+  <div class="find"><input id="q" placeholder="궁금한 것을 써 보세요 (예: 지각, 환불, GPU)"></div>
+  <div class="cats" id="cats">
+    <button class="on">전체</button><button>출석·수료</button><button>수강료·환불</button><button>수업</button><button>시설</button><button>운영·보안</button>
+    <button class="all" id="toggleAll">모두 펼치기</button>
+  </div>
+
+  <!-- 헷갈리는 질문 -->
+  <h2>🤔 헷갈리기 쉬운 질문</h2>
+  <p class="sub">비슷해 보이지만 답이 달라요.</p>
+  <div class="traps">
+    <div class="trap"><b>몇 시까지 있어도 돼?</b>
+      <div class="vs"><span class="ok">실습실 21:00<small>평일 09:00 ~ 21:00</small></span><i>≠</i><span class="no">17:00<small>오후 수업이 끝나는 시간</small></span></div></div>
+    <div class="trap"><b>결석은 언제까지 알려야 해?</b>
+      <div class="vs"><span class="ok">전날 18시<small>데스크나 이메일로</small></span><i>≠</i><span class="no">18:00<small>수강 상담이 끝나는 시간</small></span></div></div>
+    <div class="trap"><b>몇 번 빠지면 결석이야?</b>
+      <div class="vs"><span class="ok">지각 3회<small>= 결석 1회</small></span><i>·</i><span class="ok">조퇴 2회<small>= 결석 1회</small></span></div></div>
+    <div class="trap"><b>할인 같이 받을 수 있어?</b>
+      <div class="vs"><span class="ok">하나만<small>다시 듣기 50% 또는 친구 10%</small></span><i>≠</i><span class="no">60%<small>두 할인을 더하기</small></span></div></div>
+  </div>
+
+  <!-- 질문 목록 -->
+  <h2>📚 질문 모아 보기</h2>
+  <div id="list"></div>
+  <div class="none" id="none">찾는 질문이 없어요. 아래 하나봇에게 물어보세요 🌱</div>
+
+  <div class="ask">
+    <img src="../mark.png" alt="">
+    <div><b>찾는 답이 없나요?</b><small>하나봇이 학원 규정 문서에서 찾아 답해 줘요</small></div>
+    <a class="btn" href="#">💬 하나봇에게 묻기</a>
+  </div>
+</main>
+
+<script>
+  // 자주 묻는 질문 시안: 답은 RAG_PLAN.md 그대로 · 분류 · 찾기(글자 표시) · 모두 펼치기
+  const FAQ = [
+    ['출석·수료', '지각 몇 번이면 결석이야?', '수업 시작 후 10분이 넘어서 들어오면 지각이에요. <b>지각 3회는 결석 1회</b>로 처리해요.', '출석', '출석 체크'],
+    ['출석·수료', '조퇴는 언제부터야?', '수업이 끝나기 30분 전보다 일찍 나가면 조퇴예요. <b>조퇴 2회는 결석 1회</b>로 처리해요.', '출석', '출석 체크'],
+    ['출석·수료', '출석은 어떻게 체크해?', '수업 시작 때 <b>QR 코드</b>로 체크해요.', '출석', '출석 체크'],
+    ['출석·수료', '결석은 언제까지 알려야 해?', '결석할 때는 <b>전날 18시까지</b> 데스크나 이메일로 알려 주세요.', '결석', '결석 연락'],
+    ['출석·수료', '아파서 빠지면 어떻게 돼?', '진단서를 내면 결석을 <b>출석으로 인정</b>해요. 병결 인정은 한 과정에 <b>2회까지</b>예요.', '병결', '병결'],
+    ['출석·수료', '수료하려면 출석률이 얼마나 돼야 해?', '출석률이 <b>80% 이상</b>이면 과정이 끝날 때 수료증을 받아요.', '수료규정', '수료'],
+    ['수강료·환불', '수강료는 얼마야?', '기초반은 <b>월 30만 원</b>, 실무반은 <b>월 50만 원</b>이에요.', '수강료', '수강료'],
+    ['수강료·환불', '할인 같이 받을 수 있어?', '아니요. 같은 과정 다시 듣기 <b>50%</b>, 친구와 함께 등록 <b>10%</b> 중 <b>하나만</b> 받아요.', '할인', '할인'],
+    ['수강료·환불', '중간에 그만두면 환불돼?', '개강 전 <b>전액</b> · 수업 기간 1/3 전 <b>2/3</b> · 1/2 전 <b>1/2</b> · 1/2이 지나면 환불하지 않아요. 데스크에 환불 신청서를 내면 <b>7일 안에</b> 처리해요.', '환불규정', '환불 규정'],
+    ['수업', '과정은 얼마나 걸려?', '기초반은 <b>4주</b>, 실무반은 <b>8주</b> 과정이에요.', '학원소개', '학원 소개'],
+    ['수업', '수업은 몇 시에 어디서 해?', '오전 수업은 <b>09:30 ~ 12:30</b> 101 강의실, 오후 수업은 <b>14:00 ~ 17:00</b> 102 실습실에서 해요.', '시간표', '시간표'],
+    ['수업', '화요일 오후에는 뭘 배워?', '화요일 오후에는 <b>바이브 코딩</b>을 배워요. (오전은 프롬프트 엔지니어링)', '시간표', '시간표'],
+    ['수업', '준비물이 있어?', '<b>개인 노트북</b>을 가져와요. 실습을 위해 <b>RAM 16GB 이상</b>을 권장해요.', '실습실이용', '실습실 이용'],
+    ['시설', '몇 시까지 있어도 돼?', '102 실습실은 <b>평일 09:00 ~ 21:00</b>까지 쓸 수 있어요. 수업이 없는 시간에는 자습해도 돼요.', '실습실이용', '실습실 이용'],
+    ['시설', 'GPU PC는 하루에 몇 시간 쓸 수 있어?', '2시간 단위로 예약하고, 한 사람이 하루 <b>최대 4시간</b>까지 써요.', 'GPU예약', 'GPU PC 예약'],
+    ['시설', '실습실에서 음식 먹어도 돼?', '음식은 가져올 수 없어요. <b>뚜껑이 있는 물</b>은 괜찮아요.', '실습실이용', '실습실 이용'],
+    ['시설', '물건을 잃어버렸어', '학원에서 찾은 분실물은 <b>데스크에서 7일 동안</b> 보관해요.', '분실물', '분실물'],
+    ['시설', '주차할 수 있어?', '학원 건물 <b>지하 1층</b>에 주차할 수 있고, 수강생은 <b>2시간까지 무료</b>예요.', '오시는길', '오시는 길'],
+    ['운영·보안', '학원은 언제 열어?', '<b>평일 09:00 ~ 21:00</b>에 열어요. 수강 상담은 평일 10:00 ~ 18:00이고, 주말과 공휴일은 쉬어요.', '운영시간', '운영 시간'],
+    ['운영·보안', '학원 자료를 ChatGPT에 올려도 돼?', '아니요. 학원 자료와 수강생 정보는 <b>외부 AI 서비스에 올리지 않아요</b>. 실습은 각자 PC의 Ollama(llama3.1)로 해요.', '보안', '보안'],
+    ['운영·보안', '보안 규정을 어기면?', '처음 어기면 <b>경고</b>, 두 번 어기면 그 과정의 <b>수강이 제한</b>돼요.', '보안', '보안'],
+  ];
+  const ICON = { '출석·수료': '✅', '수강료·환불': '💰', '수업': '📚', '시설': '🏫', '운영·보안': '🛡️' };
+  let cat = '전체', allOpen = false;
+  const $ = id => document.getElementById(id);
+  const strip = h => h.replace(/<[^>]+>/g, '');
+
+  function render() {
+    const q = $('q').value.trim();
+    const hit = s => !q || s.includes(q);
+    const mark = s => q ? s.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), m => `<mark>${m}</mark>`) : s;
+    let html = '', count = 0;
+    Object.keys(ICON).forEach(g => {
+      if (cat !== '전체' && cat !== g) return;
+      const rows = FAQ.filter(f => f[0] === g && hit(f[1] + ' ' + strip(f[2])));
+      if (!rows.length) return;
+      count += rows.length;
+      html += `<div class="group"><h3>${ICON[g]} ${g} <span>${rows.length}개</span></h3>` + rows.map(f => `
+        <details class="qa"${allOpen || q ? ' open' : ''}><summary><span class="q">Q</span><span>${mark(f[1])}</span></summary>
+          <div class="ans"><span class="a">A</span><div>${q ? f[2].replace(/>([^<]+)</g, (m, t) => '>' + mark(t) + '<').replace(/^([^<]+)/, t => mark(t)) : f[2]}<br><a href="#">${f[4]} 페이지 자세히 →</a></div></div></details>`).join('') + '</div>';
+    });
+    $('list').innerHTML = html;
+    $('none').style.display = count ? 'none' : 'block';
+  }
+  document.querySelectorAll('#cats button:not(.all)').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#cats button:not(.all)').forEach(x => x.classList.toggle('on', x === b));
+    cat = b.textContent; render();
+  });
+  $('toggleAll').onclick = () => { allOpen = !allOpen; $('toggleAll').textContent = allOpen ? '모두 접기' : '모두 펼치기'; render(); };
+  $('q').addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>

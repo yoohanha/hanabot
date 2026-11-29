@@ -444,48 +444,59 @@ section.quick-menu {
   color: var(--color-text);
 }
 
-/* [2-1] 과정 비교 띠 */
+/* [2-1] 과정 비교 띠 (얇은 띠 + 질문 버튼 두 개) */
 section.course-compare {
-  background: linear-gradient(135deg, var(--color-rose), var(--color-green));
-  color: var(--color-white);
-  padding: var(--spacing-2xl) 0;
-  margin-bottom: var(--spacing-2xl);
+  background: linear-gradient(120deg, var(--color-wood), var(--color-green));
+  padding: 16px 0;
 }
 
 .course-compare-content {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .course-compare-content h2 {
   color: var(--color-white);
-  margin: 0;
-  font-size: var(--font-size-2xl);
+  margin: 0 8px 0 0;
+  font-size: 19px;
+  white-space: nowrap;
 }
 
-.btn-white {
-  background-color: var(--color-white);
-  color: var(--color-rose);
-  font-size: 24px;
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
+.course-pick {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: none;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: 16px;
+  padding: 10px 14px;
+  transition: background 0.15s, transform 0.15s;
 }
 
-.btn-white:hover {
-  background-color: var(--color-ivory);
-  color: var(--color-rose);
+.course-pick:hover {
+  background: var(--color-white);
+  transform: translateY(-1px);
 }
 
-.btn-white:focus-visible {
-  outline: 2px solid var(--color-rose);
+.course-pick:focus-visible {
+  outline: 2px solid var(--color-white);
   outline-offset: 2px;
+}
+
+.course-pick .ic { font-size: 22px; }
+.course-pick .txt { display: flex; flex-direction: column; line-height: 1.35; }
+.course-pick small { color: var(--color-text-light); font-size: 12px; }
+.course-pick b { font-size: 14.5px; }
+.course-pick em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--color-wood-dark);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 /* [2-1] 시간표 + 탭 섹션 */
@@ -607,6 +618,72 @@ section.schedule-section {
 .tab-item:hover .tab-title {
   color: var(--color-rose);
 }
+
+/* [2-1] 메인 탭: 게시판과 같은 분류 색 · 일정 달력 · FAQ 펼치기 */
+.tab-cnt {
+  font-size: 11px;
+  font-weight: 700;
+  background: #F3ECE1;
+  color: var(--color-text-light);
+  border-radius: 99px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
+.tab-cnt:empty { display: none; }
+.tab-btn.active .tab-cnt { background: #FBECE3; color: var(--color-wood-dark); }
+.tab-loading, .tab-empty { text-align: center; color: var(--color-text-light); font-size: 14px; padding: 26px 0; border-bottom: 1px solid var(--color-border); }
+.tab-empty span { display: block; font-size: 26px; margin-bottom: 4px; }
+.tab-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--color-border);
+  text-decoration: none;
+  color: inherit;
+  border-radius: 10px;
+}
+.tab-row:hover { background: #FFFBF6; }
+.tab-row:hover b { color: var(--color-wood-dark); }
+.tab-row.pin { background: #FFFDF5; }
+.tab-tag { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.tab-tag.c공지 { background: #FBECE3; color: var(--color-wood-dark); }
+.tab-tag.c안내 { background: var(--color-green-bg); color: #4F7A42; }
+.tab-tag.c일정 { background: var(--color-sky-bg); color: var(--color-sky-dark); }
+.tab-main { min-width: 0; }
+.tab-main b { display: block; font-size: 15.5px; font-weight: 600; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s; }
+.tab-main small { display: block; font-size: 12.5px; color: var(--color-text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.tab-when { font-size: 12.5px; color: var(--color-text-light); white-space: nowrap; }
+.tab-cal { width: 46px; text-align: center; border: 1.5px solid #C9E1EE; border-radius: 10px; overflow: hidden; line-height: 1.2; }
+.tab-cal i { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; background: var(--color-sky-bg); color: var(--color-sky-dark); padding: 2px 0; }
+.tab-cal span { display: block; font-size: 17px; font-weight: 800; padding: 2px 0 3px; color: var(--color-text); }
+.tab-qa { border-bottom: 1px solid var(--color-border); }
+.tab-qa > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  padding: 12px 4px;
+  cursor: pointer;
+}
+.tab-qa > button:hover { color: var(--color-wood-dark); }
+.tab-qa .q { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #FBECE3; color: var(--color-wood-dark); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.tab-qa .arr { margin-left: auto; color: var(--color-text-light); transition: transform 0.2s; }
+.tab-qa.open .arr { transform: rotate(180deg); }
+.tab-ans { display: none; margin: 0 4px 12px 38px; font-size: 14px; line-height: 1.6; background: #F3ECE1; border-radius: 12px; padding: 10px 12px; color: var(--color-text); }
+.tab-ans a { color: var(--color-wood-dark); font-weight: 700; text-decoration: none; font-size: 13px; margin-left: 6px; white-space: nowrap; }
+.tab-qa.open .tab-ans { display: block; }
+.tab-more { display: flex; justify-content: flex-end; margin-top: 10px; }
+.tab-more a { font-size: 13.5px; font-weight: 700; color: var(--color-wood-dark); text-decoration: none; }
+@media (max-width: 768px) { .tab-main small { white-space: normal; } }
 
 /* [2-1] 푸터 */
 .footer {
@@ -935,18 +1012,6 @@ body:has(.chat-modal.mobile-fullscreen.active) .floating-buttons {
   display: none;
 }
 
-section.about {
-  background-color: #FFFFFF;
-}
-
-section.courses {
-  background-color: var(--color-ivory);
-}
-
-section.schedule {
-  background-color: #FFFFFF;
-}
-
 section.rules {
   background-color: var(--color-ivory);
 }
@@ -1157,6 +1222,36 @@ section.cta {
   border-color: var(--color-rose);
   color: var(--color-rose);
 }
+
+/* [2-1] 관리자로 로그인했을 때 머리글 버튼 */
+.btn-login.is-admin { background: var(--color-green-bg); color: #4F7A42; border-color: #BFD8AE; }
+.btn-login.is-admin::before { content: '● '; color: var(--color-green); }
+
+/* [2-1] 로그인 버튼 → "누구신가요?" 창 */
+.who-dim { position: fixed; inset: 0; z-index: 2000; background: rgba(62, 58, 53, 0.38); }
+.who-dim[hidden] { display: none; }
+.who-pop { position: fixed; width: 420px; max-width: calc(100vw - 24px); background: #fff; border-radius: 22px; padding: 18px 18px 14px;
+           box-shadow: 0 18px 44px rgba(62, 58, 53, 0.25); line-height: 1.5; color: var(--color-text); }
+.who-pop::before { content: ''; position: absolute; top: -8px; right: 40px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+.who-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.who-head img { width: 38px; }
+.who-head b { font-size: 17px; }
+.who-head small { display: block; font-size: 12.5px; color: var(--color-text-light); }
+.who-x { margin-left: auto; align-self: flex-start; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--color-text-light); cursor: pointer; }
+.who-opt { border-radius: 18px; padding: 14px; margin-top: 10px; display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; }
+.who-opt.student { background: var(--color-green-bg); border: 1px solid #D5E6C6; }
+.who-opt.admin { background: var(--color-card); border: 1px solid var(--color-border); }
+.who-opt .ic { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 23px; }
+.who-opt b { font-size: 15px; display: block; }
+.who-opt p { margin: 3px 0 10px; font-size: 13px; color: var(--color-text-light); line-height: 1.6; }
+.who-opt code { font-family: inherit; font-weight: 700; color: #4F7A42; background: #fff; border-radius: 6px; padding: 0 6px; }
+.who-opt .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.who-btn { font-size: 13px; font-weight: 700; border-radius: 99px; padding: 6px 12px; text-decoration: none; display: inline-block; }
+.who-btn.green { background: var(--color-green); color: #fff; }
+.who-btn.light { background: #fff; color: #4F7A42; border: 1.5px solid #BFD8AE; }
+.who-btn.terra { background: var(--color-wood); color: #fff; }
+.who-btn:hover { filter: brightness(0.96); }
+.who-note { margin-top: 10px; font-size: 11.5px; color: var(--color-text-light); text-align: center; }
 
 /* 햄버거 버튼 (모바일) */
 .hamburger {
@@ -1373,15 +1468,18 @@ section.cta {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  /* 모바일 과정 비교 */
+  /* 모바일 과정 비교 ([2-1] 버튼은 한 줄에 하나씩) */
   .course-compare-content {
-    flex-direction: column;
-    gap: var(--spacing-lg);
-    text-align: center;
+    flex-wrap: wrap;
   }
 
   .course-compare-content h2 {
-    font-size: var(--font-size-xl);
+    flex: 1 1 100%;
+    font-size: 17px;
+  }
+
+  .course-pick {
+    flex: 1 1 100%;
   }
 
   /* 모바일 시간표 */

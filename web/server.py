@@ -9,6 +9,8 @@ import socket
 import webbrowser
 import time
 import asyncio
+import hmac      # [2-1] 비밀번호 비교 (시간 차이로 새지 않게)
+import secrets   # [2-1] 로그인 표시(토큰) 만들기
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from dotenv import load_dotenv
@@ -16,7 +18,7 @@ from dotenv import load_dotenv
 # [3-1] 프로젝트 루트를 경로에 추가 (hanabot 패키지 임포트용)
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -35,6 +37,8 @@ PROJECT_ROOT = Path(__file__).parent.parent
 WEB_STATIC = PROJECT_ROOT / 'web' / 'static'
 RAG_PLAN = PROJECT_ROOT / 'data' / 'RAG_PLAN.md'
 PAGES_MD = PROJECT_ROOT / 'web' / 'data' / 'pages.md'
+# [2-1] 관리자 비밀번호 (.env 의 ADMIN_PASSWORD · 비어 있으면 관리자 로그인을 막음)
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', '')
 
 # FastAPI 앱
 app = FastAPI()
@@ -371,7 +375,12 @@ async def api_reserve_list(date: str = ''):
     else:
         filtered_reserves = all_reserves
 
-    return JSONResponse({'date': date, 'reserves': filtered_reserves})
+    # [2-1] 누구나 보는 현황이라 학번 · 예약 번호는 빼고 자리(PC · 시각)만 돌려줌
+    #       (전체 내용은 관리자용 /api/reserves 에서만)
+    keep = ('date', 'pc_number', 'start_hour', 'start_time', 'duration')
+    public_reserves = [{k: r.get(k) for k in keep} for r in filtered_reserves]
+
+    return JSONResponse({'date': date, 'reserves': public_reserves})
 
 
 # [3-5] 수강료 계산 엔드포인트
@@ -399,10 +408,155 @@ async def api_enroll(request_body: dict):
     return JSONResponse(result)
 
 
-# [3-6] 관리자 화면용 API
+# [2-1] 관리자 로그인 (비밀번호 하나 · 맞으면 로그인 쿠키를 줌 · 서버를 다시 켜면 다시 로그인)
+ADMIN_COOKIE = 'hana_admin'
+admin_tokens = set()   # 로그인한 브라우저의 표시(토큰) 모음 (메모리에만 보관)
+
+
+def is_admin(request: Request) -> bool:
+    """요청에 올바른 관리자 쿠키가 있는지 확인"""
+    return request.cookies.get(ADMIN_COOKIE) in admin_tokens
+
+
+async def read_json(request: Request) -> dict:
+    """요청 본문(JSON) 읽기 · 깨진 글자나 잘못된 형식이면 빈 값"""
+    try:
+        body = await request.json()
+        return body if isinstance(body, dict) else {}
+    except (ValueError, UnicodeDecodeError):
+        return {}
+
+
+def need_admin():
+    """관리자가 아닐 때 돌려주는 응답"""
+    return JSONResponse({'ok': False, 'message': '관리자 로그인이 필요해요.'}, status_code=401)
+
+
+@app.post('/api/admin/login')
+async def api_admin_login(request: Request):
+    """관리자 비밀번호 확인 → 맞으면 로그인 쿠키"""
+    if not ADMIN_PASSWORD:
+        return JSONResponse({'ok': False, 'message': '관리자 비밀번호가 아직 정해지지 않았어요. .env 에 ADMIN_PASSWORD 를 넣어 주세요.'},
+                            status_code=503)
+    body = await read_json(request)
+    password = str(body.get('password', ''))
+    if not hmac.compare_digest(password.encode(), ADMIN_PASSWORD.encode()):
+        await asyncio.sleep(0.5)   # 마구 넣어 보기를 느리게
+        return JSONResponse({'ok': False, 'message': '비밀번호가 맞지 않아요. 다시 넣어 주세요.'}, status_code=401)
+    token = secrets.token_urlsafe(32)
+    admin_tokens.add(token)
+    response = JSONResponse({'ok': True})
+    response.set_cookie(ADMIN_COOKIE, token, httponly=True, samesite='lax', max_age=60 * 60 * 8)   # 8시간
+    return response
+
+
+@app.get('/api/admin/me')
+async def api_admin_me(request: Request):
+    """지금 관리자로 로그인되어 있는지"""
+    return JSONResponse({'admin': is_admin(request), 'ready': bool(ADMIN_PASSWORD)})
+
+
+@app.post('/api/admin/logout')
+async def api_admin_logout(request: Request):
+    """로그아웃: 토큰을 지우고 쿠키도 지움"""
+    admin_tokens.discard(request.cookies.get(ADMIN_COOKIE))
+    response = JSONResponse({'ok': True})
+    response.delete_cookie(ADMIN_COOKIE)
+    return response
+
+
+# [2-1] 공지사항 (보기는 누구나 · 쓰기/삭제는 관리자만 · 저장은 web/data/notices.json)
+NOTICES_FILE = PROJECT_ROOT / 'web' / 'data' / 'notices.json'
+NOTICE_CATS = ('공지', '일정', '안내')
+# 파일이 없을 때 처음 넣는 글 (예전 메인 화면에 적혀 있던 공지 3개)
+NOTICE_SEED = [
+    {'id': 3, 'cat': '공지', 'title': '11월 개강 안내', 'body': '11월 과정이 개강했어요. 자세한 일정은 시간표에서 확인해 주세요.',
+     'date': '2026-11-18', 'pin': False, 'author': '하나 AI 학원'},
+    {'id': 2, 'cat': '안내', 'title': 'GPU PC 점검 안내', 'body': '102 실습실 GPU PC 점검이 있어요. 점검 중에는 예약할 수 없어요.',
+     'date': '2026-11-10', 'pin': False, 'author': '하나 AI 학원'},
+    {'id': 1, 'cat': '일정', 'title': '수강 신청 개시', 'body': '기초반 · 실무반 수강 신청을 받아요. 홈페이지에서 가상 학번으로 신청해요.',
+     'date': '2026-11-01', 'pin': False, 'author': '하나 AI 학원'},
+]
+
+
+def load_notices():
+    """공지 목록 읽기 (파일이 없으면 처음 글 3개)"""
+    if not NOTICES_FILE.exists():
+        return [dict(n) for n in NOTICE_SEED]
+    try:
+        with open(NOTICES_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return []
+
+
+def save_notices(notices):
+    """공지 목록 저장"""
+    NOTICES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(NOTICES_FILE, 'w', encoding='utf-8') as f:
+        json.dump(notices, f, ensure_ascii=False, indent=2)
+
+
+def sort_notices(notices):
+    """고정 글 먼저, 그다음 최신 글 먼저"""
+    return sorted(notices, key=lambda n: (bool(n.get('pin')), n.get('date', ''), n.get('id', 0)), reverse=True)
+
+
+@app.get('/api/notices')
+async def api_notices():
+    """공지 목록 (누구나)"""
+    return JSONResponse({'notices': sort_notices(load_notices())})
+
+
+@app.post('/api/notices')
+async def api_notice_add(request: Request):
+    """공지 쓰기 (관리자만)"""
+    if not is_admin(request):
+        return need_admin()
+    body = await read_json(request)
+    cat = str(body.get('cat', '공지'))
+    title = str(body.get('title', '')).strip()
+    text = str(body.get('body', '')).strip()
+    if cat not in NOTICE_CATS:
+        cat = '공지'
+    if not title or not text:
+        return JSONResponse({'ok': False, 'message': '제목과 내용을 써 주세요.'}, status_code=400)
+    if len(title) > 60 or len(text) > 2000:
+        return JSONResponse({'ok': False, 'message': '제목은 60자, 내용은 2000자까지 쓸 수 있어요.'}, status_code=400)
+
+    from datetime import date
+    notices = load_notices()
+    notice = {
+        'id': max([n.get('id', 0) for n in notices] + [0]) + 1,
+        'cat': cat, 'title': title, 'body': text,
+        'date': date.today().isoformat(),
+        'pin': bool(body.get('pin')),
+        'author': '하나 AI 학원',
+    }
+    notices.append(notice)
+    save_notices(notices)
+    return JSONResponse({'ok': True, 'notice': notice})
+
+
+@app.delete('/api/notices/{notice_id}')
+async def api_notice_delete(notice_id: int, request: Request):
+    """공지 삭제 (관리자만)"""
+    if not is_admin(request):
+        return need_admin()
+    notices = load_notices()
+    left = [n for n in notices if n.get('id') != notice_id]
+    if len(left) == len(notices):
+        return JSONResponse({'ok': False, 'message': '그 공지를 찾지 못했어요.'}, status_code=404)
+    save_notices(left)
+    return JSONResponse({'ok': True})
+
+
+# [3-6] 관리자 화면용 API  ([2-1] 목록 보기는 관리자만)
 @app.get('/api/consult')
-async def api_consult_list():
+async def api_consult_list(request: Request):
     """모든 상담 신청 조회"""
+    if not is_admin(request):
+        return need_admin()
     consults_file = PROJECT_ROOT / 'web' / 'data' / 'consults.json'
 
     if not consults_file.exists():
@@ -418,8 +572,10 @@ async def api_consult_list():
 
 
 @app.get('/api/reserves')
-async def api_reserves_list():
+async def api_reserves_list(request: Request):
     """모든 GPU PC 예약 조회"""
+    if not is_admin(request):
+        return need_admin()
     reserves_file = PROJECT_ROOT / 'web' / 'data' / 'reserves.json'
 
     if not reserves_file.exists():
@@ -435,8 +591,10 @@ async def api_reserves_list():
 
 
 @app.get('/api/enroll')
-async def api_enroll_list():
+async def api_enroll_list(request: Request):
     """모든 수강 신청 조회"""
+    if not is_admin(request):
+        return need_admin()
     enrolls_file = PROJECT_ROOT / 'web' / 'data' / 'enrolls.json'
 
     if not enrolls_file.exists():
